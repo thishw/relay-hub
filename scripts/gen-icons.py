@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Generate favicon sets (SVG + PNG + ICO + manifest + OG image) for all 4 relay apps.
+Designs are original re-draws inspired by each service's look — no official
+artwork is copied. PIL + DejaVu fonts only."""
+import os, json, math
+from PIL import Image, ImageDraw, ImageFont
+
+APPS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'apps')
+BOLD = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+REG = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+
+_FONT_PATHS = [
+    '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+    '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+    '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf',
+    '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
+]
+
+def font(size, bold=True):
+    for p in _FONT_PATHS:
+        try:
+            return ImageFont.truetype(p, size)
+        except OSError:
+            continue
+    return ImageFont.load_default(size)
+
+def draw_muse(d, s):
+    """Jolly-like: cream furry blob + blue M. s = canvas size."""
+    cx, cy, r = s * 0.5, s * 0.54, s * 0.40
+    # fur bumps
+    for ang in (200, 250, 290, 340, 20, 70, 110, 160):
+        bx = cx + math.cos(math.radians(ang)) * r * 0.92
+        by = cy + math.sin(math.radians(ang)) * r * 0.92
+        br = r * 0.22
+        d.ellipse([bx - br, by - br, bx + br, by + br], fill='#EFDDB6')
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill='#F5E6C4')
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline='#E3CFA0', width=max(2, s // 64))
+    # rosy cheeks
+    cr = r * 0.14
+    d.ellipse([cx - r * 0.62 - cr, cy + r * 0.12 - cr, cx - r * 0.62 + cr, cy + r * 0.12 + cr], fill='#F2B8A0')
+    d.ellipse([cx + r * 0.62 - cr, cy + r * 0.12 - cr, cx + r * 0.62 + cr, cy + r * 0.12 + cr], fill='#F2B8A0')
+    if s >= 48:
+        # eyes + smile (only visible at larger sizes)
+        er = r * 0.09
+        d.ellipse([cx - r * 0.34 - er, cy - r * 0.28 - er, cx - r * 0.34 + er, cy - r * 0.28 + er], fill='#191F28')
+        d.ellipse([cx + r * 0.34 - er, cy - r * 0.28 - er, cx + r * 0.34 + er, cy - r * 0.28 + er], fill='#191F28')
+        d.arc([cx - r * 0.28, cy - r * 0.05, cx + r * 0.28, cy + r * 0.45], 10, 170, fill='#191F28', width=max(2, s // 48))
+    # blue M on chest
+    f = font(int(r * 1.05))
+    d.text((cx, cy + r * 0.42), 'M', font=f, fill='#3182F6', anchor='mm')
+
+def draw_pickle(d, s):
+    """Hollow black bean oval + bright-green four-leaf blob (eyes only)."""
+    # bean outline: thick ellipse, tilted
+    layer = Image.new('RGBA', (s, s), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
+    ld.ellipse([s * 0.10, s * 0.16, s * 0.90, s * 0.84], outline='#191F28', width=max(3, s // 16))
+    layer = layer.rotate(18, resample=Image.BICUBIC, center=(s / 2, s / 2))
+    d._image.paste(layer, (0, 0), layer)
+    # four-leaf blob in the middle
+    cx, cy, r = s * 0.5, s * 0.5, s * 0.30
+    for dx, dy in ((-0.55, -0.55), (0.55, -0.55), (-0.55, 0.55), (0.55, 0.55)):
+        bx, by, br = cx + dx * r, cy + dy * r, r * 0.62
+        d.ellipse([bx - br, by - br, bx + br, by + br], fill='#58B368')
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill='#58B368')
+    # two large black vertical oval eyes + white highlights
+    for ex in (-0.32, 0.32):
+        exx = cx + ex * r
+        d.ellipse([exx - r * 0.16, cy - r * 0.42, exx + r * 0.16, cy + r * 0.42], fill='#191F28')
+        d.ellipse([exx - r * 0.10, cy - r * 0.38, exx + r * 0.02, cy - r * 0.26], fill='#FFFFFF')
+
+def draw_vooy(d, s):
+    """Mint circle + white 'vooy' (large) / 'v' (small)."""
+    d.ellipse([s * 0.04, s * 0.04, s * 0.96, s * 0.96], fill='#14B8A6')
+    if s >= 96:
+        f = font(int(s * 0.34))
+        d.text((s * 0.5, s * 0.52), 'vooy', font=f, fill='#FFFFFF', anchor='mm')
+    else:
+        f = font(int(s * 0.62))
+        d.text((s * 0.5, s * 0.54), 'v', font=f, fill='#FFFFFF', anchor='mm')
+
+def draw_instinct(d, s):
+    """Black circle + stick figure + green underline."""
+    w = max(3, s // 14)
+    d.ellipse([s * 0.08, s * 0.06, s * 0.92, s * 0.90], outline='#191F28', width=w)
+    cx = s * 0.5
+    hr = s * 0.10
+    d.ellipse([cx - hr, s * 0.24 - hr, cx + hr, s * 0.24 + hr], fill='#191F28')
+    d.line([cx, s * 0.36, cx, s * 0.62], fill='#191F28', width=w)
+    d.line([cx - s * 0.16, s * 0.46, cx + s * 0.16, s * 0.46], fill='#191F28', width=w)
+    d.line([cx, s * 0.62, cx - s * 0.14, s * 0.80], fill='#191F28', width=w)
+    d.line([cx, s * 0.62, cx + s * 0.14, s * 0.80], fill='#191F28', width=w)
+    d.line([s * 0.30, s * 0.94, s * 0.70, s * 0.94], fill='#5A9E6F', width=max(3, s // 24))
+
+DRAW = {'muse': draw_muse, 'pickle': draw_pickle, 'vooy': draw_vooy, 'instinct': draw_instinct}
+BG = {'muse': '#FFF8EC', 'pickle': '#FBFBF7', 'vooy': '#FFFFFF', 'instinct': '#FFFFFF'}
+THEME = {'muse': '#3182F6', 'pickle': '#1C6B3A', 'vooy': '#14B8A6', 'instinct': '#191F28'}
+NAME = {
+    'muse': ('Muse Code Relay', 'Muse Relay', 'Muse invite code pool — draw a random Muse invite code.'),
+    'pickle': ('Pickle Code Relay', 'Pickle Relay', 'Pickle invite code pool — draw a random Pickle invite code.'),
+    'vooy': ('Vooy Code Relay', 'Vooy Relay', 'Vooy invite code pool — draw a random Vooy invite code.'),
+    'instinct': ('Instinct Invite Relay', 'Instinct Relay', 'Instinct invite link pool — draw a random Instinct invite link.'),
+}
+
+SVG = {
+'muse': '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#FFF8EC"/><ellipse cx="32" cy="34" rx="25" ry="24" fill="#F5E6C4" stroke="#E3CFA0" stroke-width="1.5"/><circle cx="21" cy="28" r="2.4" fill="#191F28"/><circle cx="43" cy="28" r="2.4" fill="#191F28"/><circle cx="15" cy="38" r="3" fill="#F2B8A0"/><circle cx="49" cy="38" r="3" fill="#F2B8A0"/><path d="M26 36 Q32 42 38 36" stroke="#191F28" stroke-width="2" fill="none" stroke-linecap="round"/><text x="32" y="54" font-family="sans-serif" font-size="22" font-weight="bold" fill="#3182F6" text-anchor="middle">M</text></svg>''',
+'pickle': '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#FBFBF7"/><ellipse cx="32" cy="32" rx="26" ry="22" fill="none" stroke="#191F28" stroke-width="4" transform="rotate(18 32 32)"/><g fill="#58B368"><circle cx="24" cy="24" r="9"/><circle cx="40" cy="24" r="9"/><circle cx="24" cy="40" r="9"/><circle cx="40" cy="40" r="9"/><circle cx="32" cy="32" r="11"/></g><ellipse cx="26" cy="31" rx="2.6" ry="6" fill="#191F28"/><ellipse cx="38" cy="31" rx="2.6" ry="6" fill="#191F28"/><circle cx="25" cy="27" r="1.1" fill="#fff"/><circle cx="37" cy="27" r="1.1" fill="#fff"/></svg>''',
+'vooy': '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#FFFFFF"/><circle cx="32" cy="32" r="28" fill="#14B8A6"/><text x="32" y="41" font-family="sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">vooy</text></svg>''',
+'instinct': '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#FFFFFF"/><circle cx="32" cy="30" r="25" fill="none" stroke="#191F28" stroke-width="3.5"/><circle cx="32" cy="20" r="4" fill="#191F28"/><line x1="32" y1="25" x2="32" y2="40" stroke="#191F28" stroke-width="3.5" stroke-linecap="round"/><line x1="22" y1="31" x2="42" y2="31" stroke="#191F28" stroke-width="3.5" stroke-linecap="round"/><line x1="32" y1="40" x2="24" y2="51" stroke="#191F28" stroke-width="3.5" stroke-linecap="round"/><line x1="32" y1="40" x2="40" y2="51" stroke="#191F28" stroke-width="3.5" stroke-linecap="round"/><line x1="20" y1="58" x2="44" y2="58" stroke="#5A9E6F" stroke-width="3" stroke-linecap="round"/></svg>''',
+}
+
+def make(app):
+    pub = os.path.join(APPS, app, 'public')
+    os.makedirs(pub, exist_ok=True)
+    name, short, desc = NAME[app]
+    # SVG favicon
+    open(os.path.join(pub, 'favicon.svg'), 'w').write(SVG[app])
+    # PNGs
+    for size in (16, 32, 180, 192, 512):
+        img = Image.new('RGBA', (size, size), BG[app])
+        d = ImageDraw.Draw(img)
+        DRAW[app](d, size)
+        img = img.convert('RGB')
+        fn = {16: 'favicon-16x16.png', 32: 'favicon-32x32.png', 180: 'apple-touch-icon.png',
+              192: 'android-chrome-192x192.png', 512: 'android-chrome-512x512.png'}[size]
+        img.save(os.path.join(pub, fn))
+    # favicon.ico (16/32/48)
+    ico = Image.new('RGBA', (48, 48), BG[app])
+    d = ImageDraw.Draw(ico)
+    DRAW[app](d, 48)
+    ico.convert('RGB').save(os.path.join(pub, 'favicon.ico'),
+                            sizes=[(16, 16), (32, 32), (48, 48)])
+    # OG image 1200x630
+    og = Image.new('RGB', (1200, 630), BG[app])
+    od = ImageDraw.Draw(og)
+    icon = Image.new('RGBA', (512, 512), BG[app])
+    idd = ImageDraw.Draw(icon)
+    DRAW[app](idd, 512)
+    og.paste(icon.convert('RGB'), (60, 105))
+    od.text((440, 200), name, font=font(64), fill='#191F28')
+    od.text((440, 300), desc, font=font(34, bold=False), fill='#4E5968')
+    od.text((440, 380), 'Random draw · 10 at a time · 5 languages', font=font(30, bold=False), fill='#8B95A1')
+    og.save(os.path.join(pub, 'og-image.png'))
+    # manifest
+    manifest = {
+        'name': name, 'short_name': short,
+        'description': desc, 'lang': 'ko', 'dir': 'ltr',
+        'start_url': '/', 'display': 'standalone',
+        'background_color': BG[app], 'theme_color': THEME[app],
+        'icons': [
+            {'src': '/android-chrome-192x192.png', 'sizes': '192x192', 'type': 'image/png'},
+            {'src': '/android-chrome-512x512.png', 'sizes': '512x512', 'type': 'image/png'},
+            {'src': '/favicon.svg', 'sizes': 'any', 'type': 'image/svg+xml'},
+        ],
+    }
+    open(os.path.join(pub, 'site.webmanifest'), 'w').write(json.dumps(manifest, indent=2, ensure_ascii=False))
+    print(app, 'icons done:', sorted(os.listdir(pub)))
+
+for app in ('muse', 'pickle', 'vooy', 'instinct'):
+    make(app)

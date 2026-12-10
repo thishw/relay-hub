@@ -1,0 +1,85 @@
+# relay-hub — all four invite relays.
+# NOTE on icons: favicon PNG/ICO/OG images are generated, not committed
+# (the GitHub push path only accepts UTF-8 text). Generate them on the
+# host before building: `python3 scripts/gen-icons.py` (needs Pillow).
+# The Dockerfile does not generate them; without them the SVG favicon
+# and manifest still work, but /favicon.ico and /og-image.png will 404.
+#
+# Usage:
+#   docker compose up -d --build
+#   # then put each port behind a reverse proxy with HTTPS and set the
+#   # matching BASE_URL env var (MUSE_BASE_URL etc.) to the public URL.
+# Ports: muse 3000, pickle 3001, vooy 3002, instinct 3003.
+# Each pool lives in its own named volume at /app/data and survives
+# rebuilds; back up /var/lib/docker/volumes/code_relay_*/_data/db.json.
+
+services:
+  muse:
+    build: ./apps/muse
+    image: muse-code-relay
+    container_name: muse-code-relay
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      DATA_DIR: /app/data
+      BASE_URL: ${MUSE_BASE_URL:-}
+      GTM_ID: ${MUSE_GTM_ID:-}
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+    volumes:
+      - code_relay_muse:/app/data
+
+  pickle:
+    build: ./apps/pickle
+    image: pickle-code-relay
+    container_name: pickle-code-relay
+    restart: unless-stopped
+    environment:
+      PORT: "3001"
+      DATA_DIR: /app/data
+      BASE_URL: ${PICKLE_BASE_URL:-}
+      GTM_ID: ${PICKLE_GTM_ID:-}
+      NODE_ENV: production
+    ports:
+      - "3001:3001"
+    volumes:
+      - code_relay_pickle:/app/data
+
+  vooy:
+    build: ./apps/vooy
+    image: vooy-code-relay
+    container_name: vooy-code-relay
+    restart: unless-stopped
+    environment:
+      PORT: "3002"
+      DATA_DIR: /app/data
+      BASE_URL: ${VOOY_BASE_URL:-}
+      GTM_ID: ${VOOY_GTM_ID:-}
+      NODE_ENV: production
+    ports:
+      - "3002:3002"
+    volumes:
+      - code_relay_vooy:/app/data
+
+  instinct:
+    build: ./apps/instinct
+    image: instinct-code-relay
+    container_name: instinct-code-relay
+    restart: unless-stopped
+    environment:
+      PORT: "3003"
+      DATA_DIR: /app/data
+      BASE_URL: ${INSTINCT_BASE_URL:-}
+      GTM_ID: ${INSTINCT_GTM_ID:-}
+      NODE_ENV: production
+    ports:
+      - "3003:3003"
+    volumes:
+      - code_relay_instinct:/app/data
+
+volumes:
+  code_relay_muse:
+  code_relay_pickle:
+  code_relay_vooy:
+  code_relay_instinct:

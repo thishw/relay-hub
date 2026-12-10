@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instinct Code Relay — Instinct invite link pool</title>
+<meta name="description" content="Draw a random Instinct invite link from the community pool. Open the link, enter your phone number and confirm with the 6-digit sign-in code texted to you. Instinct is a personal AI assistant you text or call — no app to install, free for now.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#191F28">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:image" content="/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Instinct Code Relay">
+<meta property="og:title" content="Instinct Code Relay — Instinct invite link pool">
+<meta property="og:description" content="Draw a random Instinct invite link from the community pool. Open the link, enter your phone number and confirm with the 6-digit sign-in code texted to you. No app to install, free for now.">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/og-image.png">
+<meta name="twitter:title" content="Instinct Code Relay — Instinct invite link pool">
+<meta name="twitter:description" content="Draw a random Instinct invite link from the community pool. Open the link, enter your phone number and confirm with the 6-digit sign-in code texted to you.">
+<!--SEO-INJECT-->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "Instinct Code Relay",
+      "description": "Community pool for Instinct invite links. Draw a random link, open it, enter your phone number and confirm with the 6-digit sign-in code, and leave yours for the next person.",
+      "inLanguage": "ko"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Instinct가 무엇인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Instinct는 iMessage, WhatsApp, 이메일로 문자나 전화를 걸어 쓰는 개인 AI 비서입니다. 설치할 앱이 없습니다. 지금은 무료입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "초대 코드가 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "없습니다. Instinct 초대는 코드가 아니라 비공개 링크(app.instinct.com/invite?t=…)로만 이루어집니다. 입력할 코드가 따로 없습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "문자로 받은 6자리 코드는 무엇인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "가입할 때 내 휴대폰 번호로 오는 일회용 로그인 코드입니다. 초대 코드가 아니므로 누구에게도 공유하지 마세요. 이 사이트에도 입력하지 않습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "초대 링크로 어떻게 가입하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "링크를 열고 휴대폰 번호를 입력한 뒤, 문자로 받은 6자리 로그인 코드로 확인하면 됩니다. 앱 설치가 필요 없습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "링크가 안 되면 어떻게 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "소진 신고를 눌러 알려 주고 새 링크를 받으세요. 신고 1회는 후순위, 2회는 풀에서 제외됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "초대 링크가 없어도 가입할 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "네. instinct.com 또는 app.instinct.com에서 휴대폰 번호로 대기자 명단에 등록할 수 있습니다."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "WebApplication",
+      "name": "Instinct Code Relay",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web",
+      "isAccessibleForFree": true,
+      "inLanguage": ["ko", "en", "zh", "ja", "es"],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "name": "Draw a random Instinct invite link and join",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "name": "Draw a random link",
+          "text": "Press 'Draw a random link' — the server picks one random open invite link from the shared pool."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Open the link",
+          "text": "Open the invite link and enter your phone number."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Confirm by phone",
+          "text": "Type the 6-digit sign-in code texted to your own phone. Never share that code with anyone."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Confirm you joined",
+          "text": "Press the confirm button so the link's remaining uses drop by 1."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Leave your link",
+          "text": "Add your own Instinct invite link to the pool so the next person can join."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<noscript>
+  <div style="max-width:680px;margin:0 auto;padding:24px">
+    <h1>Instinct Invite Relay — community pool for Instinct invite links.</h1>
+    <p>Open the link, enter your phone number and confirm with the 6-digit sign-in code texted to you. Instinct has no invite codes — only private invite links.</p>
+    <p>This page needs JavaScript to draw codes from the live pool.</p>
+    <h2>Frequently asked questions</h2>
+    <ul>
+      <li><strong>What is Instinct?</strong> Instinct is a personal AI assistant you text or call — no app to install, free for now.</li>
+      <li><strong>Is there an Instinct invite code?</strong> No. Instinct uses private invite links only. The only code in the process is the 6-digit sign-in code texted to your own phone — never share it.</li>
+      <li><strong>How do I join?</strong> Open the invite link, enter your phone number and confirm with the code texted to you.</li>
+      <li><strong>How many uses does a link have?</strong> Usually 1. The contributor can enter a different number if the link can be used more than once.</li>
+      <li><strong>What if a link does not work?</strong> Report it as exhausted and draw a new one. One report deprioritises it; two remove it from the pool.</li>
+      <li><strong>What if I have no invite link?</strong> Join the waitlist at instinct.com with your phone number.</li>
+    </ul>
+  </div>
+</noscript>
+<div class="wrap">
+  <header class="top">
+    <div class="logo"><span class="mark" id="logoMark" role="img" aria-label="Instinct Code Relay"></span><span>Instinct Code Relay<small data-i18n="tagline">Community pool · not an official Instinct product</small></span></div>
+    <div class="langs" id="langs" role="group" aria-label="Language"></div>
+  </header>
+
+  <section class="carousel" id="carousel" aria-roledescription="carousel" aria-label="인스팅트 초대 링크 이용 방법">
+    <div class="slides" id="slides"></div>
+    <div class="car-nav">
+      <button class="car-arrow" id="carPrev" aria-label="Previous">‹</button>
+      <div class="dots" id="dots"></div>
+      <button class="car-arrow" id="carNext" aria-label="Next">›</button>
+    </div>
+  </section>
+
+  <section class="card" id="drawCard">
+    <h1 data-i18n="heroTitle">Get an Instinct invite link, at random</h1>
+    <p data-i18n="heroSub">Open the link, enter your phone number and confirm with the 6-digit sign-in code texted to you. Instinct is a personal AI assistant you text or call — no app to install, free for now.</p>
+    <div class="stats" id="stats">
+      <div class="stat"><b id="stOpen">–</b><span data-i18n="statOpen">Open links</span></div>
+      <div class="stat"><b id="stUses">–</b><span data-i18n="statUses">Uses left</span></div>
+      <div class="stat"><b id="stShared">–</b><span data-i18n="statShared">Links shared</span></div>
+      <div class="stat"><b id="stJoins">–</b><span data-i18n="statJoins">Confirmed joins</span></div>
+    </div>
+    <div id="drawArea" style="margin-top:14px">
+      <button class="btn" id="drawBtn" data-i18n="drawBtn">Draw a random link</button>
+    </div>
+    <div id="drawnBox" hidden>
+      <div class="link-big"><a id="drawnLink" href="#" target="_blank" rel="noopener"></a><span id="drawnWarn"></span></div>
+      <p class="muted" style="text-align:center"><span id="drawnUses"></span></p>
+      <div class="btnrow">
+        <button class="btn" id="copyBtn" data-i18n="copyBtn">Copy link</button>
+        <button class="btn secondary" id="joinBtn" data-i18n="joinBtn">Open invite link</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn secondary" id="confirmBtn" data-i18n="confirmBtn">I joined with this link</button>
+        <button class="btn secondary" id="newCodeBtn" data-i18n="newCodeBtn">Get a new link</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn danger" id="reportBtn" data-i18n="reportBtn">This link is exhausted</button>
+      </div>
+      <p class="muted" id="reportNote" hidden></p>
+    </div>
+    <p class="muted" style="margin-top:12px" data-i18n="drawNote">After a link is taken, this pool cannot tell whether it was actually used. If a link does not work, take another.</p>
+  </section>
+
+  <section class="card" id="addCard">
+    <h2 data-i18n="addTitle">Leave your link</h2>
+    <p data-i18n="addSub">A new link has 1 use left. If it can be used more than once, enter the remaining uses. Paste the full invite link (app.instinct.com/invite?t=…). Only Instinct links are accepted.</p>
+    <form id="addForm">
+      <div class="field-row">
+        <div class="field"><label for="newCode" data-i18n="codeLabel">Instinct invite link</label><input id="newCode" maxlength="200" placeholder="https://app.instinct.com/invite?t=…" autocomplete="off" required></div>
+        <div class="field"><label for="newUses" data-i18n="usesLabel">Uses left</label><input id="newUses" type="number" min="1" max="10" value="1"></div>
+      </div>
+      <div class="btnrow"><button class="btn" type="submit" data-i18n="addBtn">Add my link to the pool</button></div>
+    </form>
+    <div class="field" style="margin-top:18px">
+      <label for="checkCode" data-i18n="checkLabel">Check my link's status</label>
+      <div class="toolbar"><input id="checkCode" maxlength="200" placeholder="https://app.instinct.com/invite?t=…" autocomplete="off"><button class="btn small" id="checkBtn" type="button" data-i18n="checkBtn">Check</button></div>
+      <p class="muted" id="checkResult"></p>
+    </div>
+  </section>
+
+  <section class="card" id="poolCard">
+    <h2 data-i18n="poolTitle">In the pool</h2>
+    <p class="muted"><span id="poolTotal"></span></p>
+    <div class="toolbar">
+      <input id="poolSearch" type="search" data-i18n-ph="searchPh" placeholder="Search links…">
+      <select id="poolSort" aria-label="Sort">
+        <option value="random" data-i18n="sortRandom">Random</option>
+        <option value="uses" data-i18n="sortUses">Most uses left</option>
+        <option value="newest" data-i18n="sortNewest">Newest</option>
+      </select>
+    </div>
+    <div id="poolList" style="margin-top:8px"></div>
+    <div class="btnrow"><button class="btn secondary" id="loadMoreBtn" data-i18n="loadMore">Load more +10</button></div>
+    <p class="muted" id="poolEnd" hidden data-i18n="poolEnd">That's the whole pool.</p>
+  </section>
+
+  <section class="card" id="faqCard">
+    <h2 data-i18n="faqTitle">Frequently asked questions</h2>
+    <!-- Server-rendered (Korean) so crawlers without JS can read the FAQ.
+         app.js re-renders this in the active language on load; the Korean
+         text here is byte-identical to the JSON-LD FAQPage above. -->
+    <div id="faqList"><details><summary>Instinct가 무엇인가요?</summary><p>Instinct는 iMessage, WhatsApp, 이메일로 문자나 전화를 걸어 쓰는 개인 AI 비서입니다. 설치할 앱이 없습니다. 지금은 무료입니다.</p></details><details><summary>초대 코드가 있나요?</summary><p>없습니다. Instinct 초대는 코드가 아니라 비공개 링크(app.instinct.com/invite?t=…)로만 이루어집니다. 입력할 코드가 따로 없습니다.</p></details><details><summary>문자로 받은 6자리 코드는 무엇인가요?</summary><p>가입할 때 내 휴대폰 번호로 오는 일회용 로그인 코드입니다. 초대 코드가 아니므로 누구에게도 공유하지 마세요. 이 사이트에도 입력하지 않습니다.</p></details><details><summary>초대 링크로 어떻게 가입하나요?</summary><p>링크를 열고 휴대폰 번호를 입력한 뒤, 문자로 받은 6자리 로그인 코드로 확인하면 됩니다. 앱 설치가 필요 없습니다.</p></details><details><summary>링크가 안 되면 어떻게 하나요?</summary><p>소진 신고를 눌러 알려 주고 새 링크를 받으세요. 신고 1회는 후순위, 2회는 풀에서 제외됩니다.</p></details><details><summary>초대 링크가 없어도 가입할 수 있나요?</summary><p>네. instinct.com 또는 app.instinct.com에서 휴대폰 번호로 대기자 명단에 등록할 수 있습니다.</p></details></div>
+  </section>
+
+  <footer class="card">
+    <p class="muted" data-i18n="footer">A community pool, not an official Instinct product. Links you add are public. Instinct is free for now; conditions follow Instinct.</p>
+    <p class="muted"><a href="https://instinct.com" target="_blank" rel="noopener">instinct.com</a> · <a href="https://app.instinct.com" target="_blank" rel="noopener">app.instinct.com</a></p>
+  </footer>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

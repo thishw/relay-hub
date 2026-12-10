@@ -1,0 +1,43 @@
+# Pickle Code Relay — systemd unit for direct Node execution (no Docker).
+#
+# Install:
+#   1. Clone the repo somewhere, e.g. /opt/relay-hub/apps/pickle, and run `npm install`.
+#   2. Create the data directory and give it to the service user:
+#        sudo mkdir -p /var/lib/code_relay/pickle
+#        sudo chown pickle-code-relay:pickle-code-relay /var/lib/code_relay/pickle
+#   3. Copy this file to /etc/systemd/system/pickle-muse.service and edit
+#      the paths, User, and BASE_URL to match the server.
+#   4. sudo systemctl daemon-reload
+#      sudo systemctl enable --now pickle
+#      sudo systemctl status pickle-code-relay
+#
+# The pool lives in DATA_DIR (/var/lib/code_relay/pickle/db.json), outside
+# the code folder, so redeploying the code (git pull) never wipes it.
+# Back it up daily, e.g. a cron job:
+#   0 3 * * * cp /var/lib/code_relay/pickle/db.json /var/lib/code_relay/pickle/backup/db-$(date +\%F).json && find /var/lib/code_relay/pickle/backup -name 'db-*.json' -mtime +30 -delete
+
+[Unit]
+Description=Pickle Code Relay
+After=network.target
+
+[Service]
+Type=simple
+User=pickle-code-relay
+Group=pickle-code-relay
+WorkingDirectory=/opt/relay-hub/apps/pickle
+Environment=PORT=3001
+Environment=DATA_DIR=/var/lib/code_relay/pickle
+Environment=BASE_URL=https://relay.example.com
+# Environment=GTM_ID=GTM-XXXXXXX  # optional: enables Google Tag Manager
+Environment=NODE_ENV=production
+ExecStart=/usr/local/bin/node server.js
+Restart=always
+RestartSec=5
+# Hardening (keep the data directory writable by the service user)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/code_relay/pickle
+
+[Install]
+WantedBy=multi-user.target

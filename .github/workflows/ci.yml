@@ -1,0 +1,104 @@
+# CI: install, syntax check, and a smoke test against a real server process.
+# The production server deploys a main commit only after the `smoke` job passes.
+# Monorepo: the same smoke test runs for all four apps (matrix), each in its
+# own directory under apps/. Favicon PNG/ICO/OG images are generated, not
+# committed, so CI runs scripts/gen-icons.py (Pillow) before the smoke test.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: muse
+            add_path: /api/codes
+            add_body: '{"code":"ABC123","usesLeft":5}'
+            draw_grep: '"code":"ABC123"'
+            stats_grep: '"openCodes":1'
+          - app: pickle
+            add_path: /api/codes
+            add_body: '{"code":"HJ2PL9QPDJL5","usesLeft":5}'
+            draw_grep: '"code":"HJ2PL9QPDJL5"'
+            stats_grep: '"openCodes":1'
+          - app: vooy
+            add_path: /api/codes
+            add_body: '{"code":"VY-TEST-1234","usesLeft":5}'
+            draw_grep: '"code":"VY-TEST-1234"'
+            stats_grep: '"openCodes":1'
+          - app: instinct
+            add_path: /api/links
+            add_body: '{"link":"https://app.instinct.com/invite?t=ci1234567890","usesLeft":5}'
+            draw_grep: 'ci1234567890'
+            stats_grep: '"openLinks":1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: apps/${{ matrix.app }}/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - run: python3 scripts/gen-icons.py
+      - run: npm ci --omit=dev --ignore-scripts
+        working-directory: apps/${{ matrix.app }}
+      - run: node --check server.js && node --check public/app.js
+        working-directory: apps/${{ matrix.app }}
+      - name: Smoke test
+        working-directory: apps/${{ matrix.app }}
+        env:
+          PORT: 3999
+          BASE_URL: https://example.test
+        run: |
+          export DATA_DIR="$RUNNER_TEMP/data"
+          node server.js > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 20); do curl -fsS "localhost:$PORT/api/health" >/dev/null 2>&1 && break; sleep 1; done
+          set -x
+          curl -fsS "localhost:$PORT/api/health" | grep -q '"ok":true'
+          curl -fsS "localhost:$PORT/" | grep -q '<title>'
+          curl -fsS "localhost:$PORT/" | grep -q 'rel="canonical" href="https://example.test/"'
+          curl -fsS "localhost:$PORT/" | grep -q 'rel="icon"'
+          curl -fsS "localhost:$PORT/favicon.ico" >/dev/null
+          curl -fsS "localhost:$PORT/favicon.svg" >/dev/null
+          curl -fsS "localhost:$PORT/site.webmanifest" >/dev/null
+          curl -fsS "localhost:$PORT/og-image.png" >/dev/null
+          curl -fsS "localhost:$PORT/robots.txt" | grep -q 'Sitemap: https://example.test/sitemap.xml'
+          curl -fsS "localhost:$PORT/sitemap.xml" | grep -q '<urlset'
+          curl -fsS "localhost:$PORT/llms.txt" | grep -q '^# '
+          curl -fsS "localhost:$PORT/app.js" >/dev/null
+          curl -fsS "localhost:$PORT/style.css" >/dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '${{ matrix.add_body }}' "localhost:$PORT${{ matrix.add_path }}")" = 201
+          curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "localhost:$PORT/api/draw" | grep -q '${{ matrix.draw_grep }}'
+          curl -fsS "localhost:$PORT/api/stats" | grep -q '${{ matrix.stats_grep }}'
+          test -s "$DATA_DIR/db.json"
+      - name: GTM smoke test
+        working-directory: apps/${{ matrix.app }}
+        env:
+          PORT: 3998
+          BASE_URL: https://example.test
+          GTM_ID: GTM-TEST1234
+        run: |
+          export DATA_DIR="$RUNNER_TEMP/gtm-data"
+          node server.js > "$RUNNER_TEMP/gtm-server.log" 2>&1 &
+          for i in $(seq 1 20); do curl -fsS "localhost:$PORT/api/health" >/dev/null 2>&1 && break; sleep 1; done
+          curl -fsS "localhost:$PORT/" | grep -q 'googletagmanager.com/gtm.js'
+          curl -fsS "localhost:$PORT/" | grep -q "'GTM-TEST1234'"
+          curl -fsS "localhost:$PORT/" | grep -q 'app.js?v='
+          curl -fsS "localhost:$PORT/" | grep -q 'style.css?v='
+          kill %1 || true
+      - name: Server log
+        if: always()
+        run: cat "$RUNNER_TEMP/server.log" || true

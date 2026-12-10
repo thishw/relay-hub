@@ -1,0 +1,12 @@
+node_modules/
+data/
+*.log
+.env
+# Generated favicon/OG binaries — run python3 scripts/gen-icons.py to regenerate
+apps/*/public/favicon-16x16.png
+apps/*/public/favicon-32x32.png
+apps/*/public/apple-touch-icon.png
+apps/*/public/android-chrome-192x192.png
+apps/*/public/android-chrome-512x512.png
+apps/*/public/favicon.ico
+apps/*/public/og-image.png

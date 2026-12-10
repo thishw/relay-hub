@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pickle Code Relay — Pickle invite code pool</title>
+<meta name="description" content="Draw a random Pickle invite code from the community pool. Open the invite link, install the Pickle app and finish phone verification — you and the code owner both get one full reset ticket for the daily usage limit.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#1C6B3A">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:image" content="/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pickle Code Relay">
+<meta property="og:title" content="Pickle Code Relay — Pickle invite code pool">
+<meta property="og:description" content="Draw a random Pickle invite code from the community pool. Open the invite link, install the Pickle app and finish phone verification — you and the code owner both get one full reset ticket.">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/og-image.png">
+<meta name="twitter:title" content="Pickle Code Relay — Pickle invite code pool">
+<meta name="twitter:description" content="Draw a random Pickle invite code from the community pool. Open the invite link, install the Pickle app and finish phone verification — you and the code owner both get one full reset ticket.">
+<!--SEO-INJECT-->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "Pickle Code Relay",
+      "description": "Community pool for Pickle invite codes. Draw a random code, open the invite link, install the app and verify your phone, and leave yours for the next person.",
+      "inLanguage": "ko"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "양쪽이 받는 혜택은 무엇인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "새 사용자가 앱을 설치하고 휴대폰 인증까지 마치면, 새 사용자와 코드 주인 모두 일일 사용량 전체 리셋 티켓 1장을 받습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "코드는 어떻게 사용하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "초대 링크(pickle.com/i/코드)를 열고 피클 앱을 설치한 뒤, 한국 휴대폰 번호로 가입·인증하세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "코드 형식이 어떻게 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "영문·숫자 8–12자 코드입니다. 대소문자를 구분하지 않습니다. 초대 링크 통째로 붙여넣어도 됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "코드가 안 되면 어떻게 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "소진 신고를 눌러 알려 주고 새 코드를 받으세요. 신고 1회는 후순위, 2회는 풀에서 제외됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "내 코드를 남기면 어떻게 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "풀에 공개되며, 누군가 가입을 확인하면 남은 횟수가 1씩 줄어듭니다. 0이 되면 풀에서 빠집니다."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "WebApplication",
+      "name": "Pickle Code Relay",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web",
+      "isAccessibleForFree": true,
+      "inLanguage": ["ko", "en", "zh", "ja", "es"],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "name": "Draw a random Pickle invite code and finish sign-up",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "name": "Draw a random code",
+          "text": "Press 'Draw a random code' — the server picks one random open code from the shared pool."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Open the invite link",
+          "text": "Open pickle.com/i/<code> and install the Pickle app."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Finish phone verification",
+          "text": "Complete phone verification with a Korean mobile number. Both you and the code owner get one full reset ticket for the daily usage limit."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Confirm you joined",
+          "text": "Press the confirm button so the code's remaining uses drop by 1."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Leave your code",
+          "text": "Add your own invite code (or paste the whole invite link) to the pool."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<noscript>
+  <div style="max-width:680px;margin:0 auto;padding:24px">
+    <h1>Pickle Code Relay — community pool for Pickle invite codes.</h1>
+    <p>Open the invite link, install the Pickle app and finish phone verification — you and the code owner both get one full reset ticket for the daily usage limit.</p>
+    <p>This page needs JavaScript to draw codes from the live pool.</p>
+    <h2>Frequently asked questions</h2>
+    <ul>
+      <li><strong>What is the reward?</strong> One full reset ticket for the daily usage limit, for you and the code owner, after phone verification.</li>
+      <li><strong>Where do I enter the code?</strong> Open pickle.com/i/<code>, install the Pickle app and finish phone verification.</li>
+      <li><strong>How long is a code?</strong> 8–12 alphanumeric characters. You can also paste the whole invite link.</li>
+      <li><strong>What if a code does not work?</strong> Report it as exhausted and draw a new one. One report deprioritises it; two remove it from the pool.</li>
+      <li><strong>What happens when I leave my code?</strong> It becomes public in the pool. Each confirmed sign-up decreases its remaining uses by 1. At 0 it leaves the pool.</li>
+    </ul>
+  </div>
+</noscript>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">Pickle Code Relay<small data-i18n="tagline">Community pool · not an official Pickle product</small></div>
+    <div class="langs" id="langs" role="group" aria-label="Language"></div>
+  </header>
+
+  <section class="carousel" id="carousel" aria-roledescription="carousel" aria-label="피클 코드 릴레이 이용 방법">
+    <div class="slides" id="slides"></div>
+    <div class="car-nav">
+      <button class="car-arrow" id="carPrev" aria-label="Previous">‹</button>
+      <div class="dots" id="dots"></div>
+      <button class="car-arrow" id="carNext" aria-label="Next">›</button>
+    </div>
+  </section>
+
+  <section class="card" id="drawCard">
+    <h1 data-i18n="heroTitle">Get a Pickle invite code, at random</h1>
+    <p data-i18n="heroSub">Open the invite link, install the Pickle app and finish phone verification — you and the code owner both get one full reset ticket for the daily usage limit.</p>
+    <div class="stats" id="stats">
+      <div class="stat"><b id="stOpen">–</b><span data-i18n="statOpen">Open codes</span></div>
+      <div class="stat"><b id="stUses">–</b><span data-i18n="statUses">Uses left</span></div>
+      <div class="stat"><b id="stShared">–</b><span data-i18n="statShared">Codes shared</span></div>
+      <div class="stat"><b id="stJoins">–</b><span data-i18n="statJoins">Confirmed joins</span></div>
+    </div>
+    <div id="drawArea" style="margin-top:14px">
+      <button class="btn" id="drawBtn" data-i18n="drawBtn">Draw a random code</button>
+    </div>
+    <div id="drawnBox" hidden>
+      <div class="code-big"><span id="drawnCode"></span><span id="drawnWarn"></span></div>
+      <p class="muted" style="text-align:center"><span id="drawnUses"></span></p>
+      <div class="btnrow">
+        <button class="btn" id="copyBtn" data-i18n="copyBtn">Copy code</button>
+        <button class="btn secondary" id="joinBtn" data-i18n="joinBtn">Open invite link</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn secondary" id="confirmBtn" data-i18n="confirmBtn">I redeemed this code</button>
+        <button class="btn secondary" id="newCodeBtn" data-i18n="newCodeBtn">Get a new code</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn danger" id="reportBtn" data-i18n="reportBtn">This code is exhausted</button>
+      </div>
+      <p class="muted" id="reportNote" hidden></p>
+    </div>
+    <p class="muted" style="margin-top:12px" data-i18n="drawNote">After a code is taken, this pool cannot tell whether it was actually used. If a code does not work, take another.</p>
+  </section>
+
+  <section class="card" id="addCard">
+    <h2 data-i18n="addTitle">Leave your code</h2>
+    <p data-i18n="addSub">A new code has 30 uses left. If some are already used, enter what the Pickle app still shows. You can paste the whole invite link.</p>
+    <form id="addForm">
+      <div class="field-row">
+        <div class="field"><label for="newCode" data-i18n="codeLabel">Invite code (8–12 characters) or invite link</label><input id="newCode" maxlength="60" placeholder="HJ2PL9QPDJL5" autocomplete="off" required></div>
+        <div class="field"><label for="newUses" data-i18n="usesLabel">Uses left</label><input id="newUses" type="number" min="1" max="30" value="30"></div>
+      </div>
+      <div class="btnrow"><button class="btn" type="submit" data-i18n="addBtn">Add my code to the pool</button></div>
+    </form>
+    <div class="field" style="margin-top:18px">
+      <label for="checkCode" data-i18n="checkLabel">Check my code's status</label>
+      <div class="toolbar"><input id="checkCode" maxlength="12" placeholder="HJ2PL9QPDJL5" autocomplete="off"><button class="btn small" id="checkBtn" type="button" data-i18n="checkBtn">Check</button></div>
+      <p class="muted" id="checkResult"></p>
+    </div>
+  </section>
+
+  <section class="card" id="poolCard">
+    <h2 data-i18n="poolTitle">In the pool</h2>
+    <p class="muted"><span id="poolTotal"></span></p>
+    <div class="toolbar">
+      <input id="poolSearch" type="search" data-i18n-ph="searchPh" placeholder="Search codes…">
+      <select id="poolSort" aria-label="Sort">
+        <option value="random" data-i18n="sortRandom">Random</option>
+        <option value="uses" data-i18n="sortUses">Most uses left</option>
+        <option value="newest" data-i18n="sortNewest">Newest</option>
+      </select>
+    </div>
+    <div id="poolList" style="margin-top:8px"></div>
+    <div class="btnrow"><button class="btn secondary" id="loadMoreBtn" data-i18n="loadMore">Load more +10</button></div>
+    <p class="muted" id="poolEnd" hidden data-i18n="poolEnd">That's the whole pool.</p>
+  </section>
+
+  <section class="card" id="faqCard">
+    <h2 data-i18n="faqTitle">Frequently asked questions</h2>
+    <!-- Server-rendered (Korean) so crawlers without JS can read the FAQ.
+         app.js re-renders this in the active language on load; the Korean
+         text here is byte-identical to the JSON-LD FAQPage above. -->
+    <div id="faqList"><details><summary>양쪽이 받는 혜택은 무엇인가요?</summary><p>새 사용자가 앱을 설치하고 휴대폰 인증까지 마치면, 새 사용자와 코드 주인 모두 일일 사용량 전체 리셋 티켓 1장을 받습니다.</p></details><details><summary>코드는 어떻게 사용하나요?</summary><p>초대 링크(pickle.com/i/코드)를 열고 피클 앱을 설치한 뒤, 한국 휴대폰 번호로 가입·인증하세요.</p></details><details><summary>코드 형식이 어떻게 되나요?</summary><p>영문·숫자 8–12자 코드입니다. 대소문자를 구분하지 않습니다. 초대 링크 통째로 붙여넣어도 됩니다.</p></details><details><summary>코드가 안 되면 어떻게 하나요?</summary><p>소진 신고를 눌러 알려 주고 새 코드를 받으세요. 신고 1회는 후순위, 2회는 풀에서 제외됩니다.</p></details><details><summary>내 코드를 남기면 어떻게 되나요?</summary><p>풀에 공개되며, 누군가 사용을 확인하면 남은 횟수가 1씩 줄어듭니다. 0이 되면 풀에서 빠집니다.</p></details></div>
+  </section>
+
+  <footer class="card">
+    <p class="muted" data-i18n="footer">A community pool, not an official Pickle product. Codes you add are public. Rewards and conditions follow Pickle.</p>
+    <p class="muted"><a href="https://pickle.com" target="_blank" rel="noopener">pickle.com</a></p>
+  </footer>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
