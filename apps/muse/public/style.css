@@ -151,4 +151,4 @@ footer { text-align: center; }
 .sort-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .sort-btn { border: 1px solid var(--border); background: #fff; color: var(--text2); border-radius: 999px; padding: 10px 14px; font-size: 14px; font-weight: 700; cursor: pointer; min-height: 44px; font-family: inherit; }
 .sort-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-.hero-img { width: 100%; max-width: 720px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 16px; display: block; margin: 0 auto; }
+.hero-img { width: 100%; max-width: 480px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 16px; display: block; margin: 0 auto; }
