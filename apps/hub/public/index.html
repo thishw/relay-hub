@@ -55,16 +55,16 @@
     </ul>
   </div>
 </noscript>
+<nav class="topbar" aria-label="Relays"><div class="topbar-inner hubtabs">
+  <a href="https://code-relay.thishw.com/" class="active">Relay Hub</a>
+  <a href="{{MUSE_URL}}/">Muse</a>
+  <a href="{{PICKLE_URL}}/">Pickle</a>
+  <a href="{{VOOY_URL}}/">Vooy</a>
+  <a href="{{INSTINCT_URL}}/">Instinct</a>
+</div></nav>
 <div class="wrap">
   <header class="top">
     <div class="logo">Relay Hub<small data-i18n="tagline">Four invite relays, one hub</small></div>
-    <nav class="hubtabs" aria-label="Relays">
-      <a href="https://code-relay.thishw.com/" class="active">Hub</a>
-      <a href="{{MUSE_URL}}/">Muse</a>
-      <a href="{{PICKLE_URL}}/">Pickle</a>
-      <a href="{{VOOY_URL}}/">Vooy</a>
-      <a href="{{INSTINCT_URL}}/">Instinct</a>
-    </nav>
     <div class="langs" id="langs" role="group" aria-label="Language"></div>
   </header>
   <section class="card hero">
@@ -81,10 +81,14 @@
     <div id="faqList"></div>
   </section>
 
-  <footer class="card">
-    <p class="muted" data-i18n="footer">Pages for sharing invite codes and links for Meta’s Muse, Pickle, Vooy and Instinct. Invites you add are public. Rewards and conditions follow each service’s own policy.</p>
-  </footer>
 </div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-about" data-i18n="footerAbout">Relay Hub brings the Muse, Pickle, Vooy and Instinct invite relays together in one place. Draw an invite from any relay, redeem it on the real service, and share your own so the next person can join.</p>
+    <p data-i18n="footer">Pages for sharing invite codes and links for Meta’s Muse, Pickle, Vooy and Instinct. Invites you add are public. Rewards and conditions follow each service’s own policy.</p>
+    <div class="footer-links"><span class="footer-links-label" data-i18n="footerRelays">More relays</span><a href="{{MUSE_URL}}/">Muse</a><a href="{{PICKLE_URL}}/">Pickle</a><a href="{{VOOY_URL}}/">Vooy</a><a href="{{INSTINCT_URL}}/">Instinct</a><a href="https://code-relay.thishw.com/" class="active">Relay Hub</a></div>
+  </div>
+</footer>
 <script src="/i18n.js"></script>
 <script src="/app.js"></script>
 </body>

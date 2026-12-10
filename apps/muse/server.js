@@ -161,6 +161,7 @@ function renderHtml(req, html, lang) {
   html = html
     .replace('<!--SEO-INJECT-->', seoTags(req, lang))
     .replace('<!--HUB-TABS-->', hubTabsHtml('muse'))
+    .replace('<!--FOOTER-LINKS-->', footerLinksHtml('muse'))
 
     .replace('href="/style.css"', `href="/style.css?v=${ASSET_VERSION}"`)
     .replace('src="/i18n.js"', `src="/i18n.js?v=${ASSET_VERSION}"`)
@@ -190,10 +191,16 @@ function hubTabUrls() {
     return out;
   } catch (e) { return HUB_DEFAULTS; }
 }
+const RELAY_NAMES = { muse: 'Muse', pickle: 'Pickle', vooy: 'Vooy', instinct: 'Instinct' };
 function hubTabsHtml(active) {
   const urls = hubTabUrls();
-  const hub = `<a href="${escAttr(HUB_URL)}">Hub</a>`;
-  return hub + Object.entries(urls).map(([k, v]) => `<a href="${escAttr(v)}"${k === active ? ' class="active"' : ''}>${k}</a>`).join('');
+  const tabs = Object.entries(urls).map(([k, v]) => `<a href="${escAttr(v)}"${k === active ? ' class="active"' : ''}>${RELAY_NAMES[k]}</a>`).join('');
+  return tabs + `<a href="${escAttr(HUB_URL)}">Relay Hub</a>`;
+}
+function footerLinksHtml(active) {
+  const urls = hubTabUrls();
+  const links = Object.entries(urls).map(([k, v]) => `<a href="${escAttr(v)}"${k === active ? ' class="active"' : ''}>${RELAY_NAMES[k]}</a>`).join('');
+  return links + `<a href="${escAttr(HUB_URL)}">Relay Hub</a>`;
 }
 
 // GET / — serve index.html with SEO tags injected (if BASE_URL is set).
