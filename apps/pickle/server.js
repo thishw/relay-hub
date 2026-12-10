@@ -89,6 +89,40 @@ const BASE_URL = (process.env.BASE_URL || '').trim().replace(/\/+$/, '');
 const VALID_BASE_URL = /^https?:\/\/\S+$/.test(BASE_URL) ? BASE_URL : '';
 const SEO_LANGS = ['ko', 'en', 'zh', 'ja', 'es'];
 
+// ---- language-aware server rendering (SEO/GEO) ------------------------
+// Translations are shared with the browser: public/i18n.js is the single
+// source (Node require here, <script> tag in the page).
+const I18N = require('./public/i18n.js');
+const DEFAULT_LANG = 'ko';
+const SITE_NAME = 'Pickle Code Relay';
+const OG_LOCALE = { ko: 'ko_KR', en: 'en_US', zh: 'zh_CN', ja: 'ja_JP', es: 'es_ES' };
+const HUB_URL = 'https://code-relay.thishw.com';
+
+// Search-console verification meta tags, from env like GTM_ID.
+// Only values that look like a real verification token are emitted.
+const VERIFICATION = {};
+for (const [env, name] of [
+  ['NAVER_SITE_VERIFICATION', 'naver-site-verification'],
+  ['GOOGLE_SITE_VERIFICATION', 'google-site-verification'],
+  ['BING_SITE_VERIFICATION', 'msvalidate.01'],
+]) {
+  const v = (process.env[env] || '').trim();
+  if (/^[A-Za-z0-9._-]{8,128}$/.test(v)) VERIFICATION[name] = v;
+}
+
+// Sitemap lastmod: the last time page content changed (newest mtime of the
+// files that make up the page), not the request date.
+const CONTENT_LASTMOD = (() => {
+  let t = 0;
+  for (const f of ['public/index.html', 'public/app.js', 'public/i18n.js', 'public/style.css', 'server.js']) {
+    try { t = Math.max(t, fs.statSync(path.join(__dirname, f)).mtimeMs); } catch (e) {}
+  }
+  return new Date(t || Date.now()).toISOString().slice(0, 10);
+})();
+
+const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+
 const escAttr = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const escXml = (s) =>
@@ -104,20 +138,94 @@ function siteBase(req) {
 // Canonical + og:url + hreflang tags injected into index.html's
 // <!--SEO-INJECT--> placeholder. Empty string when BASE_URL is unset
 // (relative hreflang/canonical URLs are invalid, so they are omitted).
-function seoTags(req) {
-  if (!VALID_BASE_URL) return '';
-  const lang = SEO_LANGS.includes(req.query.lang) ? req.query.lang : null;
-  const canonical = VALID_BASE_URL + (lang ? `/?lang=${lang}` : '/');
+function seoTags(req, lang) {
+  const base = siteBase(req);
+  const canonical = base + (lang === DEFAULT_LANG ? '/' : `/?lang=${lang}`);
   const tags = [
     `<link rel="canonical" href="${escAttr(canonical)}">`,
     `<meta property="og:url" content="${escAttr(canonical)}">`,
-    `<meta property="og:image" content="${escAttr(VALID_BASE_URL + '/og-image.png')}">`,
+    `<meta property="og:image" content="${escAttr(base + '/og-image.png')}">`,
+    `<meta name="twitter:image" content="${escAttr(base + '/og-image.png')}">`,
   ];
   for (const l of SEO_LANGS) {
-    tags.push(`<link rel="alternate" hreflang="${l}" href="${escAttr(`${VALID_BASE_URL}/?lang=${l}`)}">`);
+    tags.push(`<link rel="alternate" hreflang="${l}" href="${escAttr(`${base}/?lang=${l}`)}">`);
   }
-  tags.push(`<link rel="alternate" hreflang="x-default" href="${escAttr(`${VALID_BASE_URL}/?lang=ko`)}">`);
+  tags.push(`<link rel="alternate" hreflang="x-default" href="${escAttr(base + '/')}">`);
+  for (const [name, value] of Object.entries(VERIFICATION)) {
+    tags.push(`<meta name="${escAttr(name)}" content="${escAttr(value)}">`);
+  }
   return tags.join('\n');
+}
+
+function renderHtml(req, html, lang) {
+  const t = I18N[lang];
+  const base = siteBase(req);
+  const title = `${SITE_NAME} — ${t.heroTitle}`;
+  html = html
+    .replace(/<html lang="[^"]*">/, `<html lang="${lang}">`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${escHtml(title)}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*(")/, `$1${escAttr(t.heroSub)}$2`)
+    .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${escAttr(title)}$2`)
+    .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${escAttr(t.heroSub)}$2`)
+    .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${escAttr(title)}$2`)
+    .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${escAttr(t.heroSub)}$2`)
+    .replace(/(<meta property="og:locale" content=")[^"]*(")/, `$1${OG_LOCALE[lang]}$2`);
+  html = html.replace(/(<meta property="og:locale" content="[^"]*">\n)(?:<meta property="og:locale:alternate" content="[^"]*">\n?)*/g,
+    (m, first) => first + SEO_LANGS.filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}">`).join('\n') + '\n');
+  html = html.replace(/<([a-zA-Z][a-zA-Z0-9]*)([^>]*\sdata-i18n="([A-Za-z]+)"[^>]*)>([^<]*)<\/\1>/g,
+    (m, tag, attrs, key, old) => (typeof t[key] === 'string' ? `<${tag}${attrs}>${escHtml(t[key])}</${tag}>` : m));
+  html = html.replace(/data-i18n-ph="([A-Za-z]+)" placeholder="[^"]*"/g,
+    (m, key) => (typeof t[key] === 'string' ? `data-i18n-ph="${key}" placeholder="${escAttr(t[key])}"` : m));
+  if (Array.isArray(t.shortFacts)) {
+    html = html.replace(/<ul class="facts" id="shortFacts">[\s\S]*?<\/ul>/,
+      `<ul class="facts" id="shortFacts">${t.shortFacts.map((f) => `<li>${escHtml(f)}</li>`).join('')}</ul>`);
+  }
+  if (Array.isArray(t.slides)) {
+    const HERO_IMGS = ['hero-draw.png', 'hero-redeem.png', 'hero-relay.png'];
+    html = html.replace('<div class="slides" id="slides"></div>',
+      `<div class="slides" id="slides">${t.slides.map((s, i) => `<div class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${t.slides.length}"><img class="hero-img" src="/${HERO_IMGS[i]}" alt="" width="720" height="450"><p class="slide-title">${escHtml(s.title)}</p><p>${escHtml(s.body)}</p><button class="btn car-cta" data-cta="${i}">${escHtml(s.cta)}</button></div>`).join('')}</div>`);
+  }
+
+  if (Array.isArray(t.faq)) {
+    html = html.replace(/<div id="faqList">[\s\S]*?<\/div>/,
+      `<div id="faqList">${t.faq.map(([q, a]) => `<details><summary>${escHtml(q)}</summary><p>${escHtml(a)}</p></details>`).join('')}</div>`);
+  }
+  html = html.replace(/<noscript>([\s\S]*?)<\/noscript>/, (m, inner) => {
+    let n = inner;
+    let h = 0;
+    n = n.replace(/<h2>[^<]*<\/h2>/g, (mm) => { h += 1; return h === 1 ? `<h2>${escHtml(title)}</h2>` : `<h2>${escHtml(t.faqTitle)}</h2>`; });
+    let p = 0;
+    n = n.replace(/<p>[^<]*<\/p>/g, (mm) => { p += 1; return p === 1 ? `<p>${escHtml(t.heroSub)}</p>` : mm; });
+    if (Array.isArray(t.faq)) {
+      n = n.replace(/<ul>[\s\S]*?<\/ul>/, `<ul>${t.faq.map(([q, a]) => `<li><strong>${escHtml(q)}</strong> ${escHtml(a)}</li>`).join('')}</ul>`);
+    }
+    return `<noscript>${n}</noscript>`;
+  });
+
+  html = html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, (m, jsonText) => {
+    let data;
+    try { data = JSON.parse(jsonText); } catch (e) { return m; }
+    for (const node of data['@graph'] || []) {
+      if (node['@type'] === 'WebSite') { node.description = t.heroSub; node.inLanguage = lang; }
+      if (node['@type'] === 'FAQPage' && Array.isArray(t.faq)) {
+        node.mainEntity = t.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }));
+      }
+      if (node['@type'] === 'HowTo' && Array.isArray(t.slides)) {
+        node.name = t.heroTitle;
+        node.step = t.slides.map((s) => ({ '@type': 'HowToStep', name: s.title, text: s.body }));
+      }
+    }
+    return `<script type="application/ld+json">\n${JSON.stringify(data, null, 2)}\n</script>`;
+  });
+
+  html = html
+    .replace('<!--SEO-INJECT-->', seoTags(req, lang))
+    .replace('<!--HUB-TABS-->', hubTabsHtml('pickle'))
+
+    .replace('href="/style.css"', `href="/style.css?v=${ASSET_VERSION}"`)
+    .replace('src="/i18n.js"', `src="/i18n.js?v=${ASSET_VERSION}"`)
+    .replace('src="/app.js"', `src="/app.js?v=${ASSET_VERSION}"`);
+  return html;
 }
 
 // GET / — serve index.html with SEO tags injected (if BASE_URL is set).
@@ -150,6 +258,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 const ASSET_VERSION = crypto
   .createHash('sha256')
   .update(fs.readFileSync(path.join(__dirname, 'public', 'app.js')))
+  .update(fs.readFileSync(path.join(__dirname, 'public', 'i18n.js')))
   .update(fs.readFileSync(path.join(__dirname, 'public', 'style.css')))
   .digest('hex')
   .slice(0, 10);
@@ -178,17 +287,18 @@ function hubTabUrls() {
 }
 function hubTabsHtml(active) {
   const urls = hubTabUrls();
-  return Object.entries(urls).map(([k, v]) => `<a href="${escAttr(v)}"${k === active ? ' class="active"' : ''}>${k}</a>`).join('');
+  const hub = `<a href="${escAttr(HUB_URL)}">Hub</a>`;
+  return hub + Object.entries(urls).map(([k, v]) => `<a href="${escAttr(v)}"${k === active ? ' class="active"' : ''}>${k}</a>`).join('');
 }
 
 app.get('/', (req, res) => {
+  const qlang = req.query.lang;
+  const lang = SEO_LANGS.includes(qlang) ? qlang : DEFAULT_LANG;
+  if (qlang === DEFAULT_LANG) return res.redirect(301, '/');
   let html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
   if (GTM_ID) html = html.replace('<head>', `<head>\n${GTM_HEAD}`).replace('<body>', `<body>\n${GTM_BODY}`);
-  html = html
-    .replace('<!--SEO-INJECT-->', seoTags(req))
-    .replace('<!--HUB-TABS-->', hubTabsHtml('pickle'))
-    .replace('href="/style.css"', `href="/style.css?v=${ASSET_VERSION}"`)
-    .replace('src="/app.js"', `src="/app.js?v=${ASSET_VERSION}"`);
+
+  html = renderHtml(req, html, lang);
   res.type('html').send(html);
 });
 
@@ -216,7 +326,7 @@ app.get('/robots.txt', (req, res) => {
 // GET /sitemap.xml — one URL plus its five language variants.
 app.get('/sitemap.xml', (req, res) => {
   const base = siteBase(req);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = CONTENT_LASTMOD;
   const alternates = SEO_LANGS.map(
     (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${escXml(`${base}/?lang=${l}`)}" />`
   ).join('\n');
@@ -227,7 +337,7 @@ app.get('/sitemap.xml', (req, res) => {
     `    <loc>${escXml(`${base}/`)}</loc>\n` +
     `    <lastmod>${today}</lastmod>\n` +
     `${alternates}\n` +
-    `    <xhtml:link rel="alternate" hreflang="x-default" href="${escXml(`${base}/?lang=ko`)}" />\n` +
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${escXml(`${base}/`)}" />\n` +
     '  </url>\n' +
     '</urlset>\n';
   res.type('application/xml').send(xml);

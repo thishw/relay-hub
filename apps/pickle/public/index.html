@@ -13,7 +13,6 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#1C6B3A">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta property="og:image" content="/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
@@ -26,7 +25,6 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="/og-image.png">
 <meta name="twitter:title" content="Pickle Code Relay — Pickle invite code pool">
 <meta name="twitter:description" content="Draw a random Pickle invite code from the community pool. Open the invite link, install the Pickle app and finish phone verification — you and the code owner both get one full reset ticket.">
 <!--SEO-INJECT-->
@@ -145,7 +143,7 @@
 <body>
 <noscript>
   <div style="max-width:680px;margin:0 auto;padding:24px">
-    <h1>Pickle Code Relay — community pool for Pickle invite codes.</h1>
+    <h2>Pickle Code Relay — community pool for Pickle invite codes.</h2>
     <p>Open the invite link, install the Pickle app and finish phone verification — you and the code owner both get one full reset ticket for the daily usage limit.</p>
     <p>This page needs JavaScript to draw codes from the live pool.</p>
     <h2>Frequently asked questions</h2>
@@ -161,9 +159,9 @@
 <div class="wrap">
   <header class="top">
     <div class="logo">Pickle Code Relay<small data-i18n="tagline">Sharing referral codes you can use in Pickle</small></div>
+    <nav class="hubtabs" aria-label="Other relays"><!--HUB-TABS--></nav>
     <div class="langs" id="langs" role="group" aria-label="Language"></div>
   </header>
-  <nav class="hubtabs" aria-label="Other relays"><!--HUB-TABS--></nav>
 
   <section class="card" id="shortAnswerCard">
     <h2 data-i18n="shortTitle">한눈에 보기</h2>
@@ -213,6 +211,7 @@
 
 
 
+<div class="share-grid">
   <section class="card" id="addCard">
     <h2 data-i18n="addTitle">Share your code</h2>
     <p data-i18n="addSub">A new code has 30 uses left. If some are already used, enter what the Pickle app still shows. You can paste the whole invite link.</p>
@@ -223,12 +222,18 @@
       </div>
       <div class="btnrow"><button class="btn" type="submit" data-i18n="addBtn">Share my code</button></div>
     </form>
-    <div class="field" style="margin-top:18px">
+  </section>
+
+  <section class="card" id="yourCodeCard">
+    <h2 data-i18n="yourCodeTitle">내 코드</h2>
+    <p data-i18n="yourCodeSub">공유한 코드가 아직 열려 있는지, 남은 횟수는 몇 회인지 확인하세요.</p>
+    <div class="field">
       <label for="checkCode" data-i18n="checkLabel">Check my code's status</label>
       <div class="toolbar"><input id="checkCode" maxlength="12" placeholder="HJ2PL9QPDJL5" autocomplete="off"><button class="btn small" id="checkBtn" type="button" data-i18n="checkBtn">Check</button></div>
       <p class="muted" id="checkResult"></p>
     </div>
   </section>
+</div>
 
   <section class="card" id="poolCard">
     <h2 data-i18n="poolTitle">In the pool</h2>
@@ -260,6 +265,7 @@
   </footer>
 </div>
 <div class="toast" id="toast" hidden></div>
+<script src="/i18n.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

@@ -13,7 +13,6 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#3182F6">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta property="og:image" content="/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
@@ -26,7 +25,6 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="/og-image.png">
 <meta name="twitter:title" content="Relay Hub — Muse, Pickle, Vooy &amp; Instinct invite relays">
 <meta name="twitter:description" content="Draw a random invite code or link for Muse, Pickle, Vooy or Instinct — redeem it on the real service, and share your own with the next person.">
 <!--SEO-INJECT-->
@@ -47,7 +45,7 @@
 <body>
 <noscript>
   <div style="max-width:680px;margin:0 auto;padding:24px">
-    <h1>Relay Hub — invite relays for Muse, Pickle, Vooy and Instinct.</h1>
+    <h2>Relay Hub — invite relays for Muse, Pickle, Vooy and Instinct.</h2>
     <p>Pick a relay below, draw a random invite code or link, redeem it on the real service, and share your own with the next person.</p>
     <ul>
       <li><a href="{{MUSE_URL}}/">Muse Code Relay</a> — 1 billion Muse tokens for both sides, redeem within 48 hours of joining.</li>
@@ -60,14 +58,15 @@
 <div class="wrap">
   <header class="top">
     <div class="logo">Relay Hub<small data-i18n="tagline">Four invite relays, one hub</small></div>
+    <nav class="hubtabs" aria-label="Relays">
+      <a href="https://code-relay.thishw.com/" class="active">Hub</a>
+      <a href="{{MUSE_URL}}/">Muse</a>
+      <a href="{{PICKLE_URL}}/">Pickle</a>
+      <a href="{{VOOY_URL}}/">Vooy</a>
+      <a href="{{INSTINCT_URL}}/">Instinct</a>
+    </nav>
     <div class="langs" id="langs" role="group" aria-label="Language"></div>
   </header>
-  <nav class="hubtabs" aria-label="Relays">
-    <a href="{{MUSE_URL}}/">Muse</a>
-    <a href="{{PICKLE_URL}}/">Pickle</a>
-    <a href="{{VOOY_URL}}/">Vooy</a>
-    <a href="{{INSTINCT_URL}}/">Instinct</a>
-  </nav>
   <section class="card hero">
     <h1 data-i18n="heroTitle">Pick a relay, draw a random invite</h1>
     <p data-i18n="heroSub">Four community invite relays in one place. Draw a code or link at random, redeem it on the real service, and share your own so the next person can join.</p>
@@ -77,10 +76,16 @@
     <h2 data-i18n="howTitle">How it works</h2>
     <p data-i18n="howBody">Every relay works the same way: draw at random, copy, redeem on the real service, confirm you used it, and share your own invite with the next person. Exhausted invites are reported and leave the pool.</p>
   </section>
+  <section class="card" id="faqCard">
+    <h2 data-i18n="faqTitle">Frequently asked questions</h2>
+    <div id="faqList"></div>
+  </section>
+
   <footer class="card">
     <p class="muted" data-i18n="footer">Pages for sharing invite codes and links for Meta’s Muse, Pickle, Vooy and Instinct. Invites you add are public. Rewards and conditions follow each service’s own policy.</p>
   </footer>
 </div>
+<script src="/i18n.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

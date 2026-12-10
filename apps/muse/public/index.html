@@ -13,7 +13,6 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#3182F6">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta property="og:image" content="/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
@@ -26,7 +25,6 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="/og-image.png">
 <meta name="twitter:title" content="Muse Code Relay — Muse invite code pool">
 <meta name="twitter:description" content="Draw a random Muse invite code from the community pool. Redeem it within 48 hours at muse.ai/join — you and the code owner both get 1 billion Muse tokens.">
 <!--SEO-INJECT-->
@@ -177,7 +175,7 @@
 <body>
 <noscript>
   <div style="max-width:680px;margin:0 auto;padding:24px">
-    <h1>Muse Code Relay — community pool for Muse invite codes.</h1>
+    <h2>Muse Code Relay — community pool for Muse invite codes.</h2>
     <p>Draw a random code, redeem it within 48 hours at muse.ai/join, and both you and the code owner get 1 billion Muse tokens.</p>
     <p>This page needs JavaScript to draw codes from the live pool.</p>
     <h2>Frequently asked questions</h2>
@@ -198,6 +196,7 @@
 <div class="wrap">
   <header class="top">
     <div class="logo">Muse Code Relay<small data-i18n="tagline">Community pool · a page for sharing Meta’s Muse invite codes</small></div>
+    <nav class="hubtabs" aria-label="Other relays"><!--HUB-TABS--></nav>
     <div class="langs" id="langs" role="group" aria-label="Language"></div>
   </header>
 
@@ -208,7 +207,6 @@
     <a href="#faqCard" data-i18n="navFaq">FAQ</a>
   </nav>
 
-  <nav class="hubtabs" aria-label="Other relays"><!--HUB-TABS--></nav>
 
   <section class="card" id="shortAnswerCard">
     <h2 data-i18n="shortTitle">The short answer</h2>
@@ -258,6 +256,7 @@
 
 
 
+<div class="share-grid">
   <section class="card" id="addCard">
     <h2 data-i18n="addTitle">Share your code</h2>
     <p data-i18n="addSub">A new code has 30 uses left. If some are already used, enter what Muse still shows.</p>
@@ -279,6 +278,8 @@
     </div>
     <p class="muted" data-i18n="yourCodeNote">Drawn a code just now? It shows in the card above — copy it, redeem it within 48 hours, then press “I redeemed this code”.</p>
   </section>
+
+</div>
 
   <section class="card" id="poolCard">
     <h2 data-i18n="poolTitle">In the pool</h2>
@@ -310,6 +311,7 @@
   </footer>
 </div>
 <div class="toast" id="toast" hidden></div>
+<script src="/i18n.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

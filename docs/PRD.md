@@ -234,3 +234,19 @@ The pagination seed is per-session so Load more never repeats or skips.
 4. **No live-browser check** of tab icons / carousel swipe was done
    on the dev VM; verify on the live domains after deploy
    (Muse: muse-code-relay.thishw.com; others once DNS exists).
+
+## SEO/GEO — language server rendering (relay-hub issue #1)
+
+- Translations live in `apps/<app>/public/i18n.js`, shared by the Node
+  server (require) and the browser (script tag before app.js).
+- `?lang=xx` is rendered on the server: `<html lang>`, `<title>`, meta /
+  og / twitter tags, body text, slides, FAQ, noscript fallback and the
+  FAQPage/HowTo JSON-LD all use that language. Default language per site:
+  muse en, pickle ko, vooy ko, instinct ko, hub en. `?lang=<default>`
+  301-redirects to `/`. hreflang x-default is `/`.
+- og:image / twitter:image are absolute, emitted once by the server.
+- sitemap lastmod is the newest mtime of the page files, not the request date.
+- Each page has exactly one `<h1>`. Each relay page links to the hub
+  (https://code-relay.thishw.com) in its header tabs.
+- Search-console verification via env: NAVER_SITE_VERIFICATION,
+  GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION (like GTM_ID).
