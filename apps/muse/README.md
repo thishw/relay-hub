@@ -4,7 +4,7 @@ Community pool for Muse invite codes. Draw a random code, redeem it in
 Muse within 48 hours of joining, and leave your own code for the next
 person. Both sides get 1 billion Muse tokens on a successful redemption.
 
-This is a community pool, **not an official Muse product**. Codes added
+A page for sharing Meta's Muse invite codes. Codes added
 here are public. Rewards and the deadline follow Muse.
 
 ## How it works
@@ -162,5 +162,5 @@ Deploy); deleting it resets the pool (stats included).
 
 Toss Design System style: `#3182F6` accent, `#f2f4f6` background, white
 round cards (20/24px radius), Pretendard font, mobile-first. The hero
-carousel character is inline SVG — there are no binary image assets in
-this repo.
+carousel uses illustrated PNG hero images (generated originals, Jolly-like
+cream blob + blue M) — no official artwork is copied.

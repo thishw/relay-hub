@@ -56,8 +56,35 @@ function seoTags(req) {
   for (const l of SEO_LANGS) {
     tags.push(`<link rel="alternate" hreflang="${l}" href="${escAttr(`${VALID_BASE_URL}/?lang=${l}`)}">`);
   }
-  tags.push(`<link rel="alternate" hreflang="x-default" href="${escAttr(`${VALID_BASE_URL}/?lang=ko`)}">`);
+  tags.push(`<link rel="alternate" hreflang="x-default" href="${escAttr(`${VALID_BASE_URL}/?lang=en`)}">`);
   return tags.join('\n');
+}
+
+
+// Hub tabs: cross-links to the sibling relay pages. Default is the
+// thishw.com subdomains; when BASE_URL is set, sibling hosts are derived
+// from it (e.g. muse-code-relay.thishw.com -> pickle-code-relay.thishw.com).
+const HUB_DEFAULTS = {
+  muse: 'https://muse-code-relay.thishw.com',
+  pickle: 'https://pickle-code-relay.thishw.com',
+  vooy: 'https://vooy-code-relay.thishw.com',
+  instinct: 'https://instinct-code-relay.thishw.com',
+};
+function hubTabUrls() {
+  if (!VALID_BASE_URL) return HUB_DEFAULTS;
+  try {
+    const u = new URL(VALID_BASE_URL);
+    const parts = u.hostname.split('.');
+    if (parts.length < 3 || !parts[0].endsWith('-code-relay')) return HUB_DEFAULTS;
+    const domain = parts.slice(1).join('.');
+    const out = {};
+    for (const k of Object.keys(HUB_DEFAULTS)) out[k] = `${u.protocol}//${k}-code-relay.${domain}`;
+    return out;
+  } catch (e) { return HUB_DEFAULTS; }
+}
+function hubTabsHtml(active) {
+  const urls = hubTabUrls();
+  return Object.entries(urls).map(([k, v]) => `<a href="${escAttr(v)}"${k === active ? ' class="active"' : ''}>${k}</a>`).join('');
 }
 
 // GET / — serve index.html with SEO tags injected (if BASE_URL is set).
@@ -99,6 +126,7 @@ app.get('/', (req, res) => {
   if (GTM_ID) html = html.replace('<head>', `<head>\n${GTM_HEAD}`).replace('<body>', `<body>\n${GTM_BODY}`);
   html = html
     .replace('<!--SEO-INJECT-->', seoTags(req))
+    .replace('<!--HUB-TABS-->', hubTabsHtml('muse'))
     .replace('href="/style.css"', `href="/style.css?v=${ASSET_VERSION}"`)
     .replace('src="/app.js"', `src="/app.js?v=${ASSET_VERSION}"`);
   res.type('html').send(html);
@@ -139,7 +167,7 @@ app.get('/sitemap.xml', (req, res) => {
     `    <loc>${escXml(`${base}/`)}</loc>\n` +
     `    <lastmod>${today}</lastmod>\n` +
     `${alternates}\n` +
-    `    <xhtml:link rel="alternate" hreflang="x-default" href="${escXml(`${base}/?lang=ko`)}" />\n` +
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${escXml(`${base}/?lang=en`)}" />\n` +
     '  </url>\n' +
     '</urlset>\n';
   res.type('application/xml').send(xml);
@@ -150,7 +178,7 @@ app.get('/llms.txt', (req, res) => {
   const base = siteBase(req);
   const txt = `# Muse Code Relay
 
-> Community pool for Muse invite codes. Not an official Muse product.
+> A page for sharing Meta's Muse invite codes.
 > Draw a random code, redeem it within 48 hours of joining at muse.ai/join,
 > and both you and the code owner get 1 billion Muse tokens.
 

@@ -1,6 +1,6 @@
 # PRD — relay-hub (Community Invite Relays)
 
-**Version:** 1.1 — 2026-12-10
+**Version:** 1.2 — 2026-12-10
 **Repo:** `thishw/relay-hub` (private; successor to `thishw/code_relay`,
 which stays live for the Muse deployment until the move is done)
 **Owner:** HW
@@ -10,13 +10,28 @@ Pickle / Vooy subdomains have no DNS yet. Instinct has no subdomain yet.
 
 ## 0. Overview
 
-One monorepo, four community invite relays. Each app is a self-contained
-Node + Express server with a shared server-side pool (JSON-file store).
-A visitor draws a random invite, redeems it on the real service, confirms
-they used it, reports exhausted ones, and leaves their own code/link for
-the next person. Nothing here is an official product of Muse, Pickle,
-Vooy or Instinct — every page says so, and rewards/deadlines follow each
-service's own policy.
+One monorepo, four community invite relays plus a hub landing page.
+Each relay app is a self-contained Node + Express server with a shared
+server-side pool (JSON-file store). A visitor draws a random invite,
+redeems it on the real service, confirms they used it, reports exhausted
+ones, and leaves their own code/link for the next person. Every page is
+a page for sharing that service's invite codes or links; rewards and
+deadlines follow each service's own policy.
+
+**UI canonical source (2026-12-10, HW decision): the deleted
+muse-code-relay artifact's UI.** The live Muse page (apps/muse) was
+rebuilt to match it: photo-style hero images (generated PNGs, not
+inline SVG), pill section navigation (Get a code / Leave a code /
+Pool / FAQ), a "Your code" card, a "The short answer" section, sort
+as buttons (Random / Most uses / Newest), default language English
+(fallback EN, x-default en). The "not an official Muse product"
+disclaimer was removed from apps/muse everywhere — the page is a page
+for sharing Meta's Muse invite codes, not a product.
+
+**Hub:** `apps/hub/` (port 3004) is a static landing page linking all
+four relays. Every relay page has a top tab bar (Muse / Pickle / Vooy /
+Instinct) linking to the sibling subdomains; links default to the
+thishw.com subdomains and are derived from BASE_URL when it is set.
 
 **Muse is the flagship and the top priority.** It is the only one live
 in production. Every PRD-level item in this document is applied to Muse
@@ -29,6 +44,7 @@ their service.
 | `apps/pickle/` | Pickle | 8–12-char code / invite link | 3001 | No (DNS not set) |
 | `apps/vooy/` | Vooy | `VY-XXXX-XXXX` code | 3002 | No (DNS not set) |
 | `apps/instinct/` | Instinct | Invite **link** only | 3003 | No |
+| `apps/hub/` | Relay Hub | Landing (no pool) | 3004 | No (subdomain not assigned) |
 
 ## 1. Goals (per service)
 
@@ -38,9 +54,10 @@ their service.
 - **Success:** a visitor can draw → redeem within 48h → confirm, with
   no dead ends; exhausted codes leave the pool quickly; the pool never
   shows a code that is known-dead as if it were live.
-- **Non-goals:** no accounts, no payments, no code selling, no official
-  Muse affiliation, no tracking of who redeemed what beyond aggregate
-  counters (open codes / remaining uses / shared / confirmed joins).
+- **Non-goals:** no accounts, no payments, no code selling, no tracking
+  of who redeemed what beyond aggregate counters (open codes / remaining
+  uses / shared / confirmed joins). The page shares Meta's Muse invite
+  codes; it is not a Muse product and does not claim to be one.
 
 ### 1.2 Pickle
 - Same relay shape, adapted: codes are 8–12 chars, the invite is a

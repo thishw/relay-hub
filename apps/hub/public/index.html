@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay Hub — Muse, Pickle, Vooy &amp; Instinct invite relays</title>
+<meta name="description" content="One hub for four community invite relays. Draw a random Muse, Pickle, Vooy or Instinct invite code or link, redeem it on the real service, and leave your own for the next person.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#3182F6">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:image" content="/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Relay Hub">
+<meta property="og:title" content="Relay Hub — Muse, Pickle, Vooy &amp; Instinct invite relays">
+<meta property="og:description" content="Draw a random invite code or link for Muse, Pickle, Vooy or Instinct — redeem it on the real service, and leave your own for the next person.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/og-image.png">
+<meta name="twitter:title" content="Relay Hub — Muse, Pickle, Vooy &amp; Instinct invite relays">
+<meta name="twitter:description" content="Draw a random invite code or link for Muse, Pickle, Vooy or Instinct — redeem it on the real service, and leave your own for the next person.">
+<!--SEO-INJECT-->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","name":"Relay Hub","description":"One landing page for four community invite relays: Muse, Pickle, Vooy and Instinct.","inLanguage":"en"},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What is Relay Hub?","acceptedAnswer":{"@type":"Answer","text":"A landing page that links the four invite relays: Muse, Pickle, Vooy and Instinct. Each relay is a page for sharing that service's invite codes or links."}},
+{"@type":"Question","name":"What do I get from a Muse code?","acceptedAnswer":{"@type":"Answer","text":"Both you and the code owner get 1 billion Muse tokens when you redeem a code within 48 hours of joining at muse.ai/join."}},
+{"@type":"Question","name":"What do I get from a Pickle code?","acceptedAnswer":{"@type":"Answer","text":"Both sides get one full reset ticket for the daily usage limit, after the new user installs the app and finishes Korean phone verification."}},
+{"@type":"Question","name":"What does a Vooy code do?","acceptedAnswer":{"@type":"Answer","text":"Enter a VY-XXXX-XXXX code during onboarding to bypass the waitlist."}},
+{"@type":"Question","name":"Does Instinct have invite codes?","acceptedAnswer":{"@type":"Answer","text":"No. Instinct uses private invite links only, usually 1 use."}}
+]}
+]}
+</script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<noscript>
+  <div style="max-width:680px;margin:0 auto;padding:24px">
+    <h1>Relay Hub — invite relays for Muse, Pickle, Vooy and Instinct.</h1>
+    <p>Pick a relay below, draw a random invite code or link, redeem it on the real service, and leave your own for the next person.</p>
+    <ul>
+      <li><a href="{{MUSE_URL}}/">Muse Code Relay</a> — 1 billion Muse tokens for both sides, redeem within 48 hours of joining.</li>
+      <li><a href="{{PICKLE_URL}}/">Pickle Code Relay</a> — one full reset ticket for both sides, after phone verification.</li>
+      <li><a href="{{VOOY_URL}}/">Vooy Code Relay</a> — bypass the waitlist with a VY-XXXX-XXXX code.</li>
+      <li><a href="{{INSTINCT_URL}}/">Instinct Invite Relay</a> — private invite links only.</li>
+    </ul>
+  </div>
+</noscript>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">Relay Hub<small data-i18n="tagline">Four invite relays, one hub</small></div>
+    <div class="langs" id="langs" role="group" aria-label="Language"></div>
+  </header>
+  <nav class="hubtabs" aria-label="Relays">
+    <a href="{{MUSE_URL}}/">Muse</a>
+    <a href="{{PICKLE_URL}}/">Pickle</a>
+    <a href="{{VOOY_URL}}/">Vooy</a>
+    <a href="{{INSTINCT_URL}}/">Instinct</a>
+  </nav>
+  <section class="card hero">
+    <h1 data-i18n="heroTitle">Pick a relay, draw a random invite</h1>
+    <p data-i18n="heroSub">Four community invite relays in one place. Draw a code or link at random, redeem it on the real service, and leave your own so the next person can join.</p>
+  </section>
+  <section class="grid" id="cards"></section>
+  <section class="card">
+    <h2 data-i18n="howTitle">How it works</h2>
+    <p data-i18n="howBody">Every relay works the same way: draw at random, copy, redeem on the real service, confirm you used it, and leave your own invite for the next person. Exhausted invites are reported and leave the pool.</p>
+  </section>
+  <footer class="card">
+    <p class="muted" data-i18n="footer">Pages for sharing invite codes and links for Meta’s Muse, Pickle, Vooy and Instinct. Invites you add are public. Rewards and conditions follow each service’s own policy.</p>
+  </footer>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

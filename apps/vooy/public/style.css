@@ -129,3 +129,7 @@ footer { text-align: center; }
   .code-big { font-size: 26px; letter-spacing: 2px; }
   .slide { min-height: 360px; }
 }
+
+.hubtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.hubtabs a { border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 700; color: var(--text2, #4e5968); background: var(--bg, #f2f4f6); text-decoration: none; min-height: 36px; display: inline-flex; align-items: center; }
+.hubtabs a.active { background: var(--accent, #3182f6); color: #fff; }

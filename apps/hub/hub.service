@@ -1,0 +1,33 @@
+# Relay Hub — systemd unit for direct Node execution (no Docker).
+#
+# Install:
+#   1. Clone the repo somewhere, e.g. /opt/relay-hub/apps/hub, and run `npm install`.
+#   2. Copy this file to /etc/systemd/system/hub.service and edit
+#      the paths, User, and BASE_URL to match the server.
+#   3. sudo systemctl daemon-reload
+#      sudo systemctl enable --now hub
+#
+# The hub has no pool and no DATA_DIR — it is a static landing page.
+
+[Unit]
+Description=Relay Hub
+After=network.target
+
+[Service]
+Type=simple
+User=code-relay
+Group=code-relay
+WorkingDirectory=/opt/relay-hub/apps/hub
+Environment=PORT=3004
+Environment=BASE_URL=https://relay.example.com
+# Environment=GTM_ID=GTM-XXXXXXX  # optional: enables Google Tag Manager
+Environment=NODE_ENV=production
+ExecStart=/usr/local/bin/node server.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

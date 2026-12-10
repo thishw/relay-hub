@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate favicon sets (SVG + PNG + ICO + manifest + OG image) for all 4 relay apps.
+"""Generate favicon sets (SVG + PNG + ICO + manifest + OG image) for the 4 relay apps + hub.
 Designs are original re-draws inspired by each service's look — no official
 artwork is copied. PIL + DejaVu fonts only."""
 import os, json, math
@@ -79,6 +79,15 @@ def draw_vooy(d, s):
         f = font(int(s * 0.62))
         d.text((s * 0.5, s * 0.54), 'v', font=f, fill='#FFFFFF', anchor='mm')
 
+def draw_hub(d, s):
+    """Neutral hub mark: four coloured dots around a centre."""
+    d.ellipse([s*0.06, s*0.06, s*0.94, s*0.94], fill='#F2F4F6')
+    cols = ['#3182F6', '#58B368', '#14B8A6', '#191F28']
+    for (dx, dy), c in zip(((-0.28,-0.28),(0.28,-0.28),(-0.28,0.28),(0.28,0.28)), cols):
+        cx, cy, r = s*0.5+dx*s, s*0.5+dy*s, s*0.13
+        d.ellipse([cx-r, cy-r, cx+r, cy+r], fill=c)
+    d.ellipse([s*0.5-s*0.07, s*0.5-s*0.07, s*0.5+s*0.07, s*0.5+s*0.07], fill='#FFFFFF')
+
 def draw_instinct(d, s):
     """Black circle + stick figure + green underline."""
     w = max(3, s // 14)
@@ -92,20 +101,22 @@ def draw_instinct(d, s):
     d.line([cx, s * 0.62, cx + s * 0.14, s * 0.80], fill='#191F28', width=w)
     d.line([s * 0.30, s * 0.94, s * 0.70, s * 0.94], fill='#5A9E6F', width=max(3, s // 24))
 
-DRAW = {'muse': draw_muse, 'pickle': draw_pickle, 'vooy': draw_vooy, 'instinct': draw_instinct}
-BG = {'muse': '#FFF8EC', 'pickle': '#FBFBF7', 'vooy': '#FFFFFF', 'instinct': '#FFFFFF'}
-THEME = {'muse': '#3182F6', 'pickle': '#1C6B3A', 'vooy': '#14B8A6', 'instinct': '#191F28'}
+DRAW = {'muse': draw_muse, 'pickle': draw_pickle, 'vooy': draw_vooy, 'instinct': draw_instinct, 'hub': draw_hub}
+BG = {'muse': '#FFF8EC', 'pickle': '#FBFBF7', 'vooy': '#FFFFFF', 'instinct': '#FFFFFF', 'hub': '#F2F4F6'}
+THEME = {'muse': '#3182F6', 'pickle': '#1C6B3A', 'vooy': '#14B8A6', 'instinct': '#191F28', 'hub': '#3182F6'}
 NAME = {
     'muse': ('Muse Code Relay', 'Muse Relay', 'Muse invite code pool — draw a random Muse invite code.'),
     'pickle': ('Pickle Code Relay', 'Pickle Relay', 'Pickle invite code pool — draw a random Pickle invite code.'),
     'vooy': ('Vooy Code Relay', 'Vooy Relay', 'Vooy invite code pool — draw a random Vooy invite code.'),
     'instinct': ('Instinct Invite Relay', 'Instinct Relay', 'Instinct invite link pool — draw a random Instinct invite link.'),
+    'hub': ('Relay Hub', 'Relay Hub', 'One hub for four invite relays — Muse, Pickle, Vooy and Instinct.'),
 }
 
 SVG = {
 'muse': '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#FFF8EC"/><ellipse cx="32" cy="34" rx="25" ry="24" fill="#F5E6C4" stroke="#E3CFA0" stroke-width="1.5"/><circle cx="21" cy="28" r="2.4" fill="#191F28"/><circle cx="43" cy="28" r="2.4" fill="#191F28"/><circle cx="15" cy="38" r="3" fill="#F2B8A0"/><circle cx="49" cy="38" r="3" fill="#F2B8A0"/><path d="M26 36 Q32 42 38 36" stroke="#191F28" stroke-width="2" fill="none" stroke-linecap="round"/><text x="32" y="54" font-family="sans-serif" font-size="22" font-weight="bold" fill="#3182F6" text-anchor="middle">M</text></svg>''',
 'pickle': '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#FBFBF7"/><ellipse cx="32" cy="32" rx="26" ry="22" fill="none" stroke="#191F28" stroke-width="4" transform="rotate(18 32 32)"/><g fill="#58B368"><circle cx="24" cy="24" r="9"/><circle cx="40" cy="24" r="9"/><circle cx="24" cy="40" r="9"/><circle cx="40" cy="40" r="9"/><circle cx="32" cy="32" r="11"/></g><ellipse cx="26" cy="31" rx="2.6" ry="6" fill="#191F28"/><ellipse cx="38" cy="31" rx="2.6" ry="6" fill="#191F28"/><circle cx="25" cy="27" r="1.1" fill="#fff"/><circle cx="37" cy="27" r="1.1" fill="#fff"/></svg>''',
 'vooy': '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#FFFFFF"/><circle cx="32" cy="32" r="28" fill="#14B8A6"/><text x="32" y="41" font-family="sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">vooy</text></svg>''',
+'hub': '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#F2F4F6"/><circle cx="20" cy="20" r="8" fill="#3182F6"/><circle cx="44" cy="20" r="8" fill="#58B368"/><circle cx="20" cy="44" r="8" fill="#14B8A6"/><circle cx="44" cy="44" r="8" fill="#191F28"/><circle cx="32" cy="32" r="5" fill="#FFFFFF"/></svg>''',
 'instinct': '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#FFFFFF"/><circle cx="32" cy="30" r="25" fill="none" stroke="#191F28" stroke-width="3.5"/><circle cx="32" cy="20" r="4" fill="#191F28"/><line x1="32" y1="25" x2="32" y2="40" stroke="#191F28" stroke-width="3.5" stroke-linecap="round"/><line x1="22" y1="31" x2="42" y2="31" stroke="#191F28" stroke-width="3.5" stroke-linecap="round"/><line x1="32" y1="40" x2="24" y2="51" stroke="#191F28" stroke-width="3.5" stroke-linecap="round"/><line x1="32" y1="40" x2="40" y2="51" stroke="#191F28" stroke-width="3.5" stroke-linecap="round"/><line x1="20" y1="58" x2="44" y2="58" stroke="#5A9E6F" stroke-width="3" stroke-linecap="round"/></svg>''',
 }
 
@@ -156,5 +167,5 @@ def make(app):
     open(os.path.join(pub, 'site.webmanifest'), 'w').write(json.dumps(manifest, indent=2, ensure_ascii=False))
     print(app, 'icons done:', sorted(os.listdir(pub)))
 
-for app in ('muse', 'pickle', 'vooy', 'instinct'):
+for app in ('muse', 'pickle', 'vooy', 'instinct', 'hub'):
     make(app)

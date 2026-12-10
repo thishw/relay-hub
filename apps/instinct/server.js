@@ -103,11 +103,39 @@ const ASSET_VERSION = crypto
   .digest('hex')
   .slice(0, 10);
 
+
+// Hub tabs: cross-links to the sibling relay pages. Default is the
+// thishw.com subdomains; when BASE_URL is set, sibling hosts are derived
+// from it (e.g. muse-code-relay.thishw.com -> pickle-code-relay.thishw.com).
+const HUB_DEFAULTS = {
+  muse: 'https://muse-code-relay.thishw.com',
+  pickle: 'https://pickle-code-relay.thishw.com',
+  vooy: 'https://vooy-code-relay.thishw.com',
+  instinct: 'https://instinct-code-relay.thishw.com',
+};
+function hubTabUrls() {
+  if (!VALID_BASE_URL) return HUB_DEFAULTS;
+  try {
+    const u = new URL(VALID_BASE_URL);
+    const parts = u.hostname.split('.');
+    if (parts.length < 3 || !parts[0].endsWith('-code-relay')) return HUB_DEFAULTS;
+    const domain = parts.slice(1).join('.');
+    const out = {};
+    for (const k of Object.keys(HUB_DEFAULTS)) out[k] = `${u.protocol}//${k}-code-relay.${domain}`;
+    return out;
+  } catch (e) { return HUB_DEFAULTS; }
+}
+function hubTabsHtml(active) {
+  const urls = hubTabUrls();
+  return Object.entries(urls).map(([k, v]) => `<a href="${escAttr(v)}"${k === active ? ' class="active"' : ''}>${k}</a>`).join('');
+}
+
 app.get('/', (req, res) => {
   let html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
   if (GTM_ID) html = html.replace('<head>', `<head>\n${GTM_HEAD}`).replace('<body>', `<body>\n${GTM_BODY}`);
   html = html
     .replace('<!--SEO-INJECT-->', seoTags(req))
+    .replace('<!--HUB-TABS-->', hubTabsHtml('instinct'))
     .replace('href="/style.css"', `href="/style.css?v=${ASSET_VERSION}"`)
     .replace('src="/app.js"', `src="/app.js?v=${ASSET_VERSION}"`);
   res.type('html').send(html);

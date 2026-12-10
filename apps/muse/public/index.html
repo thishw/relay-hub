@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,8 +20,8 @@
 <meta property="og:site_name" content="Muse Code Relay">
 <meta property="og:title" content="Muse Code Relay — Muse invite code pool">
 <meta property="og:description" content="Draw a random Muse invite code from the community pool. Redeem it within 48 hours at muse.ai/join — you and the code owner both get 1 billion Muse tokens.">
-<meta property="og:locale" content="ko_KR">
-<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="ja_JP">
@@ -37,8 +37,8 @@
     {
       "@type": "WebSite",
       "name": "Muse Code Relay",
-      "description": "Community pool for Muse invite codes. Draw a random code, redeem it within 48 hours of joining, and leave yours for the next person.",
-      "inLanguage": "ko"
+      "description": "A page for sharing Meta's Muse invite codes. Draw a random code, redeem it within 48 hours of joining, and leave yours for the next person.",
+      "inLanguage": "en"
     },
     {
       "@type": "FAQPage",
@@ -101,10 +101,10 @@
         },
         {
           "@type": "Question",
-          "name": "공식 Muse 제품인가요?",
+          "name": "What is this page?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "아니요. 커뮤니티 풀입니다. 코드가 공개되며, 보상과 기한은 Muse 정책을 따릅니다."
+            "text": "A page for sharing Meta's Muse invite codes. Codes are public, and rewards and deadlines follow Muse."
           }
         },
         {
@@ -189,7 +189,7 @@
       <li><strong>What happens when I leave my code?</strong> It becomes public in the pool. Each confirmed redemption decreases its remaining uses by 1. At 0 it leaves the pool.</li>
       <li><strong>Can I use one code more than once?</strong> No. One code works for one account, and only within 48 hours of joining.</li>
       <li><strong>How do I know if my code was used?</strong> Check the confirmed-join count and remaining uses: each confirmed redemption decreases the uses left by 1.</li>
-      <li><strong>Is this an official Muse product?</strong> No. This is a community pool. Codes are public, and rewards and deadlines follow Muse.</li>
+      <li><strong>What is this page?</strong> A page for sharing Meta's Muse invite codes. Codes are public, and rewards and deadlines follow Muse.</li>
       <li><strong>What if the pool is empty?</strong> Leave your own code to start the relay, or check back later.</li>
       <li><strong>Can I delete my code?</strong> There is no delete button in the pool. If a code stops working, report it as exhausted so it leaves the pool.</li>
     </ul>
@@ -197,9 +197,18 @@
 </noscript>
 <div class="wrap">
   <header class="top">
-    <div class="logo">Muse Code Relay<small data-i18n="tagline">Community pool · not an official Muse product</small></div>
+    <div class="logo">Muse Code Relay<small data-i18n="tagline">Community pool · a page for sharing Meta’s Muse invite codes</small></div>
     <div class="langs" id="langs" role="group" aria-label="Language"></div>
   </header>
+
+  <nav class="pillnav" aria-label="Sections">
+    <a href="#drawCard" data-i18n="navGet">Get a code</a>
+    <a href="#addCard" data-i18n="navLeave">Leave a code</a>
+    <a href="#poolCard" data-i18n="navPool">Pool</a>
+    <a href="#faqCard" data-i18n="navFaq">FAQ</a>
+  </nav>
+
+  <nav class="hubtabs" aria-label="Other relays"><!--HUB-TABS--></nav>
 
   <section class="carousel" id="carousel" aria-roledescription="carousel" aria-label="Muse 코드 릴레이 이용 방법">
     <div class="slides" id="slides"></div>
@@ -241,6 +250,12 @@
     <p class="muted" style="margin-top:12px" data-i18n="drawNote">After a code is taken, this pool cannot tell whether it was actually used. If a code does not work, take another.</p>
   </section>
 
+
+  <section class="card" id="shortAnswerCard">
+    <h2 data-i18n="shortTitle">The short answer</h2>
+    <p data-i18n="shortBody">This is a page for sharing Meta’s Muse invite codes. Draw one at random, redeem it within 48 hours of joining at muse.ai/join, and you and the code owner both get 1 billion Muse tokens. Then leave your own code so the next person can join.</p>
+  </section>
+
   <section class="card" id="addCard">
     <h2 data-i18n="addTitle">Leave your code</h2>
     <p data-i18n="addSub">A new code has 30 uses left. If some are already used, enter what Muse still shows.</p>
@@ -250,12 +265,18 @@
         <div class="field"><label for="newUses" data-i18n="usesLabel">Uses left</label><input id="newUses" type="number" min="1" max="30" value="30"></div>
       </div>
       <div class="btnrow"><button class="btn" type="submit" data-i18n="addBtn">Add my code to the pool</button></div>
-    </form>
-    <div class="field" style="margin-top:18px">
+    </form>  </section>
+
+
+  <section class="card" id="yourCodeCard">
+    <h2 data-i18n="yourCodeTitle">Your code</h2>
+    <p data-i18n="yourCodeSub">Check whether a code you added is still open, and how many uses it has left.</p>
+    <div class="field">
       <label for="checkCode" data-i18n="checkLabel">Check my code's status</label>
       <div class="toolbar"><input id="checkCode" maxlength="6" placeholder="ABC123" autocomplete="off"><button class="btn small" id="checkBtn" type="button" data-i18n="checkBtn">Check</button></div>
       <p class="muted" id="checkResult"></p>
     </div>
+    <p class="muted" data-i18n="yourCodeNote">Drawn a code just now? It shows in the card above — copy it, redeem it within 48 hours, then press “I redeemed this code”.</p>
   </section>
 
   <section class="card" id="poolCard">
@@ -263,11 +284,11 @@
     <p class="muted"><span id="poolTotal"></span></p>
     <div class="toolbar">
       <input id="poolSearch" type="search" data-i18n-ph="searchPh" placeholder="Search codes…">
-      <select id="poolSort" aria-label="Sort">
-        <option value="random" data-i18n="sortRandom">Random</option>
-        <option value="uses" data-i18n="sortUses">Most uses left</option>
-        <option value="newest" data-i18n="sortNewest">Newest</option>
-      </select>
+      <div class="sort-btns" role="group" aria-label="Sort">
+        <button type="button" class="sort-btn active" data-sort="random" data-i18n="sortRandom">Random</button>
+        <button type="button" class="sort-btn" data-sort="uses" data-i18n="sortUses">Most uses left</button>
+        <button type="button" class="sort-btn" data-sort="newest" data-i18n="sortNewest">Newest</button>
+      </div>
     </div>
     <div id="poolList" style="margin-top:8px"></div>
     <div class="btnrow"><button class="btn secondary" id="loadMoreBtn" data-i18n="loadMore">Load more +10</button></div>
@@ -276,14 +297,14 @@
 
   <section class="card" id="faqCard">
     <h2 data-i18n="faqTitle">Frequently asked questions</h2>
-    <!-- Server-rendered (Korean) so crawlers without JS can read the FAQ.
+    <!-- Server-rendered (English) so crawlers without JS can read the FAQ.
          app.js re-renders this in the active language on load; the Korean
          text here is byte-identical to the JSON-LD FAQPage above. -->
-    <div id="faqList"><details><summary>보상은 무엇인가요?</summary><p>가입 후 48시간 안에 코드를 사용하면 당신과 코드 주인 모두 10억 Muse 토큰을 받습니다.</p></details><details><summary>코드는 어디에 입력하나요?</summary><p>muse.ai/join에서 가입한 뒤 Muse 설정 → 초대 코드 사용에서 입력합니다.</p></details><details><summary>코드는 몇 자리인가요?</summary><p>6자 영문·숫자 코드입니다. 대소문자를 구분하지 않습니다.</p></details><details><summary>코드가 안 되면 어떻게 하나요?</summary><p>소진 신고를 눌러 알려 주고 새 코드를 받으세요. 신고 1회는 후순위, 2회는 풀에서 제외됩니다.</p></details><details><summary>내 코드를 남기면 어떻게 되나요?</summary><p>풀에 공개되며, 누군가 사용을 확인하면 남은 횟수가 1씩 줄어듭니다. 0이 되면 풀에서 빠집니다.</p></details></div>
+    <div id="faqList"><details><summary>What is the reward?</summary><p>If you redeem a code within 48 hours of joining, you and the code owner both get 1 billion Muse tokens.</p></details><details><summary>Where do I enter the code?</summary><p>Join at muse.ai/join, then enter it in Muse Settings → Redeem invite code.</p></details><details><summary>How long is a code?</summary><p>A 6-character alphanumeric code. It is not case-sensitive.</p></details><details><summary>What if a code does not work?</summary><p>Report it as exhausted and draw a new one. One report deprioritises it; two remove it from the pool.</p></details><details><summary>What happens when I leave my code?</summary><p>It becomes public in the pool. Each confirmed redemption decreases its remaining uses by 1. At 0 it leaves the pool.</p></details><details><summary>Can I use one code more than once?</summary><p>No. One code works for one account, and only within 48 hours of joining.</p></details><details><summary>How do I know if my code was used?</summary><p>Check the confirmed-join count and remaining uses: each confirmed redemption decreases the uses left by 1.</p></details><details><summary>What is this page?</summary><p>A page for sharing Meta's Muse invite codes. Codes are public, and rewards and deadlines follow Muse.</p></details><details><summary>What if the pool is empty?</summary><p>Leave your own code to start the relay, or check back later.</p></details><details><summary>Can I delete my code?</summary><p>There is no delete button in the pool. If a code stops working, report it as exhausted so it leaves the pool.</p></details></div>
   </section>
 
   <footer class="card">
-    <p class="muted" data-i18n="footer">A community pool, not an official Muse product. Codes you add are public. Rewards and the deadline follow Muse.</p>
+    <p class="muted" data-i18n="footer">A page for sharing Meta’s Muse invite codes. Codes you add are public. Rewards and the deadline follow Muse.</p>
     <p class="muted"><a href="https://muse.ai/join" target="_blank" rel="noopener">muse.ai/join</a></p>
   </footer>
 </div>

@@ -9,7 +9,7 @@
 #   docker compose up -d --build
 #   # then put each port behind a reverse proxy with HTTPS and set the
 #   # matching BASE_URL env var (MUSE_BASE_URL etc.) to the public URL.
-# Ports: muse 3000, pickle 3001, vooy 3002, instinct 3003.
+# Ports: muse 3000, pickle 3001, vooy 3002, instinct 3003, hub 3004 (no pool).
 # Each pool lives in its own named volume at /app/data and survives
 # rebuilds; back up /var/lib/docker/volumes/code_relay_*/_data/db.json.
 
@@ -77,6 +77,19 @@ services:
       - "3003:3003"
     volumes:
       - code_relay_instinct:/app/data
+
+  hub:
+    build: ./apps/hub
+    image: relay-hub
+    container_name: relay-hub
+    restart: unless-stopped
+    environment:
+      PORT: "3004"
+      BASE_URL: ${HUB_BASE_URL:-}
+      GTM_ID: ${HUB_GTM_ID:-}
+      NODE_ENV: production
+    ports:
+      - "3004:3004"
 
 volumes:
   code_relay_muse:

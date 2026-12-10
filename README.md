@@ -1,11 +1,11 @@
 # relay-hub — Community Invite Relays
 
-One monorepo, four community invite relays. Each app is a self-contained
+One monorepo, four community invite relays plus a hub landing page. Each app is a self-contained
 Node + Express server with a shared server-side pool (JSON-file store).
 Draw a random invite, redeem it, confirm you used it, report exhausted
 ones, and leave your own code/link for the next person.
 
-> Community pools, **not official products** of Muse, Pickle, Vooy or
+> Pages for sharing invite codes and links for Muse, Pickle, Vooy and
 > Instinct. Codes/links added here are public. Rewards and deadlines
 > follow each service's own policy.
 
@@ -15,6 +15,7 @@ ones, and leave your own code/link for the next person.
 | [`apps/pickle/`](apps/pickle/) | Pickle | 8–12-char code / invite link | 3001 | Both sides get one full reset ticket (after phone verification) |
 | [`apps/vooy/`](apps/vooy/) | Vooy | `VY-XXXX-XXXX` code | 3002 | Bypasses the waitlist (enter during onboarding at vooy.com; no token reward confirmed) |
 | [`apps/instinct/`](apps/instinct/) | Instinct | Invite **link** (no codes exist) | 3003 | Private invite link (1 use by default); waitlist is the alternative |
+| [`apps/hub/`](apps/hub/) | Relay Hub (landing) | — (links only) | 3004 | Links all four relays; no pool of its own |
 
 All four share the same mechanics: random draw (never the code you already
 hold), confirm-used decrements remaining uses (0 = leaves the pool),
@@ -31,9 +32,9 @@ and its section is the most detailed.
 ## Run one app locally
 
 ```bash
-cd apps/muse        # or apps/pickle, apps/vooy, apps/instinct
+cd apps/muse        # or apps/pickle, apps/vooy, apps/instinct, apps/hub
 npm install
-npm start           # http://localhost:3000 (pickle 3001, vooy 3002, instinct 3003)
+npm start           # http://localhost:3000 (pickle 3001, vooy 3002, instinct 3003, hub 3004)
 ```
 
 `PORT` changes the port; `DATA_DIR` sets where `db.json` (the pool) lives
