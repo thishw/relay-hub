@@ -84,8 +84,8 @@ function seoTags(req, lang) {
   const tags = [
     `<link rel="canonical" href="${escAttr(canonical)}">`,
     `<meta property="og:url" content="${escAttr(canonical)}">`,
-    `<meta property="og:image" content="${escAttr(base + '/og-image.png')}">`,
-    `<meta name="twitter:image" content="${escAttr(base + '/og-image.png')}">`,
+    `<meta property="og:image" content="${escAttr(base + '/og-image.png?v=' + OG_VERSION)}">`,
+    `<meta name="twitter:image" content="${escAttr(base + '/og-image.png?v=' + OG_VERSION)}">`,
   ];
   for (const l of SEO_LANGS) {
     tags.push(`<link rel="alternate" hreflang="${l}" href="${escAttr(`${base}/?lang=${l}`)}">`);
@@ -237,6 +237,15 @@ const ASSET_VERSION = crypto
   .update(fs.readFileSync(path.join(__dirname, 'public', 'style.css')))
   .digest('hex')
   .slice(0, 10);
+// og-image version: a hash of the image file, appended as ?v= to og:image
+// and twitter:image so messengers fetch a fresh preview after the image
+// changes instead of showing a cached old one. Still a single absolute URL.
+const OG_VERSION = (() => {
+  try {
+    return crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname, 'public', 'og-image.png'))).digest('hex').slice(0, 10);
+  } catch (e) { return ASSET_VERSION; }
+})();
+
 
 app.get('/', (req, res) => {
   const qlang = req.query.lang;
@@ -337,21 +346,49 @@ function emptyDb() {
   return { codes: [], stats: { sharedCodes: 0, confirmedJoins: 0 } };
 }
 
-function loadDb() {
+// ---- store (in-memory DB, write-through) -----------------------------
+// The DB is loaded ONCE at startup and kept in memory; handlers read the
+// in-memory copy and saveDb() writes it back to disk only on change, so an
+// API request no longer does readFileSync + JSON.parse of the whole pool.
+// Data protection (issue #2): if the file exists but cannot be parsed, the
+// server starts in DB_BROKEN mode — every /api route except /api/health
+// answers 500 and no write ever runs, so the corrupt file stays intact for
+// Infra to restore from backup. Only a missing file starts empty.
+let DB = null;
+let DB_BROKEN = false;
+
+function loadDbFile() {
+  if (!fs.existsSync(DATA_FILE)) return emptyDb();
+  const raw = fs.readFileSync(DATA_FILE, 'utf8');
+  const db = JSON.parse(raw);
+  if (!Array.isArray(db.codes)) db.codes = [];
+  if (!db.stats) db.stats = { sharedCodes: 0, confirmedJoins: 0 };
+  return db;
+}
+
+function initDb() {
   try {
-    if (!fs.existsSync(DATA_FILE)) return emptyDb();
-    const raw = fs.readFileSync(DATA_FILE, 'utf8');
-    const db = JSON.parse(raw);
-    if (!Array.isArray(db.codes)) db.codes = [];
-    if (!db.stats) db.stats = { sharedCodes: 0, confirmedJoins: 0 };
-    return db;
+    DB = loadDbFile();
   } catch (e) {
-    console.error('Failed to load db, starting empty:', e.message);
-    return emptyDb();
+    DB_BROKEN = true;
+    DB = emptyDb();
+    console.error('DB file is corrupt, refusing to overwrite it (no writes will run):', e.message);
   }
 }
 
+// Handlers use this, never the file. Throws when the DB is broken; the
+// /api guard middleware below answers 500 before handlers run.
+function getDb() {
+  if (DB_BROKEN) {
+    const err = new Error('Database unavailable');
+    err.status = 500;
+    throw err;
+  }
+  return DB;
+}
+
 function saveDb(db) {
+  if (DB_BROKEN) return; // never overwrite a corrupt DB file
   fs.mkdirSync(DATA_DIR, { recursive: true });
   const tmp = DATA_FILE + '.tmp-' + process.pid;
   fs.writeFileSync(tmp, JSON.stringify(db, null, 2), 'utf8');
@@ -391,10 +428,18 @@ function parsePagination(req) {
   return { offset, limit };
 }
 
+// If the DB file was corrupt at startup, block the whole API (except
+// health) with 500 and never write — the corrupt file stays intact.
+app.use('/api', (req, res, next) => {
+  if (req.path === '/health') return next();
+  if (DB_BROKEN) return res.status(500).json({ error: 'db_unavailable' });
+  next();
+});
+
 // ---- API ---------------------------------------------------------------
 // GET /api/stats — open codes, remaining uses, shared codes, confirmed joins
 app.get('/api/stats', (req, res) => {
-  const db = loadDb();
+  const db = getDb();
   const open = openCodes(db);
   res.json({
     openCodes: open.length,
@@ -406,7 +451,7 @@ app.get('/api/stats', (req, res) => {
 
 // GET /api/pool?offset=&limit=&q=&sort=random|uses|newest&seed=
 app.get('/api/pool', (req, res) => {
-  const db = loadDb();
+  const db = getDb();
   const { offset, limit } = parsePagination(req);
   const q = (req.query.q || '').trim().toUpperCase();
   const sort = req.query.sort || 'random';
@@ -444,7 +489,7 @@ app.post('/api/codes', (req, res) => {
   if (!Number.isFinite(usesLeft) || usesLeft < 1) usesLeft = 30;
   usesLeft = Math.min(usesLeft, 30);
 
-  const db = loadDb();
+  const db = getDb();
   const existing = db.codes.find((c) => c.code === rawCode);
   if (existing) {
     // Re-adding a code refreshes it: restores uses, clears exhaustion/reports.
@@ -470,7 +515,7 @@ app.post('/api/codes', (req, res) => {
 
 // POST /api/draw { excludeId? } — one random open code
 app.post('/api/draw', (req, res) => {
-  const db = loadDb();
+  const db = getDb();
   let pool = openCodes(db);
   const excludeId = req.body && req.body.excludeId;
   if (excludeId) pool = pool.filter((c) => c.id !== excludeId);
@@ -485,7 +530,7 @@ app.post('/api/draw', (req, res) => {
 // POST /api/confirm-used { id } — the drawn code was actually redeemed:
 // decrement remaining uses; at 0 it leaves the pool.
 app.post('/api/confirm-used', (req, res) => {
-  const db = loadDb();
+  const db = getDb();
   const entry = db.codes.find((c) => c.id === req.body.id);
   if (!entry || entry.exhausted) return res.status(404).json({ error: 'Code not found.' });
   if (entry.usesLeft <= 0) return res.status(410).json({ error: 'Code already exhausted.' });
@@ -499,7 +544,7 @@ app.post('/api/confirm-used', (req, res) => {
 // POST /api/report-exhausted { id } — cumulative:
 // 1st report: deprioritised + warning badge. 2nd report: removed from pool.
 app.post('/api/report-exhausted', (req, res) => {
-  const db = loadDb();
+  const db = getDb();
   const entry = db.codes.find((c) => c.id === req.body.id);
   if (!entry || entry.exhausted) return res.status(404).json({ error: 'Code not found.' });
   entry.reports = (entry.reports || 0) + 1;
@@ -510,7 +555,7 @@ app.post('/api/report-exhausted', (req, res) => {
 
 // GET /api/codes/:code — check whether a code is still open (my-code status)
 app.get('/api/codes/:code', (req, res) => {
-  const db = loadDb();
+  const db = getDb();
   const entry = db.codes.find((c) => c.code === req.params.code.toUpperCase());
   if (!entry) return res.json({ found: false });
   res.json({ found: true, code: publicCode(entry), exhausted: !!entry.exhausted });
@@ -518,7 +563,10 @@ app.get('/api/codes/:code', (req, res) => {
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
-app.listen(PORT, () => {
+initDb();
+
+const HOST = process.env.HOST || undefined;
+app.listen(PORT, HOST, () => {
   console.log(`Muse Code Relay listening on port ${PORT}`);
   console.log(`Store: ${DATA_FILE}`);
 });

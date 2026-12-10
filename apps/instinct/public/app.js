@@ -51,9 +51,24 @@ function toast(msg) {
   const el = $('toast'); el.textContent = msg; el.hidden = false;
   clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 3200);
 }
-async function api(path, opts) {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// 503 busy handling (issue #2): nginx returns 503 {"error":"busy",
+// "retryAfter":10} when overloaded. Nothing was applied server-side.
+// GET: retry once after retryAfter seconds. POST: never auto-retry —
+// tell the user to press again. The raw English "busy" is never shown.
+async function api(path, opts, _retried) {
+  const method = (opts && opts.method) || 'GET';
   const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...(opts || {}) });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 503 && data.error === 'busy') {
+    const retryAfter = Math.min(Math.max(parseInt(data.retryAfter, 10) || parseInt(res.headers.get('Retry-After'), 10) || 10, 1), 30);
+    if (method === 'GET' && !_retried) {
+      await sleep(retryAfter * 1000);
+      return api(path, opts, true);
+    }
+    throw new Error(method === 'GET' ? t.busy : t.busyPressAgain);
+  }
   if (!res.ok) throw new Error(data.error || t.serverError);
   return data;
 }

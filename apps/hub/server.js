@@ -101,6 +101,15 @@ const ASSET_VERSION = crypto
   .update(fs.readFileSync(path.join(__dirname, 'public', 'style.css')))
   .digest('hex')
   .slice(0, 10);
+// og-image version: a hash of the image file, appended as ?v= to og:image
+// and twitter:image so messengers fetch a fresh preview after the image
+// changes instead of showing a cached old one. Still a single absolute URL.
+const OG_VERSION = (() => {
+  try {
+    return crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname, 'public', 'og-image.png'))).digest('hex').slice(0, 10);
+  } catch (e) { return ASSET_VERSION; }
+})();
+
 
 function seoTags(req, lang) {
   const base = siteBase(req);
@@ -108,8 +117,8 @@ function seoTags(req, lang) {
   const tags = [
     `<link rel="canonical" href="${escAttr(canonical)}">`,
     `<meta property="og:url" content="${escAttr(canonical)}">`,
-    `<meta property="og:image" content="${escAttr(base + '/og-image.png')}">`,
-    `<meta name="twitter:image" content="${escAttr(base + '/og-image.png')}">`,
+    `<meta property="og:image" content="${escAttr(base + '/og-image.png?v=' + OG_VERSION)}">`,
+    `<meta name="twitter:image" content="${escAttr(base + '/og-image.png?v=' + OG_VERSION)}">`,
   ];
   for (const l of SEO_LANGS) {
     tags.push(`<link rel="alternate" hreflang="${l}" href="${escAttr(`${base}/?lang=${l}`)}">`);
@@ -261,4 +270,5 @@ app.get('/app.js', (req, res) => {
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
-app.listen(PORT, () => console.log(`Relay Hub listening on port ${PORT}`));
+const HOST = process.env.HOST || undefined;
+app.listen(PORT, HOST, () => console.log(`Relay Hub listening on port ${PORT}`));
