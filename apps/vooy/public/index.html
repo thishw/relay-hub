@@ -183,11 +183,11 @@
       <p class="muted" style="text-align:center"><span id="drawnUses"></span></p>
       <div class="btnrow">
         <button class="btn" id="copyBtn" data-i18n="copyBtn">Copy code</button>
-        <button class="btn secondary" id="joinBtn" data-i18n="joinBtn">Open vooy.com</button>
+        <button class="btn secondary" id="newCodeBtn" data-i18n="newCodeBtn">Get a new code</button>
       </div>
       <div class="btnrow">
         <button class="btn secondary" id="confirmBtn" data-i18n="confirmBtn">I finished signing up</button>
-        <button class="btn secondary" id="newCodeBtn" data-i18n="newCodeBtn">Get a new code</button>
+        <button class="btn secondary" id="joinBtn" data-i18n="joinBtn">Open vooy.com</button>
       </div>
       <div class="btnrow">
         <button class="btn danger" id="reportBtn" data-i18n="reportBtn">This code is exhausted</button>
@@ -195,6 +195,13 @@
       <p class="muted" id="reportNote" hidden></p>
     </div>
     <p class="muted" style="margin-top:12px" data-i18n="drawNote">After a code is taken, this pool cannot tell whether it was actually used. If a code does not work, take another.</p>
+  </section>
+
+
+  <section class="card" id="shortAnswerCard">
+    <h2 data-i18n="shortTitle">한눈에 보기</h2>
+    <p data-i18n="shortBody">부이에 사용 가능한 추천코드를 공유하는 페이지입니다. 코드는 VY-XXXX-XXXX 형식으로, vooy.com에서 가입·온보딩 중에 입력하면 대기열을 우회할 수 있습니다. 아래에서 코드를 랜덤으로 받고, 가입이 끝나면 내 코드도 남겨 다음 사람을 이어 주세요.</p>
+    <ul class="facts" id="shortFacts"><li>코드 형식: VY-XXXX-XXXX</li><li>용도: 가입 중 입력해 대기자 명단 우회</li><li>확인된 토큰 보상: 없음</li><li>안 되는 코드: 소진 신고 후 새 코드 받기</li></ul>
   </section>
 
   <section class="card" id="addCard">

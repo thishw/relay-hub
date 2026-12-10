@@ -192,11 +192,11 @@
       <p class="muted" style="text-align:center"><span id="drawnUses"></span></p>
       <div class="btnrow">
         <button class="btn" id="copyBtn" data-i18n="copyBtn">Copy link</button>
-        <button class="btn secondary" id="joinBtn" data-i18n="joinBtn">Open invite link</button>
+        <button class="btn secondary" id="newCodeBtn" data-i18n="newCodeBtn">Get a new link</button>
       </div>
       <div class="btnrow">
         <button class="btn secondary" id="confirmBtn" data-i18n="confirmBtn">I joined with this link</button>
-        <button class="btn secondary" id="newCodeBtn" data-i18n="newCodeBtn">Get a new link</button>
+        <button class="btn secondary" id="joinBtn" data-i18n="joinBtn">Open invite link</button>
       </div>
       <div class="btnrow">
         <button class="btn danger" id="reportBtn" data-i18n="reportBtn">This link is exhausted</button>
@@ -204,6 +204,13 @@
       <p class="muted" id="reportNote" hidden></p>
     </div>
     <p class="muted" style="margin-top:12px" data-i18n="drawNote">After a link is taken, this pool cannot tell whether it was actually used. If a link does not work, take another.</p>
+  </section>
+
+
+  <section class="card" id="shortAnswerCard">
+    <h2 data-i18n="shortTitle">한눈에 보기</h2>
+    <p data-i18n="shortBody">Instinct에 사용 가능한 초대 링크를 공유하는 페이지입니다. 초대 링크를 열고 휴대폰 번호를 입력한 뒤, 문자로 받은 6자리 로그인 코드로 확인하세요. 설치할 앱은 없으며, 지금은 무료입니다. 아래에서 링크를 랜덤으로 받고, 가입이 끝나면 내 링크도 남겨 다음 사람을 이어 주세요.</p>
+    <ul class="facts" id="shortFacts"><li>형식: 초대 링크만 있음 (app.instinct.com/invite?t=…)</li><li>확인: 휴대폰 번호 + 문자 6자리 코드</li><li>설치할 앱: 없음, 지금은 무료</li><li>주의: 문자 6자리 코드는 공유용 초대 코드가 아님</li></ul>
   </section>
 
   <section class="card" id="addCard">
