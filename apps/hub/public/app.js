@@ -22,10 +22,19 @@ function setLang(l) {
   document.documentElement.lang = l;
   document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (t[k]) el.textContent = t[k]; });
   document.querySelectorAll('#langs button').forEach((b) => b.classList.toggle('active', b.dataset.lang === l));
+  const sel = $('langSelect'); if (sel) sel.value = l;
   document.querySelectorAll('.hubtabs a').forEach((a) => { const k = a.textContent.trim().toLowerCase(); if (FALLBACK[k]) a.href = linkFor(k); });
   $('cards').innerHTML = t.cards.map(([name, key, kind, desc]) => `<article class="card relay-card"><h2>${esc(name)}</h2><p class="kind">${esc(kind)}</p><p>${esc(desc)}</p><a class="btn" href="${esc(linkFor(key))}">${esc(t.goBtn)}</a></article>`).join('');
   if ($('faqList') && t.faq) $('faqList').innerHTML = t.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 }
-$('langs').innerHTML = LANGS.map(([l, label]) => `<button data-lang="${l}">${label}</button>`).join('');
+$('langs').innerHTML = LANGS.map(([l, label]) => `<button data-lang="${l}">${label}</button>`).join('')
+  + `<select id="langSelect" class="lang-select" aria-label="Language">${LANGS.map(([l, label]) => `<option value="${l}">${label}</option>`).join('')}</select>`;
 document.querySelectorAll('#langs button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+$('langSelect').addEventListener('change', (e) => {
+  const u = new URL(location.href);
+  u.searchParams.set('lang', e.target.value);
+  location.href = u.toString();
+});
 setLang(detectLang());
+// Keep the active relay tab visible in the scrollable top bar.
+document.querySelector('.topbar .hubtabs a.active')?.scrollIntoView({ inline: 'center', block: 'nearest' });

@@ -315,14 +315,33 @@ function footerLinksHtml(active) {
   return links + `<a href="${escAttr(HUB_URL)}">Relay Hub</a>`;
 }
 
+
+// Server-side initial language (Accept-Language detection).
+// Priority: explicit ?lang=, then the browser's Accept-Language header
+// (q-value order, ko-KR -> ko), then the app default. No redirect to
+// ?lang=<detected> — the URL stays / and only the rendering changes.
+// The page varies by Accept-Language, so Vary is sent (nginx caches /
+// by host + ?lang; Vary keeps that contract correct).
+function detectLang(req) {
+  const header = req.headers['accept-language'] || '';
+  const scored = header.split(',').map((part) => {
+    const [tag, ...params] = part.trim().split(';');
+    const q = params.find((p) => p.trim().startsWith('q='));
+    const weight = q ? parseFloat(q.trim().slice(2)) || 0 : 1;
+    return { lang: tag.trim().toLowerCase().split('-')[0], weight };
+  }).filter((x) => x.lang && x.weight > 0).sort((a, b) => b.weight - a.weight);
+  for (const { lang } of scored) if (SEO_LANGS.includes(lang)) return lang;
+  return DEFAULT_LANG;
+}
 app.get('/', (req, res) => {
   const qlang = req.query.lang;
-  const lang = SEO_LANGS.includes(qlang) ? qlang : DEFAULT_LANG;
+  const lang = SEO_LANGS.includes(qlang) ? qlang : detectLang(req);
   if (qlang === DEFAULT_LANG) return res.redirect(301, '/');
   let html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
   if (GTM_ID) html = html.replace('<head>', `<head>\n${GTM_HEAD}`).replace('<body>', `<body>\n${GTM_BODY}`);
 
   html = renderHtml(req, html, lang);
+  res.set('Vary', 'Accept-Language');
   res.type('html').send(html);
 });
 

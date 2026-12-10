@@ -44,6 +44,7 @@ function setLang(l) {
   document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (t[k]) el.textContent = t[k]; });
   document.querySelectorAll('[data-i18n-ph]').forEach((el) => { const k = el.dataset.i18nPh; if (t[k]) el.placeholder = t[k]; });
   document.querySelectorAll('#langs button').forEach((b) => b.classList.toggle('active', b.dataset.lang === l));
+  const sel = $('langSelect'); if (sel) sel.value = l;
   renderCarousel(); renderFaq(); renderShortFacts(); updateDrawnBox();
   loadPool(true);
 }
@@ -262,7 +263,16 @@ $('carousel').addEventListener('touchend', (e) => {
 
 // ---- init ----
 $('logoMark').innerHTML = MARK_SVG;
-$('langs').innerHTML = LANGS.map(([l, label]) => `<button data-lang="${l}">${label}</button>`).join('');
+$('langs').innerHTML = LANGS.map(([l, label]) => `<button data-lang="${l}">${label}</button>`).join('')
+  + `<select id="langSelect" class="lang-select" aria-label="Language">${LANGS.map(([l, label]) => `<option value="${l}">${label}</option>`).join('')}</select>`;
 document.querySelectorAll('#langs button').forEach((b) => b.addEventListener('click', () => { setLang(b.dataset.lang); track('language_change', { language: b.dataset.lang }); }));
+$('langSelect').addEventListener('change', (e) => {
+  track('language_change', { language: e.target.value });
+  const u = new URL(location.href);
+  u.searchParams.set('lang', e.target.value);
+  location.href = u.toString();
+});
 setLang(detectLang());
+// Keep the active relay tab visible in the scrollable top bar.
+document.querySelector('.topbar .hubtabs a.active')?.scrollIntoView({ inline: 'center', block: 'nearest' });
 loadStats();
