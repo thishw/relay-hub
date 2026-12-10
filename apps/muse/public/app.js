@@ -162,7 +162,7 @@ function characterSVG(pose) {
 const HERO_IMGS = ['hero-draw.png', 'hero-redeem.png', 'hero-relay.png'];
 function renderCarousel() {
   const slides = $('slides');
-  slides.innerHTML = t.slides.map((s, i) => `<div class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} / 3"><img class="hero-img" src="/${HERO_IMGS[i]}" alt="" width="720" height="450"><p class="slide-title">${esc(s.title)}</p><p>${esc(s.body)}</p><button class="btn car-cta" data-cta="${i}">${esc(s.cta)}</button></div>`).join('');
+  slides.innerHTML = t.slides.map((s, i) => `<div class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} / 3"><img class="hero-img" src="/${HERO_IMGS[i]}" alt="" width="720" height="450"><div class="slide-text"><p class="slide-title">${esc(s.title)}</p><p>${esc(s.body)}</p><button class="btn car-cta" data-cta="${i}">${esc(s.cta)}</button></div></div>`).join('');
   $('dots').innerHTML = t.slides.map((_, i) => `<button data-dot="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
   slides.querySelectorAll('[data-cta]').forEach((b) => b.addEventListener('click', () => {
     const i = +b.dataset.cta;
