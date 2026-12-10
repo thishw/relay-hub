@@ -120,7 +120,7 @@ app.get('/llms.txt', (req, res) => {
 
 > One landing page for four community invite relays: Muse, Pickle, Vooy and Instinct.
 > Each relay is a page for sharing that service's invite codes or links. Draw one at random,
-> redeem it on the real service, and leave your own for the next person.
+> redeem it on the real service, and share your own with the next person.
 
 ## Relays
 

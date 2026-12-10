@@ -250,7 +250,7 @@ app.get('/llms.txt', (req, res) => {
 - Reward: one full reset ticket for the daily usage limit for you and for the code owner, once the new user finishes phone verification.
 - Confirm: after signing up, press "I finished signing up" - the code's remaining uses drop by 1. At 0 uses it leaves the pool.
 - Report exhausted codes: the 1st report deprioritises the code (warning badge, drawn last); the 2nd report removes it from the pool. Then draw a new code immediately.
-- Leave your code: add your own 8-12 character code with its remaining uses (default 30, max 30), or paste the whole invite link (pickle.com/i/<CODE>). Codes in the pool are public. Re-adding an existing code refreshes it.
+- Share your code: add your own 8-12 character code with its remaining uses (default 30, max 30), or paste the whole invite link (pickle.com/i/<CODE>). Codes in the pool are public. Re-adding an existing code refreshes it.
 - Daily reset: remaining uses reset to the original count every day at midnight Korea time (RESET_PERIOD=daily).
 - Pool list: seed-stable random order, 10 at a time ("Load more +10"), with search and sort (random / most uses left / newest).
 - Stats: open codes, remaining uses, codes shared, confirmed joins - all live.
@@ -261,7 +261,7 @@ app.get('/llms.txt', (req, res) => {
 - Where do I enter the code? Open the invite link (pickle.com/i/<CODE>), install the Pickle app, and sign up with a Korean mobile number.
 - How long is a code? An 8-12 character alphanumeric code. It is not case-sensitive. You can also paste the whole invite link.
 - What if a code does not work? Report it as exhausted and draw a new one. One report deprioritises it; two remove it from the pool.
-- What happens when I leave my code? It becomes public in the pool. Each confirmed redemption decreases its remaining uses by 1. At 0 it leaves the pool.
+- What happens when I share my code? It becomes public in the pool. Each confirmed redemption decreases its remaining uses by 1. At 0 it leaves the pool.
 - Do remaining uses reset? Yes. Remaining uses reset to the original count every day at midnight Korea time.
 
 ## Links

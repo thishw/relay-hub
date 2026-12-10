@@ -189,7 +189,7 @@ app.get('/llms.txt', (req, res) => {
 - Reward: 1 billion Muse tokens for you and for the code owner.
 - Confirm: after redeeming, press "I redeemed this code" - the code's remaining uses drop by 1. At 0 uses it leaves the pool.
 - Report exhausted codes: the 1st report deprioritises the code (warning badge, drawn last); the 2nd report removes it from the pool. Then draw a new code immediately.
-- Leave your code: add your own 6-character code with its remaining uses (default 30, max 30). Codes in the pool are public. Re-adding an existing code refreshes it.
+- Share your code: add your own 6-character code with its remaining uses (default 30, max 30). Codes in the pool are public. Re-adding an existing code refreshes it.
 - Pool list: seed-stable random order, 10 at a time ("Load more +10"), with search and sort (random / most uses left / newest).
 - Stats: open codes, remaining uses, codes shared, confirmed joins - all live.
 
@@ -199,7 +199,7 @@ app.get('/llms.txt', (req, res) => {
 - Where do I enter the code? Join at muse.ai/join, then enter it in Muse Settings -> Redeem invite code.
 - How long is a code? A 6-character alphanumeric code. It is not case-sensitive.
 - What if a code does not work? Report it as exhausted and draw a new one. One report deprioritises it; two remove it from the pool.
-- What happens when I leave my code? It becomes public in the pool. Each confirmed redemption decreases its remaining uses by 1. At 0 it leaves the pool.
+- What happens when I share my code? It becomes public in the pool. Each confirmed redemption decreases its remaining uses by 1. At 0 it leaves the pool.
 
 ## Links
 

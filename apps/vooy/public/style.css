@@ -83,7 +83,7 @@ p { margin: 6px 0; color: var(--text2); }
 .slides { display: flex; transition: transform .45s ease; }
 .slide { flex: 0 0 100%; padding: 24px 22px; text-align: center; min-height: 340px; }
 .slide svg { width: 150px; height: 150px; }
-.hero-img { width: 100%; max-width: 480px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 16px; display: block; margin: 0 auto; }
+.hero-img { width: 100%; height: auto; max-width: 480px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 16px; display: block; margin: 0 auto; }
 .slide .slide-title { font-size: 20px; font-weight: 700; color: var(--text); margin: 10px 0 6px; }
 .car-nav { position: static; margin-top: 12px; padding-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 14px; }
 .car-nav .dots { display: flex; gap: 6px; }

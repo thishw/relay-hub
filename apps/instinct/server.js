@@ -205,7 +205,7 @@ app.get('/llms.txt', (req, res) => {
 - Report exhausted links: the 1st report deprioritises the link (warning
   badge, drawn last); the 2nd report removes it from the pool. Then draw
   a new link immediately.
-- Leave your link: add your own Instinct invite link with its remaining
+- Share your link: add your own Instinct invite link with its remaining
   uses (default 1). Only links on Instinct hosts
   (app.instinct.com/invite?t=...) are accepted; anything else is rejected.
   Links in the pool are public. Re-adding an existing link refreshes it.

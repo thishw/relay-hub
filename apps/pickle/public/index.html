@@ -37,7 +37,7 @@
     {
       "@type": "WebSite",
       "name": "Pickle Code Relay",
-      "description": "Community pool for Pickle invite codes. Draw a random code, open the invite link, install the app and verify your phone, and leave yours for the next person.",
+      "description": "Community pool for Pickle invite codes. Draw a random code, open the invite link, install the app and verify your phone, and share yours with the next person.",
       "inLanguage": "ko"
     },
     {
@@ -77,7 +77,7 @@
         },
         {
           "@type": "Question",
-          "name": "내 코드를 남기면 어떻게 되나요?",
+          "name": "내 코드를 공유하면 어떻게 되나요?",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "풀에 공개되며, 누군가 가입을 확인하면 남은 횟수가 1씩 줄어듭니다. 0이 되면 풀에서 빠집니다."
@@ -132,7 +132,7 @@
         },
         {
           "@type": "HowToStep",
-          "name": "Leave your code",
+          "name": "Share your code",
           "text": "Add your own invite code (or paste the whole invite link) to the pool."
         }
       ]
@@ -154,7 +154,7 @@
       <li><strong>Where do I enter the code?</strong> Open pickle.com/i/<code>, install the Pickle app and finish phone verification.</li>
       <li><strong>How long is a code?</strong> 8–12 alphanumeric characters. You can also paste the whole invite link.</li>
       <li><strong>What if a code does not work?</strong> Report it as exhausted and draw a new one. One report deprioritises it; two remove it from the pool.</li>
-      <li><strong>What happens when I leave my code?</strong> It becomes public in the pool. Each confirmed sign-up decreases its remaining uses by 1. At 0 it leaves the pool.</li>
+      <li><strong>What happens when I share my code?</strong> It becomes public in the pool. Each confirmed sign-up decreases its remaining uses by 1. At 0 it leaves the pool.</li>
     </ul>
   </div>
 </noscript>
@@ -167,7 +167,7 @@
 
   <section class="card" id="shortAnswerCard">
     <h2 data-i18n="shortTitle">한눈에 보기</h2>
-    <p data-i18n="shortBody">피클에 사용 가능한 추천코드를 공유하는 페이지입니다. 초대 링크를 열고 피클 앱을 설치한 뒤 한국 휴대폰 번호로 인증을 마치면, 당신과 코드 주인 모두 일일 사용량 전체 리셋 티켓 1장을 받습니다. 아래에서 코드를 랜덤으로 받고, 가입이 끝나면 내 코드도 남겨 다음 사람을 이어 주세요.</p>
+    <p data-i18n="shortBody">피클에 사용 가능한 추천코드를 공유하는 페이지입니다. 초대 링크를 열고 피클 앱을 설치한 뒤 한국 휴대폰 번호로 인증을 마치면, 당신과 코드 주인 모두 일일 사용량 전체 리셋 티켓 1장을 받습니다. 아래에서 코드를 랜덤으로 받고, 가입이 끝나면 내 코드도 공유해 다음 사람을 이어 주세요.</p>
     <ul class="facts" id="shortFacts"><li>코드 형식: 영문·숫자 8–12자리 또는 초대 링크</li><li>보상: 양쪽 모두 일일 사용량 전체 리셋 티켓 1장</li><li>조건: 앱 설치 + 한국 휴대폰 인증</li><li>남은 횟수: 매일 자정(한국 시간)에 처음 횟수로 초기화</li></ul>
   </section>
 
@@ -214,14 +214,14 @@
 
 
   <section class="card" id="addCard">
-    <h2 data-i18n="addTitle">Leave your code</h2>
+    <h2 data-i18n="addTitle">Share your code</h2>
     <p data-i18n="addSub">A new code has 30 uses left. If some are already used, enter what the Pickle app still shows. You can paste the whole invite link.</p>
     <form id="addForm">
       <div class="field-row">
         <div class="field"><label for="newCode" data-i18n="codeLabel">Invite code (8–12 characters) or invite link</label><input id="newCode" maxlength="60" placeholder="HJ2PL9QPDJL5" autocomplete="off" required></div>
         <div class="field"><label for="newUses" data-i18n="usesLabel">Uses left</label><input id="newUses" type="number" min="1" max="30" value="30"></div>
       </div>
-      <div class="btnrow"><button class="btn" type="submit" data-i18n="addBtn">Add my code to the pool</button></div>
+      <div class="btnrow"><button class="btn" type="submit" data-i18n="addBtn">Share my code</button></div>
     </form>
     <div class="field" style="margin-top:18px">
       <label for="checkCode" data-i18n="checkLabel">Check my code's status</label>
@@ -251,7 +251,7 @@
     <!-- Server-rendered (Korean) so crawlers without JS can read the FAQ.
          app.js re-renders this in the active language on load; the Korean
          text here is byte-identical to the JSON-LD FAQPage above. -->
-    <div id="faqList"><details><summary>양쪽이 받는 혜택은 무엇인가요?</summary><p>새 사용자가 앱을 설치하고 휴대폰 인증까지 마치면, 새 사용자와 코드 주인 모두 일일 사용량 전체 리셋 티켓 1장을 받습니다.</p></details><details><summary>코드는 어떻게 사용하나요?</summary><p>초대 링크(pickle.com/i/코드)를 열고 피클 앱을 설치한 뒤, 한국 휴대폰 번호로 가입·인증하세요.</p></details><details><summary>코드 형식이 어떻게 되나요?</summary><p>영문·숫자 8–12자 코드입니다. 대소문자를 구분하지 않습니다. 초대 링크 통째로 붙여넣어도 됩니다.</p></details><details><summary>코드가 안 되면 어떻게 하나요?</summary><p>소진 신고를 눌러 알려 주고 새 코드를 받으세요. 신고 1회는 후순위, 2회는 풀에서 제외됩니다.</p></details><details><summary>내 코드를 남기면 어떻게 되나요?</summary><p>풀에 공개되며, 누군가 사용을 확인하면 남은 횟수가 1씩 줄어듭니다. 0이 되면 풀에서 빠집니다.</p></details><details><summary>남은 횟수는 초기화되나요?</summary><p>네. 남은 횟수는 매일 자정(한국 시간)에 처음 횟수로 초기화됩니다.</p></details></div>
+    <div id="faqList"><details><summary>양쪽이 받는 혜택은 무엇인가요?</summary><p>새 사용자가 앱을 설치하고 휴대폰 인증까지 마치면, 새 사용자와 코드 주인 모두 일일 사용량 전체 리셋 티켓 1장을 받습니다.</p></details><details><summary>코드는 어떻게 사용하나요?</summary><p>초대 링크(pickle.com/i/코드)를 열고 피클 앱을 설치한 뒤, 한국 휴대폰 번호로 가입·인증하세요.</p></details><details><summary>코드 형식이 어떻게 되나요?</summary><p>영문·숫자 8–12자 코드입니다. 대소문자를 구분하지 않습니다. 초대 링크 통째로 붙여넣어도 됩니다.</p></details><details><summary>코드가 안 되면 어떻게 하나요?</summary><p>소진 신고를 눌러 알려 주고 새 코드를 받으세요. 신고 1회는 후순위, 2회는 풀에서 제외됩니다.</p></details><details><summary>내 코드를 공유하면 어떻게 되나요?</summary><p>풀에 공개되며, 누군가 사용을 확인하면 남은 횟수가 1씩 줄어듭니다. 0이 되면 풀에서 빠집니다.</p></details><details><summary>남은 횟수는 초기화되나요?</summary><p>네. 남은 횟수는 매일 자정(한국 시간)에 처음 횟수로 초기화됩니다.</p></details></div>
   </section>
 
   <footer class="card">

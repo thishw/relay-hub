@@ -180,7 +180,7 @@ app.get('/llms.txt', (req, res) => {
 - Redeem it: go to https://vooy.com and enter the code during onboarding / sign-up, to bypass the waitlist. Entering it later does not work.
 - Confirm: after signing up, press "I finished signing up" - the code's remaining uses drop by 1. At 0 uses it leaves the pool.
 - Report exhausted codes: the 1st report deprioritises the code (warning badge, drawn last); the 2nd report removes it from the pool. Then draw a new code immediately.
-- Leave your code: add your own code with its remaining uses (default 30). Code format: 8-12 alphanumeric characters, hyphenated, e.g. VY-XXXX-XXXX. You can also paste a whole invite link (link.vooy.com/invite?...). Codes in the pool are public. Re-adding an existing code refreshes it.
+- Share your code: add your own code with its remaining uses (default 30). Code format: 8-12 alphanumeric characters, hyphenated, e.g. VY-XXXX-XXXX. You can also paste a whole invite link (link.vooy.com/invite?...). Codes in the pool are public. Re-adding an existing code refreshes it.
 - Pool list: seed-stable random order, 10 at a time ("Load more +10"), with search and sort (random / most uses left / newest).
 - Stats: open codes, remaining uses, codes shared, confirmed joins - all live.
 
@@ -191,7 +191,7 @@ app.get('/llms.txt', (req, res) => {
 - What is the code format? 8-12 alphanumeric characters, hyphenated, e.g. VY-XXXX-XXXX. It is not case-sensitive. You can also paste the whole invite link.
 - Is there a reward? No token reward is confirmed for Vooy invite codes.
 - What if a code does not work? Report it as exhausted and draw a new one. One report deprioritises it; two remove it from the pool.
-- What happens when I leave my code? It becomes public in the pool. Each confirmed sign-up decreases its remaining uses by 1. At 0 it leaves the pool.
+- What happens when I share my code? It becomes public in the pool. Each confirmed sign-up decreases its remaining uses by 1. At 0 it leaves the pool.
 
 ## Links
 

@@ -37,7 +37,7 @@
     {
       "@type": "WebSite",
       "name": "Vooy Code Relay",
-      "description": "Community pool for Vooy invite codes. Draw a random code, redeem it during onboarding on vooy.com to bypass the waitlist, and leave yours for the next person.",
+      "description": "Community pool for Vooy invite codes. Draw a random code, redeem it during onboarding on vooy.com to bypass the waitlist, and share yours with the next person.",
       "inLanguage": "ko"
     },
     {
@@ -77,7 +77,7 @@
         },
         {
           "@type": "Question",
-          "name": "내 코드를 남기면 어떻게 되나요?",
+          "name": "내 코드를 공유하면 어떻게 되나요?",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "풀에 공개되며, 누군가 가입을 확인하면 남은 횟수가 1씩 줄어듭니다. 0이 되면 풀에서 빠집니다. 확인된 토큰 보상은 없습니다."
@@ -124,7 +124,7 @@
         },
         {
           "@type": "HowToStep",
-          "name": "Leave your code",
+          "name": "Share your code",
           "text": "Add your own invite code to the pool so the next person can join."
         }
       ]
@@ -146,7 +146,7 @@
       <li><strong>Where do I enter the code?</strong> During onboarding / sign-up on vooy.com.</li>
       <li><strong>How long is a code?</strong> An alphanumeric code like VY-XXXX-XXXX. Hyphens are added automatically.</li>
       <li><strong>What if a code does not work?</strong> Report it as exhausted and draw a new one. One report deprioritises it; two remove it from the pool.</li>
-      <li><strong>What happens when I leave my code?</strong> It becomes public in the pool. Each confirmed sign-up decreases its remaining uses by 1. At 0 it leaves the pool.</li>
+      <li><strong>What happens when I share my code?</strong> It becomes public in the pool. Each confirmed sign-up decreases its remaining uses by 1. At 0 it leaves the pool.</li>
     </ul>
   </div>
 </noscript>
@@ -159,7 +159,7 @@
 
   <section class="card" id="shortAnswerCard">
     <h2 data-i18n="shortTitle">한눈에 보기</h2>
-    <p data-i18n="shortBody">부이에 사용 가능한 추천코드를 공유하는 페이지입니다. 코드는 VY-XXXX-XXXX 형식으로, vooy.com에서 가입·온보딩 중에 입력하면 대기열을 우회할 수 있습니다. 아래에서 코드를 랜덤으로 받고, 가입이 끝나면 내 코드도 남겨 다음 사람을 이어 주세요.</p>
+    <p data-i18n="shortBody">부이에 사용 가능한 추천코드를 공유하는 페이지입니다. 코드는 VY-XXXX-XXXX 형식으로, vooy.com에서 가입·온보딩 중에 입력하면 대기열을 우회할 수 있습니다. 아래에서 코드를 랜덤으로 받고, 가입이 끝나면 내 코드도 공유해 다음 사람을 이어 주세요.</p>
     <ul class="facts" id="shortFacts"><li>코드 형식: VY-XXXX-XXXX</li><li>용도: 가입 중 입력해 대기자 명단 우회</li><li>확인된 토큰 보상: 없음</li><li>안 되는 코드: 소진 신고 후 새 코드 받기</li></ul>
   </section>
 
@@ -206,14 +206,14 @@
 
 
   <section class="card" id="addCard">
-    <h2 data-i18n="addTitle">Leave your code</h2>
+    <h2 data-i18n="addTitle">Share your code</h2>
     <p data-i18n="addSub">A new code has 30 uses left. If some are already used, enter the remaining uses. You can paste the whole invite link — hyphens are added automatically.</p>
     <form id="addForm">
       <div class="field-row">
         <div class="field"><label for="newCode" data-i18n="codeLabel">Invite code (e.g. VY-XXXX-XXXX) or invite link</label><input id="newCode" maxlength="60" placeholder="VY-XXXX-XXXX" autocomplete="off" required></div>
         <div class="field"><label for="newUses" data-i18n="usesLabel">Uses left</label><input id="newUses" type="number" min="1" max="100" value="30"></div>
       </div>
-      <div class="btnrow"><button class="btn" type="submit" data-i18n="addBtn">Add my code to the pool</button></div>
+      <div class="btnrow"><button class="btn" type="submit" data-i18n="addBtn">Share my code</button></div>
     </form>
     <div class="field" style="margin-top:18px">
       <label for="checkCode" data-i18n="checkLabel">Check my code's status</label>
@@ -243,7 +243,7 @@
     <!-- Server-rendered (Korean) so crawlers without JS can read the FAQ.
          app.js re-renders this in the active language on load; the Korean
          text here is identical to the JSON-LD FAQPage above. -->
-    <div id="faqList"><details><summary>Vooy가 무엇인가요?</summary><p>vooy.com의 초대제 AI 어시스턴트입니다. 웹과 모바일에서 전 세계적으로 이용할 수 있고, 카카오톡·텔레그램 같은 메신저 방식으로 대화하며 취향을 배우고, 검색·비교·예약을 도와줍니다.</p></details><details><summary>코드는 어디에 입력하나요?</summary><p>vooy.com에서 가입·온보딩 중에 입력하세요. 대기열을 우회할 수 있습니다. 가입이 끝난 뒤에는 입력할 수 없습니다.</p></details><details><summary>코드 형식이 어떻게 되나요?</summary><p>영문·숫자 8–12자, 하이픈이 들어간 형태입니다(예: VY-XXXX-XXXX). 대소문자를 구분하지 않습니다. 초대 링크 통째로 붙여넣어도 됩니다.</p></details><details><summary>코드가 안 되면 어떻게 하나요?</summary><p>소진 신고를 눌러 알려 주고 새 코드를 받으세요. 신고 1회는 후순위, 2회는 풀에서 제외됩니다.</p></details><details><summary>내 코드를 남기면 어떻게 되나요?</summary><p>풀에 공개되며, 누군가 가입을 확인하면 남은 횟수가 1씩 줄어듭니다. 0이 되면 풀에서 빠집니다. 확인된 토큰 보상은 없습니다.</p></details></div>
+    <div id="faqList"><details><summary>Vooy가 무엇인가요?</summary><p>vooy.com의 초대제 AI 어시스턴트입니다. 웹과 모바일에서 전 세계적으로 이용할 수 있고, 카카오톡·텔레그램 같은 메신저 방식으로 대화하며 취향을 배우고, 검색·비교·예약을 도와줍니다.</p></details><details><summary>코드는 어디에 입력하나요?</summary><p>vooy.com에서 가입·온보딩 중에 입력하세요. 대기열을 우회할 수 있습니다. 가입이 끝난 뒤에는 입력할 수 없습니다.</p></details><details><summary>코드 형식이 어떻게 되나요?</summary><p>영문·숫자 8–12자, 하이픈이 들어간 형태입니다(예: VY-XXXX-XXXX). 대소문자를 구분하지 않습니다. 초대 링크 통째로 붙여넣어도 됩니다.</p></details><details><summary>코드가 안 되면 어떻게 하나요?</summary><p>소진 신고를 눌러 알려 주고 새 코드를 받으세요. 신고 1회는 후순위, 2회는 풀에서 제외됩니다.</p></details><details><summary>내 코드를 공유하면 어떻게 되나요?</summary><p>풀에 공개되며, 누군가 가입을 확인하면 남은 횟수가 1씩 줄어듭니다. 0이 되면 풀에서 빠집니다. 확인된 토큰 보상은 없습니다.</p></details></div>
   </section>
 
   <footer class="card">
