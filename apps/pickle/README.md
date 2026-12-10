@@ -5,7 +5,7 @@ invite link, install the Pickle app and finish phone verification, and
 leave your own code for the next person. Both sides get one full reset
 ticket for the daily usage limit on a successful sign-up.
 
-This is a community pool, **not an official Pickle product**. Codes added
+This page shares referral codes you can use in Pickle. Codes added
 here are public. Rewards and conditions follow Pickle.
 
 ## How it works
@@ -24,6 +24,23 @@ here are public. Rewards and conditions follow Pickle.
    exhausted you can immediately draw a new one.
 5. **Leave your code** — add your own code with its remaining uses
    (default 30). You can paste the whole invite link instead of just the code. Re-adding an existing code refreshes it.
+
+## Daily reset
+
+Pickle invite codes reset their remaining uses periodically. The exact
+period is unconfirmed; this server assumes a **daily reset at midnight
+Korea time (Asia/Seoul)**.
+
+- Each code stores `maxUses` (its original allowance). New codes get
+  `maxUses` = the entered remaining uses (default 30). Codes added before
+  this logic get `maxUses` = 30 (the Pickle default), never their current
+  partly-used count.
+- On server start and on every `/api/*` request (except `/api/health`),
+  if today (KST) differs from the stored `lastResetDay`, every code's
+  `usesLeft` is restored to `maxUses` and `exhausted` is cleared.
+  Reports / deprioritisation are kept. `lastResetDay` is saved in `db.json`.
+- `RESET_PERIOD` env var: only `daily` is supported (default `daily`).
+  Any other value logs a warning and behaves as daily.
 
 The pool list is in a seed-stable random order, 10 at a time
 ("Load more +10"), with search and sort (random / most uses left / newest).

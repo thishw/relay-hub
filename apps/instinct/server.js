@@ -187,7 +187,7 @@ app.get('/llms.txt', (req, res) => {
   const base = siteBase(req);
   const txt = `# Instinct Code Relay
 
-> Community pool for Instinct invite LINKS. Not an official Instinct product.
+> Sharing invite links you can use in Instinct.
 > Draw a random invite link, open it, enter your phone number and confirm
 > with the 6-digit sign-in code texted to you. Instinct is a personal AI
 > assistant you text or call (iMessage / WhatsApp / email) — no app to

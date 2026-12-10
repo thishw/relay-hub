@@ -6,7 +6,7 @@ texted to you — and leave your own link for the next person. Instinct is
 a personal AI assistant you text or call (iMessage / WhatsApp / email);
 there is no app to install, and it is free for now.
 
-This is a community pool, **not an official Instinct product**. Links
+This page shares invite links you can use in Instinct. Links
 added here are public.
 
 > **There is no invite code.** Instinct invites are private links only,

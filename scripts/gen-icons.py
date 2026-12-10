@@ -44,10 +44,10 @@ def draw_muse(d, s):
         er = r * 0.09
         d.ellipse([cx - r * 0.34 - er, cy - r * 0.28 - er, cx - r * 0.34 + er, cy - r * 0.28 + er], fill='#191F28')
         d.ellipse([cx + r * 0.34 - er, cy - r * 0.28 - er, cx + r * 0.34 + er, cy - r * 0.28 + er], fill='#191F28')
-        d.arc([cx - r * 0.28, cy - r * 0.05, cx + r * 0.28, cy + r * 0.45], 10, 170, fill='#191F28', width=max(2, s // 48))
-    # blue M on chest
-    f = font(int(r * 1.05))
-    d.text((cx, cy + r * 0.42), 'M', font=f, fill='#3182F6', anchor='mm')
+        d.arc([cx - r * 0.28, cy - r * 0.12, cx + r * 0.28, cy + r * 0.28], 10, 170, fill='#191F28', width=max(2, s // 48))
+    # blue M on chest — small enough and low enough to clear the smile
+    f = font(int(r * 0.72))
+    d.text((cx, cy + r * 0.58), 'M', font=f, fill='#3182F6', anchor='mm')
 
 def draw_pickle(d, s):
     """Hollow black bean oval + bright-green four-leaf blob (eyes only)."""
@@ -141,16 +141,46 @@ def make(app):
     DRAW[app](d, 48)
     ico.convert('RGB').save(os.path.join(pub, 'favicon.ico'),
                             sizes=[(16, 16), (32, 32), (48, 48)])
-    # OG image 1200x630
+    # OG image 1200x630 — mark on the left, text on the right, never overlapping.
+    # Icon zone x 70..430, text zone x 480..1130 (650px wide); text is wrapped
+    # and font sizes shrink until every line fits the zone.
     og = Image.new('RGB', (1200, 630), BG[app])
     od = ImageDraw.Draw(og)
-    icon = Image.new('RGBA', (512, 512), BG[app])
+    icon = Image.new('RGBA', (360, 360), BG[app])
     idd = ImageDraw.Draw(icon)
-    DRAW[app](idd, 512)
-    og.paste(icon.convert('RGB'), (60, 105))
-    od.text((440, 200), name, font=font(64), fill='#191F28')
-    od.text((440, 300), desc, font=font(34, bold=False), fill='#4E5968')
-    od.text((440, 380), 'Random draw · 10 at a time · 5 languages', font=font(30, bold=False), fill='#8B95A1')
+    DRAW[app](idd, 360)
+    og.paste(icon.convert('RGB'), (70, 135))
+    def fit_font(text, max_w, start, bold=True):
+        size = start
+        while size > 20:
+            f = font(size, bold=bold)
+            if od.textlength(text, font=f) <= max_w:
+                return f
+            size -= 2
+        return font(20, bold=bold)
+    def wrap(text, f, max_w):
+        lines, cur = [], ''
+        for word in text.split(' '):
+            trial = (cur + ' ' + word).strip()
+            if od.textlength(trial, font=f) <= max_w:
+                cur = trial
+            else:
+                if cur:
+                    lines.append(cur)
+                cur = word
+        if cur:
+            lines.append(cur)
+        return lines
+    TX, TW = 480, 650
+    tf = fit_font(name, TW, 64)
+    od.text((TX, 190), name, font=tf, fill='#191F28')
+    df = font(32, bold=False)
+    lines = wrap(desc, df, TW)
+    y = 290
+    for ln in lines:
+        od.text((TX, y), ln, font=df, fill='#4E5968')
+        y += 44
+    od.text((TX, y + 22), 'Random draw · 10 at a time · 5 languages', font=font(28, bold=False), fill='#8B95A1')
     og.save(os.path.join(pub, 'og-image.png'))
     # manifest
     manifest = {

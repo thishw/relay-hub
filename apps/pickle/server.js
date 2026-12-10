@@ -19,6 +19,66 @@ const DATA_FILE = path.join(DATA_DIR, 'db.json');
 
 app.use(express.json({ limit: '64kb' }));
 
+// ---- daily reset (Pickle only) -------------------------------------------
+// Pickle invite codes reset their remaining uses periodically. The exact
+// period is unconfirmed; default is a daily reset at midnight Korea time
+// (Asia/Seoul), overridable with RESET_PERIOD=daily (only 'daily' is
+// supported; any other value logs a warning and behaves as daily).
+const RESET_PERIOD = (process.env.RESET_PERIOD || 'daily').trim().toLowerCase();
+if (RESET_PERIOD !== 'daily') {
+  console.log(`RESET_PERIOD '${process.env.RESET_PERIOD}' is not supported; using daily reset.`);
+}
+
+// Today's date in Korea (YYYY-MM-DD).
+function todayKST() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date());
+}
+
+// Legacy codes have no maxUses: their original allowance is the Pickle
+// default of 30 — never the current (possibly partly used) usesLeft, or a
+// reset would freeze them at the used-up count.
+function ensureMaxUses(db) {
+  let changed = false;
+  for (const c of db.codes) {
+    if (!Number.isFinite(c.maxUses) || c.maxUses < 1) {
+      c.maxUses = 30;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+// If the stored day is not today (KST), restore every code to its maxUses
+// and clear exhaustion. Reports/deprioritisation are kept. On first run
+// (no lastResetDay yet) just record today without resetting.
+function maybeReset(db) {
+  const today = todayKST();
+  let changed = ensureMaxUses(db);
+  if (!db.lastResetDay) {
+    db.lastResetDay = today;
+    changed = true;
+  } else if (db.lastResetDay !== today) {
+    for (const c of db.codes) {
+      c.usesLeft = c.maxUses;
+      c.exhausted = false;
+    }
+    db.lastResetDay = today;
+    changed = true;
+    console.log(`Daily reset: restored ${db.codes.length} Pickle codes to maxUses for ${today} (KST).`);
+  }
+  if (changed) saveDb(db);
+  return db;
+}
+
+// Run the reset check on every /api request except /api/health.
+app.use('/api', (req, res, next) => {
+  if (req.path === '/health') return next();
+  try { maybeReset(loadDb()); } catch (e) { console.error('Daily reset check failed:', e.message); }
+  next();
+});
+
 // ---- SEO / crawler support ---------------------------------------------
 // BASE_URL is the public URL of the deployment, e.g. https://relay.example.com.
 // Canonical, hreflang and og:url tags are emitted only when it is set, so the
@@ -178,7 +238,7 @@ app.get('/llms.txt', (req, res) => {
   const base = siteBase(req);
   const txt = `# Pickle Code Relay
 
-> Community pool for Pickle invite codes. Not an official Pickle product.
+> Sharing referral codes you can use in Pickle.
 > Draw a random code, open the invite link, install the Pickle app and finish
 > phone verification — and both you and the code owner get one full reset
 > ticket for the daily usage limit.
@@ -191,6 +251,7 @@ app.get('/llms.txt', (req, res) => {
 - Confirm: after signing up, press "I finished signing up" - the code's remaining uses drop by 1. At 0 uses it leaves the pool.
 - Report exhausted codes: the 1st report deprioritises the code (warning badge, drawn last); the 2nd report removes it from the pool. Then draw a new code immediately.
 - Leave your code: add your own 8-12 character code with its remaining uses (default 30, max 30), or paste the whole invite link (pickle.com/i/<CODE>). Codes in the pool are public. Re-adding an existing code refreshes it.
+- Daily reset: remaining uses reset to the original count every day at midnight Korea time (RESET_PERIOD=daily).
 - Pool list: seed-stable random order, 10 at a time ("Load more +10"), with search and sort (random / most uses left / newest).
 - Stats: open codes, remaining uses, codes shared, confirmed joins - all live.
 
@@ -201,6 +262,7 @@ app.get('/llms.txt', (req, res) => {
 - How long is a code? An 8-12 character alphanumeric code. It is not case-sensitive. You can also paste the whole invite link.
 - What if a code does not work? Report it as exhausted and draw a new one. One report deprioritises it; two remove it from the pool.
 - What happens when I leave my code? It becomes public in the pool. Each confirmed redemption decreases its remaining uses by 1. At 0 it leaves the pool.
+- Do remaining uses reset? Yes. Remaining uses reset to the original count every day at midnight Korea time.
 
 ## Links
 
@@ -263,6 +325,7 @@ function publicCode(c) {
     id: c.id,
     code: c.code,
     usesLeft: c.usesLeft,
+    maxUses: Number.isFinite(c.maxUses) ? c.maxUses : 30,
     reports: c.reports || 0,
     deprioritised: (c.reports || 0) >= 1,
     createdAt: c.createdAt,
@@ -337,6 +400,7 @@ app.post('/api/codes', (req, res) => {
   if (existing) {
     // Re-adding a code refreshes it: restores uses, clears exhaustion/reports.
     existing.usesLeft = usesLeft;
+    existing.maxUses = usesLeft;
     existing.exhausted = false;
     existing.reports = 0;
     saveDb(db);
@@ -346,6 +410,7 @@ app.post('/api/codes', (req, res) => {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
     code: rawCode,
     usesLeft,
+    maxUses: usesLeft,
     reports: 0,
     exhausted: false,
     createdAt: Date.now(),
@@ -405,6 +470,8 @@ app.get('/api/codes/:code', (req, res) => {
 });
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
+
+try { maybeReset(loadDb()); } catch (e) { console.error('Daily reset check failed at startup:', e.message); }
 
 app.listen(PORT, () => {
   console.log(`Pickle Code Relay listening on port ${PORT}`);

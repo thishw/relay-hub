@@ -79,12 +79,12 @@ p { margin: 6px 0; color: var(--text2); }
   background: var(--warn-soft); color: var(--warn); border-radius: 999px; padding: 4px 10px; margin-left: 8px;
 }
 /* carousel */
-.carousel { position: relative; overflow: hidden; border-radius: var(--radius-lg); background: #fff; margin-top: 16px; }
+.carousel { position: relative; overflow: hidden; border-radius: var(--radius-lg); background: #fff; margin-top: 16px; padding-bottom: 12px; }
 .slides { display: flex; transition: transform .45s ease; }
-.slide { flex: 0 0 100%; padding: 24px 22px 56px; text-align: center; min-height: 340px; }
+.slide { flex: 0 0 100%; padding: 24px 22px; text-align: center; min-height: 340px; }
 .slide svg.chat { width: 230px; max-width: 82%; height: auto; }
 .slide .slide-title { font-size: 20px; font-weight: 700; color: var(--text); margin: 10px 0 6px; }
-.car-nav { position: absolute; bottom: 14px; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.car-nav { position: static; margin-top: 12px; padding-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 14px; }
 .car-nav .dots { display: flex; gap: 6px; }
 .car-nav .dots button { width: 44px; height: 44px; border: 0; background: transparent; padding: 0; cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: center; }
 .car-nav .dots button::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #d1d6db; }

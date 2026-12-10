@@ -168,7 +168,7 @@ app.get('/llms.txt', (req, res) => {
   const base = siteBase(req);
   const txt = `# Vooy Code Relay
 
-> Community pool for Vooy invite codes. Not an official Vooy product.
+> Sharing referral codes you can use in Vooy.
 > Draw a random code, redeem it DURING onboarding / sign-up on vooy.com
 > to bypass the waitlist. Vooy is an invite-gated AI assistant (global
 > web & mobile, messenger-based like KakaoTalk / Telegram, learns your

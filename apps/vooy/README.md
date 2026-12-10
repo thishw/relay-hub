@@ -8,7 +8,7 @@ Vooy is an invite-gated AI assistant at vooy.com — global web &
 mobile, messenger-based (KakaoTalk / Telegram style), learns your
 tastes, and helps you search, compare and book.
 
-This is a community pool, **not an official Vooy product**. Codes added
+This page shares referral codes you can use in Vooy. Codes added
 here are public. No token reward is confirmed for Vooy invite codes —
 none is claimed here.
 
