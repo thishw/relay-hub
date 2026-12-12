@@ -59,15 +59,6 @@ for (const [env, name] of [
   if (/^[A-Za-z0-9._-]{8,128}$/.test(v)) VERIFICATION[name] = v;
 }
 
-// Sitemap lastmod: the last time page content changed (newest mtime of the
-// files that make up the page), not the request date.
-const CONTENT_LASTMOD = (() => {
-  let t = 0;
-  for (const f of ['public/index.html', 'public/app.js', 'public/i18n.js', 'public/style.css', 'server.js']) {
-    try { t = Math.max(t, fs.statSync(path.join(__dirname, f)).mtimeMs); } catch (e) {}
-  }
-  return new Date(t || Date.now()).toISOString().slice(0, 10);
-})();
 
 const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -109,15 +100,25 @@ function seoTags(req, lang) {
 function renderHtml(req, html, lang) {
   const t = I18N[lang];
   const base = siteBase(req);
-  const title = `${SITE_NAME} — ${t.heroTitle}`;
+  // Keyword-first title + live-count description for search (SEO).
+  // The pool changes constantly, so the description carries the live
+  // open-code count; an empty/broken pool uses the static variant.
+  // Falls back to the hero copy if the seo keys are ever missing.
+  const title = t.seoTitle || `${SITE_NAME} — ${t.heroTitle}`;
+  let seoDesc = t.heroSub;
+  try {
+    const openCount = DB_BROKEN ? 0 : openCodes(DB).length;
+    if (openCount > 0 && t.seoDesc) seoDesc = t.seoDesc.replace('{count}', String(openCount));
+    else if (t.seoDescEmpty) seoDesc = t.seoDescEmpty;
+  } catch (e) { /* keep heroSub */ }
   html = html
     .replace(/<html lang="[^"]*">/, `<html lang="${lang}">`)
     .replace(/<title>[^<]*<\/title>/, `<title>${escHtml(title)}</title>`)
-    .replace(/(<meta name="description" content=")[^"]*(")/, `$1${escAttr(t.heroSub)}$2`)
+    .replace(/(<meta name="description" content=")[^"]*(")/, `$1${escAttr(seoDesc)}$2`)
     .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${escAttr(title)}$2`)
-    .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${escAttr(t.heroSub)}$2`)
+    .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${escAttr(seoDesc)}$2`)
     .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${escAttr(title)}$2`)
-    .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${escAttr(t.heroSub)}$2`)
+    .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${escAttr(seoDesc)}$2`)
     .replace(/(<meta property="og:locale" content=")[^"]*(")/, `$1${OG_LOCALE[lang]}$2`);
   html = html.replace(/(<meta property="og:locale" content="[^"]*">\n)(?:<meta property="og:locale:alternate" content="[^"]*">\n?)*/g,
     (m, first) => first + SEO_LANGS.filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}">`).join('\n') + '\n');
@@ -154,7 +155,7 @@ function renderHtml(req, html, lang) {
     let data;
     try { data = JSON.parse(jsonText); } catch (e) { return m; }
     for (const node of data['@graph'] || []) {
-      if (node['@type'] === 'WebSite') { node.description = t.heroSub; node.inLanguage = lang; }
+      if (node['@type'] === 'WebSite') { node.description = seoDesc; node.inLanguage = lang; }
       if (node['@type'] === 'FAQPage' && Array.isArray(t.faq)) {
         node.mainEntity = t.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }));
       }
@@ -297,6 +298,10 @@ app.get('/robots.txt', (req, res) => {
     'User-agent: PerplexityBot',
     'User-agent: Google-Extended',
     'User-agent: CCBot',
+    'User-agent: OAI-SearchBot',
+    'User-agent: ChatGPT-User',
+    'User-agent: Claude-User',
+    'User-agent: Perplexity-User',
     'Allow: /',
     'Disallow: /api/',
     '',
@@ -309,7 +314,7 @@ app.get('/robots.txt', (req, res) => {
 // GET /sitemap.xml — one URL plus its five language variants.
 app.get('/sitemap.xml', (req, res) => {
   const base = siteBase(req);
-  const today = CONTENT_LASTMOD;
+  const today = new Date().toISOString().slice(0, 10); // pool changes hourly; lastmod stays fresh
   const alternates = SEO_LANGS.map(
     (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${escXml(`${base}/?lang=${l}`)}" />`
   ).join('\n');
@@ -319,6 +324,8 @@ app.get('/sitemap.xml', (req, res) => {
     '  <url>\n' +
     `    <loc>${escXml(`${base}/`)}</loc>\n` +
     `    <lastmod>${today}</lastmod>\n` +
+    '    <changefreq>hourly</changefreq>\n' +
+    '    <priority>1.0</priority>\n' +
     `${alternates}\n` +
     `    <xhtml:link rel="alternate" hreflang="x-default" href="${escXml(`${base}/`)}" />\n` +
     '  </url>\n' +
@@ -378,6 +385,18 @@ app.get('/llms.txt', (req, res) => {
 - Service: ${base}/
 - Get Instinct: https://instinct.com
 - Instinct app: https://app.instinct.com
+
+## Live pool
+
+- Open invites right now: ${DB_BROKEN ? 'unknown' : openCodes(DB).length} (live count, updated on every request).
+
+## Other relays
+
+- Relay Hub (all four): https://code-relay.thishw.com/
+- Muse invite codes: https://muse-code-relay.thishw.com/
+- Pickle invite codes: https://pickle-code-relay.thishw.com/
+- Vooy invite codes: https://vooy-code-relay.thishw.com/
+- Instinct invite links: https://instinct-code-relay.thishw.com/
 
 ## Languages
 
