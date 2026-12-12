@@ -164,12 +164,6 @@
     <div class="langs" id="langs" role="group" aria-label="Language"></div>
   </header>
 
-  <section class="card" id="shortAnswerCard">
-    <h2 data-i18n="shortTitle">한눈에 보기</h2>
-    <p data-i18n="shortBody">Instinct에 사용 가능한 초대 링크를 공유하는 페이지입니다. 초대 링크를 열고 휴대폰 번호를 입력한 뒤, 문자로 받은 6자리 로그인 코드로 확인하세요. 설치할 앱은 없으며, 지금은 무료입니다. 아래에서 링크를 랜덤으로 받고, 가입이 끝나면 내 링크도 공유해 다음 사람을 이어 주세요.</p>
-    <ul class="facts" id="shortFacts"><li>형식: 초대 링크만 있음 (app.instinct.com/invite?t=…)</li><li>확인: 휴대폰 번호 + 문자 6자리 코드</li><li>설치할 앱: 없음, 지금은 무료</li><li>주의: 문자 6자리 코드는 공유용 초대 코드가 아님</li></ul>
-  </section>
-
   <section class="carousel" id="carousel" aria-roledescription="carousel" aria-label="인스팅트 초대 링크 이용 방법">
     <div class="slides" id="slides"></div>
     <div class="car-nav">
@@ -177,6 +171,12 @@
       <div class="dots" id="dots"></div>
       <button class="car-arrow" id="carNext" aria-label="Next">›</button>
     </div>
+  </section>
+
+  <section class="card" id="shortAnswerCard">
+    <h2 data-i18n="shortTitle">한눈에 보기</h2>
+    <p data-i18n="shortBody">Instinct에 사용 가능한 초대 링크를 공유하는 페이지입니다. 초대 링크를 열고 휴대폰 번호를 입력한 뒤, 문자로 받은 6자리 로그인 코드로 확인하세요. 설치할 앱은 없으며, 지금은 무료입니다. 아래에서 링크를 랜덤으로 받고, 가입이 끝나면 내 링크도 공유해 다음 사람을 이어 주세요.</p>
+    <ul class="facts" id="shortFacts"><li>형식: 초대 링크만 있음 (app.instinct.com/invite?t=…)</li><li>확인: 휴대폰 번호 + 문자 6자리 코드</li><li>설치할 앱: 없음, 지금은 무료</li><li>주의: 문자 6자리 코드는 공유용 초대 코드가 아님</li></ul>
   </section>
 
   <section class="card" id="drawCard">
@@ -212,7 +212,6 @@
 
 
 
-<div class="share-grid">
   <section class="card" id="addCard">
     <h2 data-i18n="addTitle">Share your link</h2>
     <p data-i18n="addSub">A new link has 1 use left. If it can be used more than once, enter the remaining uses. Paste the full invite link (app.instinct.com/invite?t=…). Only Instinct links are accepted.</p>
@@ -221,26 +220,17 @@
         <div class="field"><label for="newCode" data-i18n="codeLabel">Instinct invite link</label><input id="newCode" maxlength="200" placeholder="https://app.instinct.com/invite?t=…" autocomplete="off" required></div>
         <div class="field"><label for="newUses" data-i18n="usesLabel">Uses left</label><input id="newUses" type="number" min="1" max="10" value="1"></div>
       </div>
+      <input class="hp" type="text" id="hpField" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="muted share-notice" data-i18n="shareNotice">가짜이거나 유효하지 않은 링크를 등록하면 IP가 제한될 수 있습니다. 실제로 쓸 수 있는 본인 링크만 공유해 주세요.</p>
       <div class="btnrow"><button class="btn" type="submit" data-i18n="addBtn">Share my link</button></div>
     </form>
   </section>
 
-  <section class="card" id="yourCodeCard">
-    <h2 data-i18n="yourCodeTitle">내 링크</h2>
-    <p data-i18n="yourCodeSub">공유한 링크가 아직 열려 있는지, 남은 횟수는 몇 회인지 확인하세요.</p>
-    <div class="field">
-      <label for="checkCode" data-i18n="checkLabel">Check my link's status</label>
-      <div class="toolbar"><input id="checkCode" maxlength="200" placeholder="https://app.instinct.com/invite?t=…" autocomplete="off"><button class="btn small" id="checkBtn" type="button" data-i18n="checkBtn">Check</button></div>
-      <p class="muted" id="checkResult"></p>
-    </div>
-  </section>
-</div>
 
   <section class="card" id="poolCard">
     <h2 data-i18n="poolTitle">In the pool</h2>
     <p class="muted"><span id="poolTotal"></span></p>
     <div class="toolbar">
-      <input id="poolSearch" type="search" data-i18n-ph="searchPh" placeholder="Search links…">
       <select id="poolSort" aria-label="Sort">
         <option value="random" data-i18n="sortRandom">Random</option>
         <option value="uses" data-i18n="sortUses">Most uses left</option>
@@ -248,8 +238,12 @@
       </select>
     </div>
     <div id="poolList" style="margin-top:8px"></div>
-    <div class="btnrow"><button class="btn secondary" id="loadMoreBtn" data-i18n="loadMore">Load more +10</button></div>
-    <p class="muted" id="poolEnd" hidden data-i18n="poolEnd">That's the whole pool.</p>
+    <nav class="pagination" id="pagination" aria-label="Pool pages"></nav>
+  </section>
+
+  <section class="card guide" id="guideCard">
+    <h2 data-i18n="guideTitle">Instinct 초대 링크 이용 가이드</h2>
+    <div id="guideBody"><p>Instinct 초대 링크를 랜덤으로 받아 열고, 휴대폰 번호와 문자로 받은 6자리 로그인 코드로 확인해 가입하세요. Instinct에는 초대 코드가 없고 비공개 링크만 있습니다.</p></div>
   </section>
 
   <section class="card" id="faqCard">

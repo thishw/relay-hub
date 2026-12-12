@@ -98,6 +98,187 @@
       ['自分のコードを削除できますか？', 'プールに削除ボタンはありません。コードが使えなくなった場合は、使い切れとして報告すればプールから外れます。'],
     ] },
 };
+  // ---- strategy update: pagination, bot speed-bump, guide content -----
+  // Removed UI (my-code check, pool search, load-more) drops its keys;
+  // new keys + the SEO guide are added per language below.
+  const REMOVED_KEYS = ['checkLabel', 'checkBtn', 'searchPh', 'loadMore', 'poolEnd',
+    'yourCodeTitle', 'yourCodeSub', 'yourCodeNote', 'codeOpen', 'codeExhausted', 'codeNotFound'];
+  for (const l of Object.keys(I18N)) for (const k of REMOVED_KEYS) delete I18N[l][k];
+  Object.assign(I18N.ko, {
+    navGuide: '이용 가이드', guideTitle: 'Muse 초대 코드 이용 가이드',
+    rateLimited: '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.',
+    shareNotice: '실제 코드만 공유해 주세요. 가짜·유효하지 않은 코드를 등록하면 IP가 제한될 수 있습니다.',
+    alreadyReported: '이미 이 코드를 신고하셨습니다.',
+    prevPage: '이전', nextPage: '다음',
+    guide: {
+      intro: [
+        'Muse는 Meta의 개인 AI 에이전트입니다. 초대 코드는 영문·숫자 6자리로, 가입한 뒤 48시간 안에 입력하면 코드를 입력한 사람과 코드 주인 모두 10억 Muse 토큰을 받습니다. 토큰은 Muse를 사용할 때 쓰이는 사용량 단위라, 초대 코드 하나로 넉넉한 사용량을 확보할 수 있습니다.',
+        '이 페이지는 Muse 초대 코드를 서로 공유하는 커뮤니티 풀입니다. 회원가입 없이 풀에서 코드 하나를 랜덤으로 받아 바로 사용할 수 있고, 가입이 끝나면 내 초대 코드도 공유해 다음 사람을 이어 줄 수 있습니다.',
+      ],
+      stepsTitle: '초대 코드 받는 방법',
+      steps: [
+        ['랜덤 코드 받기', '위 카드에서 랜덤 코드 받기 버튼을 누르면 풀에 있는 유효한 코드 중 하나를 무작위로 받습니다. 풀 목록에서 마음에 드는 코드를 골라 복사해도 됩니다. 목록의 코드는 일부만 표시되며, 복사 버튼을 누르면 전체 코드가 복사됩니다.'],
+        ['Muse 가입하기', 'muse.ai/join에서 가입하거나 앱을 설치해 계정을 만듭니다. 가입 시점부터 48시간이 카운트다운되므로, 코드를 먼저 받아 둔 뒤 가입하는 순서를 추천합니다.'],
+        ['설정에서 코드 입력하기', '가입 후 Muse 설정 → 초대 코드 사용(추천 코드) 메뉴에서 받은 코드를 입력합니다. 코드는 대소문자를 구분하지 않으며, 계정당 한 번만 입력할 수 있습니다.'],
+        ['토큰 확인하기', '입력이 완료되면 당신과 코드 주인 모두에게 10억 Muse 토큰이 지급됩니다. 사용량 화면에서 확인할 수 있습니다.'],
+        ['사용 완료 알려주기', '이 페이지로 돌아와 이 코드 사용 완료 버튼을 눌러 주세요. 남은 횟수가 정확히 관리되어 다음 사람이 헛걸음하지 않습니다.'],
+      ],
+      exhaustedTitle: '코드가 소진됐거나 안 될 때',
+      exhausted: [
+        '초대 코드는 코드마다 사용할 수 있는 횟수가 정해져 있어, 횟수가 다 차면 더 이상 쓸 수 없습니다. 코드가 안 되면 이 코드 소진됐어요 버튼으로 알려 주고 새 코드를 받으세요. 소진 신고가 1회 접수된 코드는 뽑기 후순위가 되고, 서로 다른 두 사람이 신고하면 풀에서 제외됩니다. 가입 후 48시간이 지났다면 코드 입력 메뉴 자체가 사라지므로, 그 경우에는 코드를 바꿔도 소용이 없습니다. 가입 직후 바로 입력하는 것이 가장 중요합니다.',
+      ],
+      poolTitle: '풀은 어떻게 작동하나요',
+      pool: [
+        '풀에는 사용자들이 공유한 초대 코드가 모여 있습니다. 랜덤 뽑기는 신고가 없는 코드를 우선해 무작위로 하나를 골라 주고, 풀 목록은 페이지 단위로 넘겨 볼 수 있습니다. 정렬은 랜덤, 남은 횟수 많은 순, 최신순 중에서 고를 수 있습니다.',
+        '목록의 코드는 앞부분만 보여 주고 전체 코드는 복사할 때 하나씩 공개됩니다. 이는 코드를 한꺼번에 긁어 가 소진시키는 자동 수집을 막기 위한 것으로, 실제 사용에는 불편이 없습니다.',
+      ],
+      shareTitle: '내 코드를 공유하면 좋은 점',
+      share: [
+        '내 초대 코드를 공유하면 누군가 그 코드로 가입할 때마다 나도 10억 Muse 토큰을 받습니다. 새 코드는 보통 30회까지 사용할 수 있고, 남은 횟수는 코드 공유하기 카드에서 입력할 수 있습니다. 이미 공유한 코드를 다시 입력하면 남은 횟수가 새로고침됩니다. 코드를 나눌수록 릴레이가 이어지고, 모두가 토큰을 받습니다.',
+      ],
+      linksIntro: '다른 서비스의 초대 코드도 같은 방식으로 공유하고 있습니다.',
+    },
+  });
+  Object.assign(I18N.en, {
+    navGuide: 'Guide', guideTitle: 'How to use a Muse invite code',
+    rateLimited: 'Too many requests. Please try again in a moment.',
+    shareNotice: 'Please share only real codes. Fake or invalid codes may lead to IP restriction.',
+    alreadyReported: 'You already reported this code.',
+    prevPage: 'Prev', nextPage: 'Next',
+    guide: {
+      intro: [
+        'Muse is Meta\u2019s personal AI agent. An invite code is 6 alphanumeric characters: redeem it within 48 hours of joining and both you and the code owner get 1 billion Muse tokens. Tokens are the usage unit for Muse, so one invite code secures a generous amount of use.',
+        'This page is a community pool for sharing Muse invite codes. Draw one code at random with no sign-up, redeem it right away, and once you are in, share your own invite code so the next person can join.',
+      ],
+      stepsTitle: 'How to get and redeem a code',
+      steps: [
+        ['Draw a random code', 'Press the draw button in the card above to get one valid code at random, or pick one from the pool list below. Listed codes are partly masked; pressing copy reveals and copies the full code.'],
+        ['Join Muse', 'Sign up at muse.ai/join or install the app. The 48-hour countdown starts when you join, so draw your code first and then sign up.'],
+        ['Enter the code in Settings', 'After joining, go to Settings \u2192 Redeem invite code in Muse and enter the code. Codes are not case-sensitive and can be redeemed once per account.'],
+        ['Check your tokens', 'Once redeemed, you and the code owner both receive 1 billion Muse tokens. You can confirm this on the usage screen.'],
+        ['Tell the pool', 'Come back here and press \u201cI redeemed this code\u201d so the remaining uses stay accurate for the next person.'],
+      ],
+      exhaustedTitle: 'If a code is exhausted or does not work',
+      exhausted: [
+        'Each invite code has a limited number of uses; once they run out, the code stops working. If a code fails, report it as exhausted and draw a new one. A code with one report is deprioritised in draws, and reports from two different people remove it from the pool. If more than 48 hours have passed since you joined, the redeem menu itself disappears, so entering the code right after joining matters most.',
+      ],
+      poolTitle: 'How the pool works',
+      pool: [
+        'The pool collects invite codes shared by users. A random draw prefers codes with no reports, and the pool list is paged 10 at a time. You can sort by random, most uses left, or newest.',
+        'Listed codes show only the first characters; the full code is revealed one at a time when you copy it. This stops bulk scraping that would drain the pool, without getting in the way of real use.',
+      ],
+      shareTitle: 'Why share your code',
+      share: [
+        'When someone joins with your invite code, you also get 1 billion Muse tokens. A new code usually has 30 uses, and you can enter the remaining uses in the share card. Re-entering a code you already shared refreshes its remaining uses. The more codes are shared, the longer the relay runs and the more people get tokens.',
+      ],
+      linksIntro: 'Invite codes for other services are shared the same way.',
+    },
+  });
+  Object.assign(I18N.es, {
+    navGuide: 'Guía', guideTitle: 'Cómo usar un código de invitación de Muse',
+    rateLimited: 'Demasiadas solicitudes. Inténtalo de nuevo en un momento.',
+    shareNotice: 'Comparte solo códigos reales. Los códigos falsos o no válidos pueden llevar a la restricción de tu IP.',
+    alreadyReported: 'Ya reportaste este código.',
+    prevPage: 'Anterior', nextPage: 'Siguiente',
+    guide: {
+      intro: [
+        'Muse es el agente de IA personal de Meta. Un código de invitación tiene 6 caracteres alfanuméricos: canjéalo dentro de las 48 horas posteriores a unirte y tú y el dueño del código recibiréis mil millones de tokens de Muse. Los tokens son la unidad de uso de Muse, así que un código asegura un uso generoso.',
+        'Esta página es un fondo comunitario para compartir códigos de invitación de Muse. Obtén un código al azar sin registrarte, canjéalo enseguida y, una vez dentro, comparte tu propio código para que la siguiente persona pueda unirse.',
+      ],
+      stepsTitle: 'Cómo obtener y canjear un código',
+      steps: [
+        ['Obtén un código al azar', 'Pulsa el botón de la tarjeta de arriba para recibir un código válido al azar, o elige uno de la lista del fondo. Los códigos de la lista se muestran parcialmente; al copiar se revela el código completo.'],
+        ['Únete a Muse', 'Regístrate en muse.ai/join o instala la app. La cuenta atrás de 48 horas empieza al unirte, así que obtén primero el código y luego regístrate.'],
+        ['Introduce el código en Ajustes', 'Tras unirte, ve a Ajustes \u2192 Canjear código de invitación en Muse e introduce el código. No distingue mayúsculas y solo se puede canjear una vez por cuenta.'],
+        ['Comprueba tus tokens', 'Al canjearlo, tú y el dueño del código recibís mil millones de tokens de Muse. Puedes confirmarlo en la pantalla de uso.'],
+        ['Avisa al fondo', 'Vuelve aquí y pulsa \u00abCanjeé este código\u00bb para que los usos restantes se mantengan exactos para la siguiente persona.'],
+      ],
+      exhaustedTitle: 'Si un código está agotado o no funciona',
+      exhausted: [
+        'Cada código tiene un número limitado de usos; cuando se agotan, deja de funcionar. Si un código falla, repórtalo como agotado y obtén uno nuevo. Un código con un reporte baja su prioridad en los sorteos, y los reportes de dos personas distintas lo eliminan del fondo. Si han pasado más de 48 horas desde que te uniste, el menú de canje desaparece, así que introducir el código justo después de unirte es lo más importante.',
+      ],
+      poolTitle: 'Cómo funciona el fondo',
+      pool: [
+        'El fondo reúne códigos de invitación compartidos por los usuarios. El sorteo aleatorio prefiere códigos sin reportes y la lista se pagina de 10 en 10. Puedes ordenar por aleatorio, más usos restantes o más recientes.',
+        'Los códigos de la lista muestran solo los primeros caracteres; el código completo se revela uno a uno al copiarlo. Esto evita la extracción masiva que agotaría el fondo, sin dificultar el uso real.',
+      ],
+      shareTitle: 'Por qué compartir tu código',
+      share: [
+        'Cuando alguien se une con tu código, tú también recibes mil millones de tokens de Muse. Un código nuevo suele tener 30 usos y puedes indicar los restantes en la tarjeta de compartir. Volver a introducir un código ya compartido actualiza sus usos restantes.',
+      ],
+      linksIntro: 'Los códigos de invitación de otros servicios se comparten de la misma manera.',
+    },
+  });
+  Object.assign(I18N.zh, {
+    navGuide: '使用指南', guideTitle: 'Muse 邀请码使用指南',
+    rateLimited: '请求过多，请稍后再试。',
+    shareNotice: '请只分享真实代码。提交虚假或无效代码可能会导致 IP 受限。',
+    alreadyReported: '你已经举报过此代码。',
+    prevPage: '上一页', nextPage: '下一页',
+    guide: {
+      intro: [
+        'Muse 是 Meta 的个人 AI 智能体。邀请码为 6 位字母数字组合，在加入后 48 小时内兑换，你和码主都可获得 10 亿 Muse 代币。代币是 Muse 的使用量单位，一个邀请码就能带来充足的使用量。',
+        '本页面是分享 Muse 邀请码的社区代码池。无需注册即可随机领取一个代码并立即兑换，加入后也可以分享你自己的邀请码，让下一个人继续接力。',
+      ],
+      stepsTitle: '如何领取并兑换邀请码',
+      steps: [
+        ['随机领取代码', '点击上方卡片中的按钮，随机领取一个有效代码，也可以从下方代码池列表中挑选。列表中的代码只显示一部分，点击复制时会显示并复制完整代码。'],
+        ['加入 Muse', '在 muse.ai/join 注册或安装应用。48 小时倒计时从加入时开始，因此建议先领取代码再注册。'],
+        ['在设置中输入代码', '加入后，在 Muse 的“设置 \u2192 兑换邀请码”中输入代码。代码不区分大小写，每个账号只能兑换一次。'],
+        ['确认代币到账', '兑换完成后，你和码主都可获得 10 亿 Muse 代币，可在使用量页面确认。'],
+        ['告知代码池', '回到本页面点击“我已使用此代码”，让剩余次数保持准确，方便下一个人使用。'],
+      ],
+      exhaustedTitle: '代码已用完或无效时',
+      exhausted: [
+        '每个邀请码的使用次数有限，用完后便无法再用。如代码无效，请举报为已用完并领取新代码。被举报 1 次的代码在抽取中降级，被两个不同的人举报后将移出代码池。如果加入已超过 48 小时，兑换入口本身会消失，因此加入后立即输入代码最重要。',
+      ],
+      poolTitle: '代码池如何运作',
+      pool: [
+        '代码池汇集了用户分享的邀请码。随机抽取优先选择无举报的代码，列表每页显示 10 个，可按随机、剩余次数最多或最新排序。',
+        '列表中的代码只显示开头部分，完整代码在复制时逐个显示。这样可以防止批量抓取耗尽代码池，同时不影响正常使用。',
+      ],
+      shareTitle: '为什么分享你的代码',
+      share: [
+        '当有人用你的邀请码加入时，你也能获得 10 亿 Muse 代币。新代码通常可使用 30 次，可在分享卡片中填写剩余次数。再次输入已分享的代码可刷新其剩余次数。分享的代码越多，接力越长，获得代币的人也越多。',
+      ],
+      linksIntro: '其他服务的邀请码也以同样方式分享。',
+    },
+  });
+  Object.assign(I18N.ja, {
+    navGuide: 'ガイド', guideTitle: 'Muse招待コードの使い方',
+    rateLimited: 'リクエストが多すぎます。しばらくしてからもう一度お試しください。',
+    shareNotice: '本物のコードだけをシェアしてください。偽のコードや無効なコードを登録すると、IPが制限される場合があります。',
+    alreadyReported: 'このコードはすでに報告済みです。',
+    prevPage: '前へ', nextPage: '次へ',
+    guide: {
+      intro: [
+        'MuseはMetaの個人AIエージェントです。招待コードは英数字6文字で、参加から48時間以内に使うと、あなたとコードの持ち主の両方が10億Museトークンを受け取れます。トークンはMuseの使用量の単位なので、招待コード1つで十分な使用量を確保できます。',
+        'このページはMuse招待コードを共有するコミュニティプールです。登録なしでコードを1つランダムで受け取ってすぐ使え、参加できたら自分の招待コードもシェアして次の人へつなげられます。',
+      ],
+      stepsTitle: 'コードの受け取り方と使い方',
+      steps: [
+        ['ランダムでコードを受け取る', '上のカードのボタンを押すと、有効なコードを1つランダムで受け取れます。下のプール一覧から選ぶこともできます。一覧のコードは一部だけ表示され、コピーを押すと全体が表示されてコピーされます。'],
+        ['Museに参加する', 'muse.ai/joinで登録するか、アプリをインストールします。48時間のカウントダウンは参加時点から始まるので、先にコードを受け取ってから登録するのがおすすめです。'],
+        ['設定でコードを入力する', '参加後、Museの「設定 \u2192 招待コードを使う」でコードを入力します。大文字・小文字は区別されず、1アカウントにつき1回だけ使えます。'],
+        ['トークンを確認する', '入力が完了すると、あなたとコードの持ち主の両方に10億Museトークンが付与されます。使用量画面で確認できます。'],
+        ['プールに知らせる', 'このページに戻って「このコードを使いました」を押してください。残り回数が正確に保たれ、次の人が困りません。'],
+      ],
+      exhaustedTitle: 'コードが使い切れていたり使えない場合',
+      exhausted: [
+        '招待コードには使える回数の上限があり、使い切ると使えなくなります。コードが使えない場合は、使い切れとして報告して新しいコードを受け取ってください。報告が1回あるコードは抽選で後回しになり、異なる2人が報告するとプールから外れます。参加から48時間が過ぎると入力メニュー自体が消えるため、参加直後に入力することが最も大切です。',
+      ],
+      poolTitle: 'プールの仕組み',
+      pool: [
+        'プールにはユーザーがシェアした招待コードが集まっています。ランダム抽選は報告のないコードを優先し、一覧は10件ずつページで表示されます。並び順はランダム、残り回数が多い順、新しい順から選べます。',
+        '一覧のコードは冒頭だけが表示され、全体はコピーするときに1つずつ公開されます。これはコードを一括収集して使い切る自動取得を防ぐためで、通常の使用には影響しません。',
+      ],
+      shareTitle: '自分のコードをシェアするメリット',
+      share: [
+        '誰かがあなたの招待コードで参加すると、あなたも10億Museトークンを受け取れます。新しいコードは通常30回まで使え、残り回数はシェアカードで入力できます。すでにシェアしたコードを再入力すると残り回数が更新されます。',
+      ],
+      linksIntro: '他のサービスの招待コードも同じ方式で共有されています。',
+    },
+  });
   if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
   root.I18N = I18N;
 })(typeof window !== 'undefined' ? window : globalThis);

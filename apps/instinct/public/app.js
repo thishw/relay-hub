@@ -2,20 +2,31 @@
 // only the language choice and the pagination seed live in the browser.
 //
 // This is a LINK relay: there is no invite code. Every entry is a full
-// Instinct invite link (app.instinct.com/invite?t=...). The 6-digit SMS
-// sign-in code is never collected, displayed or asked for here.
+// Instinct invite link (app.instinct.com/invite?t=...). Pool links are
+// masked in list responses; the full link is revealed one at a time
+// (draw, or copy/open on a pool row). The 6-digit SMS sign-in code is
+// never collected, displayed or asked for here.
 const I18N = window.I18N;
 const LANGS = [['ko', '한국어'], ['en', 'EN'], ['zh', '中文'], ['ja', '日本語'], ['es', 'ES']];
+const PAGE_SIZE = 10;
+const RELAY_LINKS = [
+  ['Muse', 'https://muse-code-relay.thishw.com/'],
+  ['Pickle', 'https://pickle-code-relay.thishw.com/'],
+  ['Vooy', 'https://vooy-code-relay.thishw.com/'],
+  ['Instinct', 'https://instinct-code-relay.thishw.com/'],
+  ['Relay Hub', 'https://code-relay.thishw.com/'],
+];
 let lang = 'ko';
 let t = I18N.ko;
-let current = null; // drawn link object
-let poolOffset = 0;
+let current = null; // drawn link object (full link)
+let poolPage = 1;
 let poolTotal = 0;
 let poolSeed = sessionStorage.getItem('relay-seed') || (Math.random().toString(36).slice(2) + Date.now().toString(36));
 sessionStorage.setItem('relay-seed', poolSeed);
-let searchTimer = null;
+let poolSort = 'random';
 let slideIdx = 0;
 let slideTimer = null;
+const formTs = Date.now(); // form-render time, sent with add/report (min fill time)
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -29,8 +40,8 @@ function detectLang() {
   if (url && I18N[url]) return url;
   const stored = localStorage.getItem('relay-lang');
   if (stored && I18N[stored]) return stored;
-  const nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
-  return I18N[nav] ? nav : 'en';
+  const nav = (navigator.language || 'ko').slice(0, 2).toLowerCase();
+  return I18N[nav] ? nav : 'ko';
 }
 // Analytics: push a UI event to the GTM dataLayer. Harmless without GTM.
 // Never put invite codes, links, or other user input in the params.
@@ -45,8 +56,8 @@ function setLang(l) {
   document.querySelectorAll('[data-i18n-ph]').forEach((el) => { const k = el.dataset.i18nPh; if (t[k]) el.placeholder = t[k]; });
   document.querySelectorAll('#langs button').forEach((b) => b.classList.toggle('active', b.dataset.lang === l));
   const sel = $('langSelect'); if (sel) sel.value = l;
-  renderCarousel(); renderFaq(); renderShortFacts(); updateDrawnBox();
-  loadPool(true);
+  renderCarousel(); renderFaq(); renderShortFacts(); renderGuide(); updateDrawnBox();
+  loadPool(1);
 }
 function toast(msg) {
   const el = $('toast'); el.textContent = msg; el.hidden = false;
@@ -58,6 +69,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // "retryAfter":10} when overloaded. Nothing was applied server-side.
 // GET: retry once after retryAfter seconds. POST: never auto-retry —
 // tell the user to press again. The raw English "busy" is never shown.
+// 429 rate_limited gets a localized message too.
 async function api(path, opts, _retried) {
   const method = (opts && opts.method) || 'GET';
   const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...(opts || {}) });
@@ -70,7 +82,13 @@ async function api(path, opts, _retried) {
     }
     throw new Error(method === 'GET' ? t.busy : t.busyPressAgain);
   }
-  if (!res.ok) throw new Error(data.error || t.serverError);
+  if (!res.ok) {
+    const err = new Error(
+      data.error === 'rate_limited' ? t.rateLimited
+      : (data.error || t.serverError));
+    err.code = data.error;
+    throw err;
+  }
   return data;
 }
 
@@ -108,21 +126,27 @@ function renderShortFacts() {
 function renderFaq() {
   $('faqList').innerHTML = t.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 }
+function renderGuide() {
+  const el = $('guideBody');
+  if (!el || !t.guide) return;
+  const g = t.guide;
+  const paras = (arr) => (arr || []).map((p) => `<p>${esc(p)}</p>`).join('');
+  const links = RELAY_LINKS.map(([n, u]) => `<li><a href="${u}">${n}</a></li>`).join('');
+  el.innerHTML = paras(g.intro)
+    + `<h3>${esc(g.stepsTitle)}</h3><ol class="guide-steps">${g.steps.map(([n, s]) => `<li><strong>${esc(n)}</strong> ${esc(s)}</li>`).join('')}</ol>`
+    + `<h3>${esc(g.exhaustedTitle)}</h3>${paras(g.exhausted)}`
+    + `<h3>${esc(g.poolTitle)}</h3>${paras(g.pool)}`
+    + `<h3>${esc(g.shareTitle)}</h3>${paras(g.share)}`
+    + `<p>${esc(g.linksIntro)}</p><ul class="guide-links">${links}</ul>`;
+}
 
 // Accept only a full Instinct invite link; returns the trimmed link or ''.
 function extractLink(v) {
   const u = String(v || '').trim();
   return /^(https?:\/\/)?(app\.instinct\.com|instinct\.com|www\.instinct\.com)\/invite\?t=[A-Za-z0-9_-]{6,128}/i.test(u) ? u : '';
 }
-// Token from a full link (for the status lookup, which also accepts a token).
-function extractToken(v) {
-  const u = String(v || '').trim();
-  const m = u.match(/instinct\.com\/invite\?t=([A-Za-z0-9_-]{6,128})/i);
-  if (m) return m[1];
-  return u.replace(/[^A-Za-z0-9_-]/g, '');
-}
 
-// ---- stats / pool ----
+// ---- stats / pool (numbered pagination, masked links) ----
 async function loadStats() {
   try {
     const s = await api('/api/stats');
@@ -131,35 +155,99 @@ async function loadStats() {
   } catch (e) { /* stats are best-effort */ }
 }
 function poolRow(c) {
-  return `<div class="pool-item"><div class="pool-row1"><a class="pool-link" href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.link)}</a>${c.deprioritised ? ` <span class="badge">${esc(t.reported)}</span>` : ''}<span class="uses">${esc(t.usesLeft(c.usesLeft))}</span></div><div class="pool-row2"><span class="meta">${new Date(c.createdAt).toLocaleDateString(lang)}</span><span class="pool-actions"><button class="copy-btn" data-copy="${esc(c.link)}">${esc(t.copyBtn)}</button><button class="report-btn" data-report="${c.id}">${esc(t.reportBtn)}</button></span></div></div>`;
+  return `<div class="pool-item"><div class="pool-row1"><a class="pool-link" href="#" target="_blank" rel="noopener" data-open-id="${c.id}" data-link-for="${c.id}">${esc(c.link)}</a>${c.deprioritised ? ` <span class="badge">${esc(t.reported)}</span>` : ''}<span class="uses">${esc(t.usesLeft(c.usesLeft))}</span></div><div class="pool-row2"><span class="meta">${new Date(c.createdAt).toLocaleDateString(lang)}</span><span class="pool-actions"><button class="copy-btn" data-copy-id="${c.id}">${esc(t.copyBtn)}</button><button class="report-btn" data-report="${c.id}">${esc(t.reportBtn)}</button></span></div></div>`;
 }
-async function loadPool(reset) {
-  if (reset) { poolOffset = 0; $('poolList').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>'; }
-  const q = $('poolSearch').value.trim();
-  const sort = $('poolSort').value;
+function pageNumbers(page, pages) {
+  // Compact: 1 … p-1 p p+1 … last
+  const out = [];
+  for (let p = 1; p <= pages; p++) {
+    if (p === 1 || p === pages || Math.abs(p - page) <= 1) out.push(p);
+    else if (out[out.length - 1] !== '…') out.push('…');
+  }
+  return out;
+}
+function renderPagination() {
+  const pages = Math.max(1, Math.ceil(poolTotal / PAGE_SIZE));
+  const nav = $('pagination');
+  if (pages <= 1) { nav.innerHTML = ''; return; }
+  const btn = (label, page, opts) => {
+    const o = opts || {};
+    return `<button type="button" class="page-btn${o.active ? ' active' : ''}" data-page="${page}"${o.disabled ? ' disabled' : ''}${o.active ? ' aria-current="page"' : ''}>${label}</button>`;
+  };
+  nav.innerHTML = btn(esc(t.prevPage), poolPage - 1, { disabled: poolPage <= 1 })
+    + pageNumbers(poolPage, pages).map((p) => (p === '…'
+      ? '<span class="page-ellipsis" aria-hidden="true">…</span>'
+      : btn(String(p), p, { active: p === poolPage }))).join('')
+    + btn(esc(t.nextPage), poolPage + 1, { disabled: poolPage >= pages });
+  nav.querySelectorAll('[data-page]').forEach((b) => b.addEventListener('click', () => {
+    const p = +b.dataset.page;
+    if (p < 1 || p > pages || p === poolPage) return;
+    loadPool(p);
+    $('poolCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+}
+async function loadPool(page) {
+  poolPage = Math.max(1, page || 1);
+  $('poolList').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
   try {
-    const d = await api(`/api/pool?offset=${poolOffset}&limit=10&q=${encodeURIComponent(q)}&sort=${sort}&seed=${poolSeed}`);
+    const offset = (poolPage - 1) * PAGE_SIZE;
+    const d = await api(`/api/pool?offset=${offset}&limit=${PAGE_SIZE}&sort=${poolSort}&seed=${poolSeed}`);
     poolTotal = d.total;
     $('poolTotal').textContent = `${d.total} · ${t.statUses}`;
-    if (reset) $('poolList').innerHTML = '';
-    if (!d.codes.length && reset) $('poolList').innerHTML = `<div class="empty-mark">${MARK_SVG}</div><p class="muted" style="text-align:center">${esc(t.emptyPool)}</p>`;
-    d.codes.forEach((c) => $('poolList').insertAdjacentHTML('beforeend', poolRow(c)));
-    poolOffset += d.codes.length;
-    $('loadMoreBtn').style.display = d.hasMore ? '' : 'none';
-    $('poolEnd').hidden = d.hasMore;
-    bindReportButtons();
-  } catch (e) { $('poolList').innerHTML = `<p class="muted">${esc(t.serverError)}</p>`; }
+    $('poolList').innerHTML = d.codes.length
+      ? d.codes.map(poolRow).join('')
+      : `<div class="empty-mark">${MARK_SVG}</div><p class="muted" style="text-align:center">${esc(t.emptyPool)}</p>`;
+    renderPagination();
+    bindPoolButtons();
+  } catch (e) { $('poolList').innerHTML = `<p class="muted">${esc(e.message || t.serverError)}</p>`; }
 }
-function bindReportButtons() {
+// Reveal ONE full link via the copy endpoint and show it in its row.
+async function revealLink(id) {
+  const d = await api(`/api/codes/${id}/copy`, { method: 'POST', body: '{}' });
+  const full = (d.link || d.code).link;
+  const linkEl = document.querySelector(`[data-link-for="${id}"]`);
+  if (linkEl) { linkEl.textContent = full; linkEl.href = full; linkEl.dataset.revealed = '1'; }
+  return full;
+}
+function bindPoolButtons() {
   document.querySelectorAll('[data-report]').forEach((b) => b.addEventListener('click', async () => {
     if (!confirm(t.confirmReport)) return;
     try {
-      const d = await api('/api/report-exhausted', { method: 'POST', body: JSON.stringify({ id: b.dataset.report }) });
+      const d = await api('/api/report-exhausted', { method: 'POST', body: JSON.stringify({ id: b.dataset.report, website: $('hpField').value, formTs }) });
       track('link_report', { location: 'pool', exhausted: !!d.exhausted });
-      toast(d.exhausted ? t.reported2 : t.reported1);
-      loadStats(); loadPool(true);
+      toast(d.already ? t.alreadyReported : (d.exhausted ? t.reported2 : t.reported1));
+      loadStats(); loadPool(poolPage);
     } catch (e) { toast(e.message); }
   }));
+  document.querySelectorAll('[data-copy-id]').forEach((b) => b.addEventListener('click', async () => {
+    try {
+      const full = await revealLink(b.dataset.copyId);
+      track('link_copy', { location: 'pool' });
+      await copyText(full);
+      toast(t.copied);
+    } catch (e) { toast(e.message); }
+  }));
+  // Masked link click: reveal, then open (as before). Once revealed the
+  // anchor carries the full href and opens normally.
+  document.querySelectorAll('[data-open-id]').forEach((a) => a.addEventListener('click', async (e) => {
+    if (a.dataset.revealed) return;
+    e.preventDefault();
+    const win = window.open('about:blank', '_blank');
+    try {
+      const full = await revealLink(a.dataset.openId);
+      track('join_click', { location: 'pool' });
+      if (win) { win.opener = null; win.location = full; }
+      else window.open(full, '_blank', 'noopener');
+    } catch (err) { if (win) win.close(); toast(err.message); }
+  }));
+}
+async function copyText(val) {
+  try { await navigator.clipboard.writeText(val); }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = val; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+  }
 }
 
 // ---- draw flow ----
@@ -182,7 +270,16 @@ async function drawLink(excludeId) {
     $('drawnBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (e) { toast(e.message); }
 }
-async function refreshStatsAndPool() { await loadStats(); await loadPool(true); }
+async function refreshStatsAndPool() { await loadStats(); await loadPool(poolPage); }
+// Merge a masked server response into the drawn link (keep the full link).
+function mergeDrawn(d) {
+  const entry = d.link || d.code;
+  if (d.exhausted) { current = null; }
+  else if (current && entry) {
+    current = { ...current, usesLeft: entry.usesLeft, deprioritised: entry.deprioritised, reports: entry.reports };
+  }
+  updateDrawnBox();
+}
 
 // ---- events ----
 $('drawBtn').addEventListener('click', () => drawLink());
@@ -190,8 +287,8 @@ $('newCodeBtn').addEventListener('click', () => drawLink(current && current.id))
 $('copyBtn').addEventListener('click', async () => {
   if (!current) return;
   track('link_copy');
-  try { await navigator.clipboard.writeText(current.link); toast(t.copied); }
-  catch (e) { const ta = document.createElement('textarea'); ta.value = current.link; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast(t.copied); }
+  await copyText(current.link);
+  toast(t.copied);
 });
 $('joinBtn').addEventListener('click', () => { track('join_click', { location: 'drawn_box' }); window.open(current ? current.link : 'https://app.instinct.com', '_blank', 'noopener'); });
 $('confirmBtn').addEventListener('click', async () => {
@@ -200,17 +297,17 @@ $('confirmBtn').addEventListener('click', async () => {
     const d = await api('/api/confirm-used', { method: 'POST', body: JSON.stringify({ id: current.id }) });
     track('link_confirm', { exhausted: !!d.exhausted });
     toast(d.exhausted ? t.exhaustedNow : t.confirmed);
-    if (d.exhausted) { current = null; updateDrawnBox(); } else { current = d.link || d.code; updateDrawnBox(); }
+    mergeDrawn(d);
     refreshStatsAndPool();
   } catch (e) { toast(e.message); }
 });
 $('reportBtn').addEventListener('click', async () => {
   if (!current || !confirm(t.confirmReport)) return;
   try {
-    const d = await api('/api/report-exhausted', { method: 'POST', body: JSON.stringify({ id: current.id }) });
+    const d = await api('/api/report-exhausted', { method: 'POST', body: JSON.stringify({ id: current.id, website: $('hpField').value, formTs }) });
     track('link_report', { location: 'drawn_box', exhausted: !!d.exhausted });
-    toast(d.exhausted ? t.reported2 : t.reported1);
-    if (d.exhausted) { current = null; updateDrawnBox(); } else { current = d.link || d.code; updateDrawnBox(); }
+    toast(d.already ? t.alreadyReported : (d.exhausted ? t.reported2 : t.reported1));
+    mergeDrawn(d);
     refreshStatsAndPool();
   } catch (e) { toast(e.message); }
 });
@@ -219,38 +316,15 @@ $('addForm').addEventListener('submit', async (e) => {
   const link = extractLink($('newCode').value);
   if (!link) { toast(t.invalidLink); return; }
   try {
-    const d = await api('/api/links', { method: 'POST', body: JSON.stringify({ link, usesLeft: +$('newUses').value || 1 }) });
+    const d = await api('/api/links', { method: 'POST', body: JSON.stringify({ link, usesLeft: +$('newUses').value || 1, website: $('hpField').value, formTs }) });
     track('link_add', { restored: !!d.restored });
     toast(t.added); $('newCode').value = '';
     refreshStatsAndPool();
   } catch (err) { toast(err.message); }
 });
-$('checkBtn').addEventListener('click', async () => {
-  const token = extractToken($('checkCode').value);
-  if (!token) { $('checkResult').textContent = t.invalidLink; return; }
-  try {
-    const d = await api('/api/links/' + encodeURIComponent(token));
-    $('checkResult').textContent = !d.found ? t.linkNotFound : (d.exhausted ? t.linkExhausted : t.linkOpen((d.link || d.code).usesLeft));
-  } catch (e) { $('checkResult').textContent = t.serverError; }
-});
-$('loadMoreBtn').addEventListener('click', () => loadPool(false));
-$('poolSearch').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => loadPool(true), 300); });
-$('poolSort').addEventListener('change', () => loadPool(true));
+$('poolSort').addEventListener('change', (e) => { poolSort = e.target.value; loadPool(1); });
 $('carPrev').addEventListener('click', () => goSlide(slideIdx - 1));
 $('carNext').addEventListener('click', () => goSlide(slideIdx + 1));
-// Pool-row copy buttons (event delegation: rows are re-rendered by loadPool).
-document.addEventListener('click', async (e) => {
-  const b = e.target.closest('[data-copy]');
-  if (!b) return;
-  const val = b.dataset.copy || '';
-  track('code_copy', { location: 'pool' });
-  try { await navigator.clipboard.writeText(val); toast(t.copied); }
-  catch (err) {
-    const ta = document.createElement('textarea');
-    ta.value = val; document.body.appendChild(ta); ta.select();
-    document.execCommand('copy'); ta.remove(); toast(t.copied);
-  }
-});
 // swipe
 let touchX = null;
 $('carousel').addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });

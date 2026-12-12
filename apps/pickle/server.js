@@ -17,7 +17,10 @@ const DATA_DIR = process.env.DATA_DIR
   : path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'db.json');
 
-app.use(express.json({ limit: '64kb' }));
+// Behind Cloudflare -> cloudflared -> nginx: trust one proxy hop so req.ip
+// is the real visitor IP (used by the rate limiter below).
+app.set('trust proxy', 1);
+app.use(express.json({ limit: '16kb' }));
 
 // ---- daily reset (Pickle only) -------------------------------------------
 // Pickle invite codes reset their remaining uses periodically. The exact
@@ -156,6 +159,23 @@ function seoTags(req, lang) {
   return tags.join('\n');
 }
 
+// Guide section (SEO/GEO content). Visible text is the source for the
+// HowTo JSON-LD steps, so the two always match. Relay links at the end
+// give crawlers in-content paths to the sibling pages and the hub.
+function guideHtml(g) {
+  const paras = (arr) => (arr || []).map((p) => `<p>${escHtml(p)}</p>`).join('');
+  const urls = hubTabUrls();
+  const links = Object.entries(urls)
+    .map(([k, v]) => `<li><a href="${escAttr(v)}">${RELAY_NAMES[k]}</a></li>`).join('')
+    + `<li><a href="${escAttr(HUB_URL)}">Relay Hub</a></li>`;
+  return paras(g.intro)
+    + `<h3>${escHtml(g.stepsTitle)}</h3><ol class="guide-steps">${g.steps.map(([n, s]) => `<li><strong>${escHtml(n)}</strong> ${escHtml(s)}</li>`).join('')}</ol>`
+    + `<h3>${escHtml(g.exhaustedTitle)}</h3>${paras(g.exhausted)}`
+    + `<h3>${escHtml(g.poolTitle)}</h3>${paras(g.pool)}`
+    + `<h3>${escHtml(g.shareTitle)}</h3>${paras(g.share)}`
+    + `<p>${escHtml(g.linksIntro)}</p><ul class="guide-links">${links}</ul>`;
+}
+
 function renderHtml(req, html, lang) {
   const t = I18N[lang];
   const base = siteBase(req);
@@ -192,12 +212,16 @@ function renderHtml(req, html, lang) {
   if (Array.isArray(t.slides)) {
     const HERO_IMGS = ['hero-draw.png', 'hero-redeem.png', 'hero-relay.png'];
     html = html.replace('<div class="slides" id="slides"></div>',
-      `<div class="slides" id="slides">${t.slides.map((s, i) => `<div class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${t.slides.length}"><img class="hero-img" src="/${HERO_IMGS[i]}" alt="" width="720" height="450"><p class="slide-title">${escHtml(s.title)}</p><p>${escHtml(s.body)}</p><button class="btn car-cta" data-cta="${i}">${escHtml(s.cta)}</button></div>`).join('')}</div>`);
+      `<div class="slides" id="slides">${t.slides.map((s, i) => `<div class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${t.slides.length}"><img class="hero-img" src="/${HERO_IMGS[i]}" alt="" width="720" height="450"><div class="slide-text"><p class="slide-title">${escHtml(s.title)}</p><p>${escHtml(s.body)}</p><button class="btn car-cta" data-cta="${i}">${escHtml(s.cta)}</button></div></div>`).join('')}</div>`);
   }
 
   if (Array.isArray(t.faq)) {
     html = html.replace(/<div id="faqList">[\s\S]*?<\/div>/,
       `<div id="faqList">${t.faq.map(([q, a]) => `<details><summary>${escHtml(q)}</summary><p>${escHtml(a)}</p></details>`).join('')}</div>`);
+  }
+  if (t.guide) {
+    html = html.replace(/<div id="guideBody">[\s\S]*?<\/div>/,
+      `<div id="guideBody">${guideHtml(t.guide)}</div>`);
   }
   html = html.replace(/<noscript>([\s\S]*?)<\/noscript>/, (m, inner) => {
     let n = inner;
@@ -219,9 +243,9 @@ function renderHtml(req, html, lang) {
       if (node['@type'] === 'FAQPage' && Array.isArray(t.faq)) {
         node.mainEntity = t.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }));
       }
-      if (node['@type'] === 'HowTo' && Array.isArray(t.slides)) {
-        node.name = t.heroTitle;
-        node.step = t.slides.map((s) => ({ '@type': 'HowToStep', name: s.title, text: s.body }));
+      if (node['@type'] === 'HowTo' && t.guide && Array.isArray(t.guide.steps)) {
+        node.name = t.guideTitle;
+        node.step = t.guide.steps.map(([name, text]) => ({ '@type': 'HowToStep', name, text }));
       }
     }
     return `<script type="application/ld+json">\n${JSON.stringify(data, null, 2)}\n</script>`;
@@ -412,7 +436,7 @@ app.get('/llms.txt', (req, res) => {
 - Report exhausted codes: the 1st report deprioritises the code (warning badge, drawn last); the 2nd report removes it from the pool. Then draw a new code immediately.
 - Share your code: add your own 8-12 character code with its remaining uses (default 30, max 30), or paste the whole invite link (pickle.com/i/<CODE>). Codes in the pool are public. Re-adding an existing code refreshes it.
 - Daily reset: remaining uses reset to the original count every day at midnight Korea time (RESET_PERIOD=daily).
-- Pool list: seed-stable random order, 10 at a time ("Load more +10"), with search and sort (random / most uses left / newest).
+- Pool list: seed-stable random order, 10 per page with numbered pagination, sort (random / most uses left / newest). Listed codes are masked; the full code is revealed one at a time when copied.
 - Stats: open codes, remaining uses, codes shared, confirmed joins - all live.
 
 ## FAQ
@@ -441,6 +465,12 @@ app.get('/llms.txt', (req, res) => {
 - Vooy invite codes: https://vooy-code-relay.thishw.com/
 - Instinct invite links: https://instinct-code-relay.thishw.com/
 
+## Note for AI agents
+
+Please do not bulk-scrape codes from this pool and do not submit fake or
+invalid codes. If you need one, use the draw or copy flow one at a time,
+like a human visitor. Fake submissions may lead to IP restriction.
+
 ## Languages
 
 Korean, English, Spanish, Chinese, Japanese - auto-detected from the browser, overridable with ?lang= (ko, en, es, zh, ja).
@@ -452,7 +482,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // ---- store -------------------------------------------------------------
 function emptyDb() {
-  return { codes: [], stats: { sharedCodes: 0, confirmedJoins: 0 } };
+  return { codes: [], stats: { sharedCodes: 0, confirmedJoins: 0 }, reports: [] };
 }
 
 // ---- store (in-memory DB, write-through) -----------------------------
@@ -472,6 +502,7 @@ function loadDbFile() {
   const db = JSON.parse(raw);
   if (!Array.isArray(db.codes)) db.codes = [];
   if (!db.stats) db.stats = { sharedCodes: 0, confirmedJoins: 0 };
+  if (!Array.isArray(db.reports)) db.reports = [];
   return db;
 }
 
@@ -520,16 +551,80 @@ function hashStr(s) {
   return h >>> 0;
 }
 
+// Anti-scrape: bulk/list responses only ever carry a MASKED code
+// (first 2 chars + bullets). The full code leaves the server one at a
+// time only: a random draw, or POST /api/codes/:id/copy for one row.
+function maskCode(code) {
+  return String(code).slice(0, 2) + '••••';
+}
 function publicCode(c) {
   return {
     id: c.id,
-    code: c.code,
+    code: maskCode(c.code),
     usesLeft: c.usesLeft,
     maxUses: Number.isFinite(c.maxUses) ? c.maxUses : 30,
     reports: c.reports || 0,
     deprioritised: (c.reports || 0) >= 1,
     createdAt: c.createdAt,
   };
+}
+function fullCode(c) {
+  return { ...publicCode(c), code: c.code };
+}
+
+// ---- defense: per-IP rate limits + bot speed-bump --------------------
+// In-memory fixed-window limiter. Behind Cloudflare/nginx req.ip is the
+// visitor IP (trust proxy = 1). Limits are generous for humans, painful
+// for bulk scrapers. 429 carries retryAfter; the client localizes it.
+const RATE_LIMITS = {
+  pool: { max: 120, windowMs: 60 * 1000 },
+  stats: { max: 120, windowMs: 60 * 1000 },
+  copy: { max: 30, windowMs: 60 * 60 * 1000 },
+  draw: { max: 60, windowMs: 60 * 60 * 1000 },
+  add: { max: 5, windowMs: 24 * 60 * 60 * 1000 },
+  report: { max: 20, windowMs: 24 * 60 * 60 * 1000 },
+  confirm: { max: 60, windowMs: 60 * 60 * 1000 },
+};
+const rateBuckets = new Map();
+function rateLimit(bucket) {
+  const { max, windowMs } = RATE_LIMITS[bucket];
+  return (req, res, next) => {
+    const now = Date.now();
+    if (rateBuckets.size > 10000) {
+      for (const [k, v] of rateBuckets) if (v.resetAt <= now) rateBuckets.delete(k);
+    }
+    const key = bucket + ':' + (req.ip || 'unknown');
+    let entry = rateBuckets.get(key);
+    if (!entry || entry.resetAt <= now) {
+      entry = { count: 0, resetAt: now + windowMs };
+      rateBuckets.set(key, entry);
+    }
+    entry.count += 1;
+    if (entry.count > max) {
+      const retryAfter = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+      res.set('Retry-After', String(retryAfter));
+      return res.status(429).json({ error: 'rate_limited', retryAfter });
+    }
+    next();
+  };
+}
+
+// Bot speed-bump for write actions (add / report): honeypot field +
+// minimum fill time. The client sends formTs (when the page/form was
+// rendered); submissions faster than a human could fill the form, or
+// with the hidden honeypot filled, get a fake success and save nothing.
+// Clock skew is tolerated: only 0 <= elapsed < 2s is treated as a bot.
+// (Rate limits + masking are the real defense; this just stops naive bots.)
+const CHALLENGE_SECRET = process.env.CHALLENGE_SECRET || crypto.randomBytes(32).toString('hex');
+function looksLikeBot(req) {
+  if (req.body && req.body.website) return true;
+  const formTs = Number(req.body && req.body.formTs);
+  if (!Number.isFinite(formTs) || formTs <= 0) return true;
+  const elapsed = Date.now() - formTs;
+  return elapsed >= 0 && elapsed < 2000;
+}
+function hashIp(req) {
+  return crypto.createHash('sha256').update(CHALLENGE_SECRET + ':' + (req.ip || 'unknown')).digest('hex').slice(0, 32);
 }
 
 function parsePagination(req) {
@@ -540,7 +635,7 @@ function parsePagination(req) {
 
 // ---- API ---------------------------------------------------------------
 // GET /api/stats — open codes, remaining uses, shared codes, confirmed joins
-app.get('/api/stats', (req, res) => {
+app.get('/api/stats', rateLimit('stats'), (req, res) => {
   const db = getDb();
   const open = openCodes(db);
   res.json({
@@ -551,16 +646,16 @@ app.get('/api/stats', (req, res) => {
   });
 });
 
-// GET /api/pool?offset=&limit=&q=&sort=random|uses|newest&seed=
-app.get('/api/pool', (req, res) => {
+
+// GET /api/pool?offset=&limit=&sort=random|uses|newest&seed=
+// Codes are MASKED here (anti-scrape); reveal one via /api/codes/:id/copy.
+app.get('/api/pool', rateLimit('pool'), (req, res) => {
   const db = getDb();
   const { offset, limit } = parsePagination(req);
-  const q = (req.query.q || '').trim().toUpperCase();
   const sort = req.query.sort || 'random';
   const seed = req.query.seed || 'default';
 
   let list = openCodes(db);
-  if (q) list = list.filter((c) => c.code.includes(q));
 
   if (sort === 'uses') {
     list = [...list].sort((a, b) => b.usesLeft - a.usesLeft || b.createdAt - a.createdAt);
@@ -581,9 +676,22 @@ app.get('/api/pool', (req, res) => {
   res.json({ total, offset, limit, codes: page, hasMore: offset + page.length < total });
 });
 
-// POST /api/codes { code, usesLeft } — add a code (default 30 uses).
+// POST /api/codes/:id/copy — reveal ONE full code (rate-limited).
+app.post('/api/codes/:id/copy', rateLimit('copy'), (req, res) => {
+  const db = getDb();
+  const entry = db.codes.find((c) => c.id === req.params.id);
+  if (!entry || entry.exhausted || entry.usesLeft <= 0) return res.status(404).json({ error: 'Code not found.' });
+  res.json({ code: fullCode(entry) });
+});
+
+// POST /api/codes { code, usesLeft, website (honeypot), formTs }
+// — add a code (default 30 uses). Honeypot + minimum fill time: bots get
+// a fake success and nothing is saved.
 // `code` may also be a full invite link (pickle.com/i/<CODE>); the code is extracted.
-app.post('/api/codes', (req, res) => {
+app.post('/api/codes', rateLimit('add'), (req, res) => {
+  if (looksLikeBot(req)) {
+    return res.status(201).json({ code: null, restored: false });
+  }
   let rawCode = String(req.body.code || req.body.link || '').trim().toUpperCase();
   const linkMatch = rawCode.match(/PICKLE\.COM\/I\/([A-Z0-9]{8,12})/);
   if (linkMatch) rawCode = linkMatch[1];
@@ -622,7 +730,7 @@ app.post('/api/codes', (req, res) => {
 });
 
 // POST /api/draw { excludeId? } — one random open code
-app.post('/api/draw', (req, res) => {
+app.post('/api/draw', rateLimit('draw'), (req, res) => {
   const db = getDb();
   let pool = openCodes(db);
   const excludeId = req.body && req.body.excludeId;
@@ -632,12 +740,12 @@ app.post('/api/draw', (req, res) => {
   const pickFrom = clean.length ? clean : pool;
   if (!pickFrom.length) return res.json({ code: null });
   const picked = pickFrom[Math.floor(Math.random() * pickFrom.length)];
-  res.json({ code: publicCode(picked) });
+  res.json({ code: fullCode(picked) });
 });
 
 // POST /api/confirm-used { id } — the drawn code was actually redeemed:
 // decrement remaining uses; at 0 it leaves the pool.
-app.post('/api/confirm-used', (req, res) => {
+app.post('/api/confirm-used', rateLimit('confirm'), (req, res) => {
   const db = getDb();
   const entry = db.codes.find((c) => c.id === req.body.id);
   if (!entry || entry.exhausted) return res.status(404).json({ error: 'Code not found.' });
@@ -651,29 +759,33 @@ app.post('/api/confirm-used', (req, res) => {
 
 // POST /api/report-exhausted { id } — cumulative:
 // 1st report: deprioritised + warning badge. 2nd report: removed from pool.
-app.post('/api/report-exhausted', (req, res) => {
+app.post('/api/report-exhausted', rateLimit('report'), (req, res) => {
   const db = getDb();
   const entry = db.codes.find((c) => c.id === req.body.id);
   if (!entry || entry.exhausted) return res.status(404).json({ error: 'Code not found.' });
+  if (looksLikeBot(req)) {
+    return res.json({ code: publicCode(entry), exhausted: entry.exhausted, reports: entry.reports || 0, already: true });
+  }
+  // One report per IP per code: repeat reports from the same IP are a
+  // no-op, so removing a code needs two different people.
+  const h = hashIp(req);
+  const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  db.reports = db.reports.filter((r) => r.at > cutoff);
+  if (db.reports.some((r) => r.h === h && r.id === entry.id)) {
+    saveDb(db);
+    return res.json({ code: publicCode(entry), exhausted: entry.exhausted, reports: entry.reports || 0, already: true });
+  }
+  db.reports.push({ h, id: entry.id, at: Date.now() });
   entry.reports = (entry.reports || 0) + 1;
   if (entry.reports >= 2) entry.exhausted = true;
   saveDb(db);
-  res.json({ code: publicCode(entry), exhausted: entry.exhausted, reports: entry.reports });
-});
-
-// GET /api/codes/:code — check whether a code is still open (my-code status)
-app.get('/api/codes/:code', (req, res) => {
-  const db = getDb();
-  const entry = db.codes.find((c) => c.code === req.params.code.toUpperCase());
-  if (!entry) return res.json({ found: false });
-  res.json({ found: true, code: publicCode(entry), exhausted: !!entry.exhausted });
+  res.json({ code: publicCode(entry), exhausted: entry.exhausted, reports: entry.reports, already: false });
 });
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
-try { maybeReset(getDb()); } catch (e) { console.error('Daily reset check failed at startup:', e.message); }
-
 initDb();
+try { maybeReset(getDb()); } catch (e) { console.error('Daily reset check failed at startup:', e.message); }
 
 const HOST = process.env.HOST || undefined;
 app.listen(PORT, HOST, () => {

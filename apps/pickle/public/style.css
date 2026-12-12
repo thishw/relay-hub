@@ -148,13 +148,6 @@ details p { margin-top: 8px; }
 .top { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; }
 .top .logo { flex: 0 1 auto; min-width: 0; }
 .top .langs { margin-left: auto; }
-/* share grid: share card + your-code card side by side on desktop */
-.share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; align-items: start; }
-.share-grid .card { margin-top: 0; }
-@media (max-width: 560px) {
-    .share-grid { grid-template-columns: 1fr; }
-}
-
 /* top bar: relay tabs above everything (slim, full width) */
 .topbar { background: #fff; border-bottom: 1px solid var(--border); }
 .topbar-inner { max-width: 960px; margin: 0 auto; padding: 8px 16px; }
@@ -189,3 +182,25 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   .footer-links::-webkit-scrollbar { display: none; }
   .footer-links a, .footer-links-label { flex: 0 0 auto; }
 }
+.sort-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.sort-btn { border: 1px solid var(--border); background: #fff; color: var(--text2); border-radius: 999px; padding: 10px 14px; font-size: 14px; font-weight: 700; cursor: pointer; min-height: 44px; font-family: inherit; }
+.sort-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+/* carousel split layout: image left + text right on desktop, stacked on mobile */
+@media (min-width: 561px) {
+  .slide { display: flex; align-items: center; gap: 24px; text-align: left; min-height: 360px; }
+  .slide .hero-img { flex: 0 0 44%; max-width: 44%; margin: 0; }
+  .slide-text { flex: 1; min-width: 0; text-align: left; }
+}
+
+/* strategy update: pagination, honeypot, guide */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.pagination { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+.page-btn { border: 1px solid var(--border); background: #fff; color: var(--text2); border-radius: 999px; padding: 10px 14px; font-size: 14px; font-weight: 700; cursor: pointer; min-height: 44px; min-width: 44px; font-family: inherit; }
+.page-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.page-btn:disabled { opacity: .4; cursor: default; }
+.page-ellipsis { color: var(--dim); padding: 0 2px; }
+.share-notice { margin-top: 12px; }
+.guide h3 { margin-top: 20px; }
+.guide-steps { margin: 8px 0; padding-left: 22px; color: var(--text2); display: grid; gap: 8px; }
+.guide-links { list-style: none; margin: 8px 0 0; padding: 0; display: flex; gap: 8px 18px; flex-wrap: wrap; }
+.guide-links a { font-weight: 700; text-decoration: none; }

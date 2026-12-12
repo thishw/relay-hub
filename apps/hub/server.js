@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 
 const app = express();
+app.set('trust proxy', 1); // behind Cloudflare/nginx, consistent with relay apps
 const PORT = process.env.PORT || 3004;
 const BASE_URL = (process.env.BASE_URL || '').trim().replace(/\/+$/, '');
 const VALID_BASE_URL = /^https?:\/\/\S+$/.test(BASE_URL) ? BASE_URL : '';

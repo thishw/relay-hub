@@ -2,8 +2,8 @@
 // (Node require) and the browser (loaded as a <script> before app.js).
 (function (root) {
   const I18N = {
-  ko: { tagline: '피클에 사용 가능한 추천코드를 공유합니다', heroTitle: '피클 초대 코드를 랜덤으로 받으세요', seoTitle: '피클 초대 코드 공유 — 랜덤 초대 코드 풀, 리셋 티켓 | Pickle Code Relay', seoDesc: '실시간 업데이트: 현재 유효한 피클 초대 코드 {count}개. 초대 링크를 열고 앱 설치와 휴대폰 인증을 마치면 당신과 코드 주인 모두 일일 사용량 전체 리셋 티켓 1장을 받습니다. 내 코드도 공유할 수 있습니다.', seoDescEmpty: '피클 초대 코드를 랜덤으로 받으세요. 초대 링크를 열고 앱 설치와 휴대폰 인증을 마치면 당신과 코드 주인 모두 일일 사용량 전체 리셋 티켓 1장을 받습니다. 내 코드도 공유할 수 있습니다.', heroSub: '초대 링크를 열고 피클 앱을 설치한 뒤 휴대폰 인증을 마치면, 당신과 코드 주인 모두 일일 사용량 전체 리셋 티켓 1장을 받습니다.', statOpen: '열린 코드', statUses: '남은 사용', statShared: '공유된 코드', statJoins: '가입 확인', drawBtn: '랜덤 코드 받기', copyBtn: '코드 복사', joinBtn: '초대 링크 열기', confirmBtn: '가입 완료 확인', newCodeBtn: '새 코드 받기', reportBtn: '이 코드 소진됐어요', drawNote: '코드를 받은 뒤 실제로 사용했는지는 이 풀에서 알 수 없습니다. 코드가 안 되면 다른 코드를 받으세요.', addTitle: '코드 공유하기', addSub: '새 코드는 30회 남았습니다. 이미 일부 사용했다면 피클 앱에 표시되는 남은 횟수를 입력하세요. 초대 링크 통째로 붙여넣어도 됩니다.', codeLabel: '초대 코드 (8–12자) 또는 초대 링크', usesLabel: '남은 횟수', addBtn: '내 코드를 공유하기', checkLabel: '내 코드 상태 확인', yourCodeTitle: '내 코드', yourCodeSub: '공유한 코드가 아직 열려 있는지, 남은 횟수는 몇 회인지 확인하세요.', checkBtn: '확인', poolTitle: '풀에 있는 코드', searchPh: '코드 검색…', sortRandom: '랜덤', sortUses: '남은 횟수 많은 순', sortNewest: '최신순', loadMore: '더보기 +10', poolEnd: '풀이 여기까지입니다.', faqTitle: '자주 묻는 질문', shortTitle: '한눈에 보기', shortBody: '피클에 사용 가능한 추천코드를 공유하는 페이지입니다. 초대 링크를 열고 피클 앱을 설치한 뒤 한국 휴대폰 번호로 인증을 마치면, 당신과 코드 주인 모두 일일 사용량 전체 리셋 티켓 1장을 받습니다. 아래에서 코드를 랜덤으로 받고, 가입이 끝나면 내 코드도 공유해 다음 사람을 이어 주세요.', shortFacts: ['코드 형식: 영문·숫자 8–12자리 또는 초대 링크', '보상: 양쪽 모두 일일 사용량 전체 리셋 티켓 1장', '조건: 앱 설치 + 한국 휴대폰 인증', '남은 횟수: 매일 자정(한국 시간)에 처음 횟수로 초기화'], footer: '피클에 사용 가능한 추천코드를 공유합니다. 추가한 코드는 공개됩니다. 보상과 조건은 피클 정책을 따릅니다.', footerAbout: '이 풀은 사용자들이 공유한 피클 초대 코드 목록입니다. 누구나 초대 링크를 받아 피클 앱을 설치하고 한국 휴대폰 번호로 인증을 마치면, 코드 주인과 함께 일일 사용량 전체 리셋 티켓 1장을 받을 수 있습니다.', footerRelays: '다른 릴레이',
-    usesLeft: (n) => `남은 사용 ${n}회`, reported: '신고됨', emptyPool: '풀이 비어 있습니다. 첫 코드를 공유해 릴레이를 시작하세요.', copied: '코드를 복사했습니다.', added: '코드를 공유했습니다.', confirmed: '가입을 확인했습니다. 남은 횟수가 1 줄었습니다.', exhaustedNow: '이 코드가 소진되어 풀에서 제외됐습니다. 새 코드를 받아보세요.', reported1: '소진 신고를 접수했습니다. 이 코드는 이제 뽑기 후순위가 됩니다.', reported2: '신고가 2회 누적되어 풀에서 제외됐습니다.', confirmReport: '이 코드를 소진 처리할까요?', confirmUse: '정말 가입을 마쳤나요? 남은 횟수가 1 줄어듭니다.', invalidCode: '코드는 영문·숫자 8–12자여야 합니다.', codeOpen: (n) => `이 코드는 열려 있습니다. 남은 사용 ${n}회.`, codeExhausted: '이 코드는 소진됐습니다.', codeNotFound: '풀에 없는 코드입니다.', serverError: '서버 오류가 발생했습니다. 다시 시도해 주세요.', busy: '접속자가 많아 잠시 후 다시 시도합니다.', busyPressAgain: '접속자가 많습니다. 잠시 후 다시 눌러 주세요.', noCode: '받을 수 있는 코드가 없습니다.',
+  ko: { tagline: '피클에 사용 가능한 추천코드를 공유합니다', heroTitle: '피클 초대 코드를 랜덤으로 받으세요', seoTitle: '피클 초대 코드 공유 — 랜덤 초대 코드 풀, 리셋 티켓 | Pickle Code Relay', seoDesc: '실시간 업데이트: 현재 유효한 피클 초대 코드 {count}개. 초대 링크를 열고 앱 설치와 휴대폰 인증을 마치면 당신과 코드 주인 모두 일일 사용량 전체 리셋 티켓 1장을 받습니다. 내 코드도 공유할 수 있습니다.', seoDescEmpty: '피클 초대 코드를 랜덤으로 받으세요. 초대 링크를 열고 앱 설치와 휴대폰 인증을 마치면 당신과 코드 주인 모두 일일 사용량 전체 리셋 티켓 1장을 받습니다. 내 코드도 공유할 수 있습니다.', heroSub: '초대 링크를 열고 피클 앱을 설치한 뒤 휴대폰 인증을 마치면, 당신과 코드 주인 모두 일일 사용량 전체 리셋 티켓 1장을 받습니다.', statOpen: '열린 코드', statUses: '남은 사용', statShared: '공유된 코드', statJoins: '가입 확인', drawBtn: '랜덤 코드 받기', copyBtn: '코드 복사', joinBtn: '초대 링크 열기', confirmBtn: '가입 완료 확인', newCodeBtn: '새 코드 받기', reportBtn: '이 코드 소진됐어요', drawNote: '코드를 받은 뒤 실제로 사용했는지는 이 풀에서 알 수 없습니다. 코드가 안 되면 다른 코드를 받으세요.', addTitle: '코드 공유하기', addSub: '새 코드는 30회 남았습니다. 이미 일부 사용했다면 피클 앱에 표시되는 남은 횟수를 입력하세요. 초대 링크 통째로 붙여넣어도 됩니다.', codeLabel: '초대 코드 (8–12자) 또는 초대 링크', usesLabel: '남은 횟수', addBtn: '내 코드를 공유하기', poolTitle: '풀에 있는 코드', sortRandom: '랜덤', sortUses: '남은 횟수 많은 순', sortNewest: '최신순', faqTitle: '자주 묻는 질문', shortTitle: '한눈에 보기', shortBody: '피클에 사용 가능한 추천코드를 공유하는 페이지입니다. 초대 링크를 열고 피클 앱을 설치한 뒤 한국 휴대폰 번호로 인증을 마치면, 당신과 코드 주인 모두 일일 사용량 전체 리셋 티켓 1장을 받습니다. 아래에서 코드를 랜덤으로 받고, 가입이 끝나면 내 코드도 공유해 다음 사람을 이어 주세요.', shortFacts: ['코드 형식: 영문·숫자 8–12자리 또는 초대 링크', '보상: 양쪽 모두 일일 사용량 전체 리셋 티켓 1장', '조건: 앱 설치 + 한국 휴대폰 인증', '남은 횟수: 매일 자정(한국 시간)에 처음 횟수로 초기화'], footer: '피클에 사용 가능한 추천코드를 공유합니다. 추가한 코드는 공개됩니다. 보상과 조건은 피클 정책을 따릅니다.', footerAbout: '이 풀은 사용자들이 공유한 피클 초대 코드 목록입니다. 누구나 초대 링크를 받아 피클 앱을 설치하고 한국 휴대폰 번호로 인증을 마치면, 코드 주인과 함께 일일 사용량 전체 리셋 티켓 1장을 받을 수 있습니다.', footerRelays: '다른 릴레이',
+    usesLeft: (n) => `남은 사용 ${n}회`, reported: '신고됨', emptyPool: '풀이 비어 있습니다. 첫 코드를 공유해 릴레이를 시작하세요.', copied: '코드를 복사했습니다.', added: '코드를 공유했습니다.', confirmed: '가입을 확인했습니다. 남은 횟수가 1 줄었습니다.', exhaustedNow: '이 코드가 소진되어 풀에서 제외됐습니다. 새 코드를 받아보세요.', reported1: '소진 신고를 접수했습니다. 이 코드는 이제 뽑기 후순위가 됩니다.', reported2: '신고가 2회 누적되어 풀에서 제외됐습니다.', confirmReport: '이 코드를 소진 처리할까요?', confirmUse: '정말 가입을 마쳤나요? 남은 횟수가 1 줄어듭니다.', invalidCode: '코드는 영문·숫자 8–12자여야 합니다.', serverError: '서버 오류가 발생했습니다. 다시 시도해 주세요.', busy: '접속자가 많아 잠시 후 다시 시도합니다.', busyPressAgain: '접속자가 많습니다. 잠시 후 다시 눌러 주세요.', noCode: '받을 수 있는 코드가 없습니다.',
     slides: [
       { title: '랜덤 코드 받기', body: '풀에서 코드 하나를 무작위로 받으세요. 복사 한 번이면 됩니다. 코드는 영문·숫자 8–12자리입니다.', cta: '랜덤 코드 받기' },
       { title: '초대 링크 열고 인증하기', body: 'pickle.com/i/ 링크를 열고 피클 앱을 설치한 뒤 한국 휴대폰 번호로 인증을 마치세요. 인증을 마치면 양쪽 모두 리셋 티켓 1장을 받습니다.', cta: '초대 링크 열기' },
@@ -17,8 +17,8 @@
       ['내 코드를 공유하면 어떻게 되나요?', '풀에 공개되며, 누군가 가입을 확인하면 남은 횟수가 1씩 줄어듭니다. 0이 되면 풀에서 빠집니다.'],
       ['남은 횟수는 초기화되나요?', '네. 남은 횟수는 매일 자정(한국 시간)에 처음 횟수로 초기화됩니다.'],
     ] },
-  en: { tagline: 'Sharing referral codes you can use in Pickle', heroTitle: 'Get a Pickle invite code, at random', seoTitle: 'Pickle Invite Codes — Random Code Pool, Reset Ticket | Pickle Code Relay', seoDesc: 'Live pool: {count} valid Pickle invite codes right now. Open the invite link, install the app and finish phone verification, and both you and the code owner get one full reset ticket for the daily usage limit. Share your own code too.', seoDescEmpty: 'Draw a Pickle invite code at random. Open the invite link, install the app and finish phone verification, and both you and the code owner get one full reset ticket for the daily usage limit. Share your own code too.', heroSub: 'Open the invite link, install the Pickle app and finish phone verification — you and the code owner both get one full reset ticket for the daily usage limit.', statOpen: 'Open codes', statUses: 'Uses left', statShared: 'Codes shared', statJoins: 'Confirmed joins', drawBtn: 'Draw a random code', copyBtn: 'Copy code', joinBtn: 'Open invite link', confirmBtn: 'I finished signing up', newCodeBtn: 'Get a new code', reportBtn: 'This code is exhausted', drawNote: 'After a code is taken, this pool cannot tell whether it was actually used. If a code does not work, take another.', addTitle: 'Share your code', addSub: 'A new code has 30 uses left. If some are already used, enter what the Pickle app still shows. You can paste the whole invite link.', codeLabel: 'Invite code (8–12 characters) or invite link', usesLabel: 'Uses left', addBtn: 'Share my code', checkLabel: "Check my code's status", yourCodeTitle: 'Your code', yourCodeSub: 'Check whether a code you added is still open, and how many uses it has left.', checkBtn: 'Check', poolTitle: 'In the pool', searchPh: 'Search codes…', sortRandom: 'Random', sortUses: 'Most uses left', sortNewest: 'Newest', loadMore: 'Load more +10', poolEnd: "That's the whole pool.", faqTitle: 'Frequently asked questions', shortTitle: 'The short answer', shortBody: 'This is a page for sharing referral codes you can use in Pickle. Open the invite link, install the Pickle app and finish phone verification with a Korean mobile number — you and the code owner both get one full reset ticket for the daily usage limit. Draw a code below, and once you are in, share your own code so the next person can join.', shortFacts: ['Code format: 8–12 alphanumeric characters, or the invite link', 'Reward: one full daily-usage reset ticket for both sides', 'Requirement: app install + Korean phone verification', 'Remaining uses: reset to the original count every day at midnight Korea time'], footer: 'Sharing referral codes you can use in Pickle. Codes you add are public. Rewards and conditions follow Pickle.', footerAbout: 'This pool is a community list of Pickle invite codes shared by users. Anyone can open an invite link, install the app, finish phone verification, and get one full daily-usage reset ticket with the code owner.', footerRelays: 'More relays',
-    usesLeft: (n) => `${n} uses left`, reported: 'Reported', emptyPool: 'The pool is empty. Share the first code to start the relay.', copied: 'Code copied.', added: 'Code shared.', confirmed: 'Sign-up confirmed. Remaining uses decreased by 1.', exhaustedNow: 'This code is exhausted and left the pool. Get a new code.', reported1: 'Report received. This code is now deprioritised in draws.', reported2: 'Two reports: this code was removed from the pool.', confirmReport: 'Mark this code as exhausted?', confirmUse: 'Did you really finish signing up? Remaining uses will decrease by 1.', invalidCode: 'Code must be 8–12 alphanumeric characters.', codeOpen: (n) => `This code is open. ${n} uses left.`, codeExhausted: 'This code is exhausted.', codeNotFound: 'This code is not in the pool.', serverError: 'Server error. Please try again.', busy: 'Too many visitors right now. Please try again in a moment.', busyPressAgain: 'Too many visitors right now. Please press again in a moment.', noCode: 'No code is available to draw.',
+  en: { tagline: 'Sharing referral codes you can use in Pickle', heroTitle: 'Get a Pickle invite code, at random', seoTitle: 'Pickle Invite Codes — Random Code Pool, Reset Ticket | Pickle Code Relay', seoDesc: 'Live pool: {count} valid Pickle invite codes right now. Open the invite link, install the app and finish phone verification, and both you and the code owner get one full reset ticket for the daily usage limit. Share your own code too.', seoDescEmpty: 'Draw a Pickle invite code at random. Open the invite link, install the app and finish phone verification, and both you and the code owner get one full reset ticket for the daily usage limit. Share your own code too.', heroSub: 'Open the invite link, install the Pickle app and finish phone verification — you and the code owner both get one full reset ticket for the daily usage limit.', statOpen: 'Open codes', statUses: 'Uses left', statShared: 'Codes shared', statJoins: 'Confirmed joins', drawBtn: 'Draw a random code', copyBtn: 'Copy code', joinBtn: 'Open invite link', confirmBtn: 'I finished signing up', newCodeBtn: 'Get a new code', reportBtn: 'This code is exhausted', drawNote: 'After a code is taken, this pool cannot tell whether it was actually used. If a code does not work, take another.', addTitle: 'Share your code', addSub: 'A new code has 30 uses left. If some are already used, enter what the Pickle app still shows. You can paste the whole invite link.', codeLabel: 'Invite code (8–12 characters) or invite link', usesLabel: 'Uses left', addBtn: 'Share my code', poolTitle: 'In the pool', sortRandom: 'Random', sortUses: 'Most uses left', sortNewest: 'Newest', faqTitle: 'Frequently asked questions', shortTitle: 'The short answer', shortBody: 'This is a page for sharing referral codes you can use in Pickle. Open the invite link, install the Pickle app and finish phone verification with a Korean mobile number — you and the code owner both get one full reset ticket for the daily usage limit. Draw a code below, and once you are in, share your own code so the next person can join.', shortFacts: ['Code format: 8–12 alphanumeric characters, or the invite link', 'Reward: one full daily-usage reset ticket for both sides', 'Requirement: app install + Korean phone verification', 'Remaining uses: reset to the original count every day at midnight Korea time'], footer: 'Sharing referral codes you can use in Pickle. Codes you add are public. Rewards and conditions follow Pickle.', footerAbout: 'This pool is a community list of Pickle invite codes shared by users. Anyone can open an invite link, install the app, finish phone verification, and get one full daily-usage reset ticket with the code owner.', footerRelays: 'More relays',
+    usesLeft: (n) => `${n} uses left`, reported: 'Reported', emptyPool: 'The pool is empty. Share the first code to start the relay.', copied: 'Code copied.', added: 'Code shared.', confirmed: 'Sign-up confirmed. Remaining uses decreased by 1.', exhaustedNow: 'This code is exhausted and left the pool. Get a new code.', reported1: 'Report received. This code is now deprioritised in draws.', reported2: 'Two reports: this code was removed from the pool.', confirmReport: 'Mark this code as exhausted?', confirmUse: 'Did you really finish signing up? Remaining uses will decrease by 1.', invalidCode: 'Code must be 8–12 alphanumeric characters.', serverError: 'Server error. Please try again.', busy: 'Too many visitors right now. Please try again in a moment.', busyPressAgain: 'Too many visitors right now. Please press again in a moment.', noCode: 'No code is available to draw.',
     slides: [
       { title: 'Draw a random code', body: 'Get one random code from the pool. One copy is all it takes. Codes are 8–12 alphanumeric characters.', cta: 'Draw a random code' },
       { title: 'Open the link and verify', body: 'Open the pickle.com/i/ link, install the Pickle app, and verify with a Korean mobile number. Once verified, both sides get one reset ticket.', cta: 'Open invite link' },
@@ -32,8 +32,8 @@
       ['What happens when I share my code?', 'It becomes public in the pool. Each confirmed sign-up decreases its remaining uses by 1. At 0 it leaves the pool.'],
       ['Do remaining uses reset?', 'Yes. Remaining uses reset to the original count every day at midnight Korea time.'],
     ] },
-  es: { tagline: 'Compartimos códigos de recomendación que puedes usar en Pickle', heroTitle: 'Obtén un código de invitación de Pickle, al azar', seoTitle: 'Códigos de invitación de Pickle — Fondo aleatorio, ticket de reinicio | Pickle Code Relay', seoDesc: 'Actualizado en vivo: {count} códigos de invitación de Pickle válidos ahora. Abre el enlace, instala la app y completa la verificación telefónica, y tú y el dueño del código reciben un ticket de reinicio completo del límite diario. Comparte también tu código.', seoDescEmpty: 'Obtén un código de invitación de Pickle al azar. Abre el enlace, instala la app y completa la verificación telefónica, y tú y el dueño del código reciben un ticket de reinicio completo del límite diario. Comparte también tu código.', heroSub: 'Abre el enlace de invitación, instala la app de Pickle y completa la verificación telefónica: tú y el dueño del código recibiréis un ticket de restablecimiento completo del límite diario.', statOpen: 'Códigos abiertos', statUses: 'Usos restantes', statShared: 'Códigos compartidos', statJoins: 'Registros confirmados', drawBtn: 'Obtener un código al azar', copyBtn: 'Copiar código', joinBtn: 'Abrir enlace de invitación', confirmBtn: 'Terminé el registro', newCodeBtn: 'Obtener un código nuevo', reportBtn: 'Este código está agotado', drawNote: 'Después de tomar un código, este fondo no puede saber si realmente se usó. Si un código no funciona, toma otro.', addTitle: 'Comparte tu código', addSub: 'Un código nuevo tiene 30 usos restantes. Si ya se usaron algunos, introduce los que la app de Pickle aún muestra. Puedes pegar el enlace de invitación completo.', codeLabel: 'Código de invitación (8–12 caracteres) o enlace', usesLabel: 'Usos restantes', addBtn: 'Compartir mi código', checkLabel: 'Comprobar el estado de mi código', yourCodeTitle: 'Tu código', yourCodeSub: 'Comprueba si un código que añadiste sigue abierto y cuántos usos le quedan.', checkBtn: 'Comprobar', poolTitle: 'En el fondo', searchPh: 'Buscar códigos…', sortRandom: 'Aleatorio', sortUses: 'Más usos restantes', sortNewest: 'Más recientes', loadMore: 'Ver más +10', poolEnd: 'Eso es todo el fondo.', faqTitle: 'Preguntas frecuentes', shortTitle: 'La respuesta corta', shortBody: 'Una página para compartir códigos de recomendación que puedes usar en Pickle. Abre el enlace de invitación, instala la app de Pickle y completa la verificación con un número de móvil coreano: tú y el dueño del código recibiréis un ticket de restablecimiento completo del límite diario. Obtén un código abajo y, una vez dentro, comparte el tuyo con la siguiente persona.', shortFacts: ['Formato: 8–12 caracteres alfanuméricos, o el enlace de invitación', 'Recompensa: un ticket de restablecimiento completo del límite diario para ambas partes', 'Requisito: instalar la app y verificar con un número coreano', 'Usos restantes: se restablecen a la cantidad original cada día a medianoche, hora de Corea'], footer: 'Compartimos códigos de recomendación que puedes usar en Pickle. Los códigos que añades son públicos. Las recompensas y las condiciones siguen las normas de Pickle.', footerAbout: 'Este fondo es una lista comunitaria de códigos de invitación de Pickle compartidos por los usuarios. Cualquiera puede abrir un enlace de invitación, instalar la app, verificar su teléfono y obtener un ticket de restablecimiento total del uso diario junto con el dueño del código.', footerRelays: 'Más relevos',
-    usesLeft: (n) => `${n} usos restantes`, reported: 'Reportado', emptyPool: 'El fondo está vacío. Comparte el primer código para iniciar el relevo.', copied: 'Código copiado.', added: 'Código compartido.', confirmed: 'Registro confirmado. Los usos restantes disminuyeron en 1.', exhaustedNow: 'Este código está agotado y salió del fondo. Obtén un código nuevo.', reported1: 'Reporte recibido. Este código ahora tiene menor prioridad en los sorteos.', reported2: 'Dos reportes: este código fue eliminado del fondo.', confirmReport: '¿Marcar este código como agotado?', confirmUse: '¿Realmente terminaste el registro? Los usos restantes disminuirán en 1.', invalidCode: 'El código debe tener entre 8 y 12 caracteres alfanuméricos.', codeOpen: (n) => `Este código está abierto. ${n} usos restantes.`, codeExhausted: 'Este código está agotado.', codeNotFound: 'Este código no está en el fondo.', serverError: 'Error del servidor. Inténtalo de nuevo.', busy: 'Hay demasiados visitantes. Inténtalo de nuevo en un momento.', busyPressAgain: 'Hay demasiados visitantes. Vuelve a pulsar en un momento.', noCode: 'No hay ningún código disponible.',
+  es: { tagline: 'Compartimos códigos de recomendación que puedes usar en Pickle', heroTitle: 'Obtén un código de invitación de Pickle, al azar', seoTitle: 'Códigos de invitación de Pickle — Fondo aleatorio, ticket de reinicio | Pickle Code Relay', seoDesc: 'Actualizado en vivo: {count} códigos de invitación de Pickle válidos ahora. Abre el enlace, instala la app y completa la verificación telefónica, y tú y el dueño del código reciben un ticket de reinicio completo del límite diario. Comparte también tu código.', seoDescEmpty: 'Obtén un código de invitación de Pickle al azar. Abre el enlace, instala la app y completa la verificación telefónica, y tú y el dueño del código reciben un ticket de reinicio completo del límite diario. Comparte también tu código.', heroSub: 'Abre el enlace de invitación, instala la app de Pickle y completa la verificación telefónica: tú y el dueño del código recibiréis un ticket de restablecimiento completo del límite diario.', statOpen: 'Códigos abiertos', statUses: 'Usos restantes', statShared: 'Códigos compartidos', statJoins: 'Registros confirmados', drawBtn: 'Obtener un código al azar', copyBtn: 'Copiar código', joinBtn: 'Abrir enlace de invitación', confirmBtn: 'Terminé el registro', newCodeBtn: 'Obtener un código nuevo', reportBtn: 'Este código está agotado', drawNote: 'Después de tomar un código, este fondo no puede saber si realmente se usó. Si un código no funciona, toma otro.', addTitle: 'Comparte tu código', addSub: 'Un código nuevo tiene 30 usos restantes. Si ya se usaron algunos, introduce los que la app de Pickle aún muestra. Puedes pegar el enlace de invitación completo.', codeLabel: 'Código de invitación (8–12 caracteres) o enlace', usesLabel: 'Usos restantes', addBtn: 'Compartir mi código', poolTitle: 'En el fondo', sortRandom: 'Aleatorio', sortUses: 'Más usos restantes', sortNewest: 'Más recientes', faqTitle: 'Preguntas frecuentes', shortTitle: 'La respuesta corta', shortBody: 'Una página para compartir códigos de recomendación que puedes usar en Pickle. Abre el enlace de invitación, instala la app de Pickle y completa la verificación con un número de móvil coreano: tú y el dueño del código recibiréis un ticket de restablecimiento completo del límite diario. Obtén un código abajo y, una vez dentro, comparte el tuyo con la siguiente persona.', shortFacts: ['Formato: 8–12 caracteres alfanuméricos, o el enlace de invitación', 'Recompensa: un ticket de restablecimiento completo del límite diario para ambas partes', 'Requisito: instalar la app y verificar con un número coreano', 'Usos restantes: se restablecen a la cantidad original cada día a medianoche, hora de Corea'], footer: 'Compartimos códigos de recomendación que puedes usar en Pickle. Los códigos que añades son públicos. Las recompensas y las condiciones siguen las normas de Pickle.', footerAbout: 'Este fondo es una lista comunitaria de códigos de invitación de Pickle compartidos por los usuarios. Cualquiera puede abrir un enlace de invitación, instalar la app, verificar su teléfono y obtener un ticket de restablecimiento total del uso diario junto con el dueño del código.', footerRelays: 'Más relevos',
+    usesLeft: (n) => `${n} usos restantes`, reported: 'Reportado', emptyPool: 'El fondo está vacío. Comparte el primer código para iniciar el relevo.', copied: 'Código copiado.', added: 'Código compartido.', confirmed: 'Registro confirmado. Los usos restantes disminuyeron en 1.', exhaustedNow: 'Este código está agotado y salió del fondo. Obtén un código nuevo.', reported1: 'Reporte recibido. Este código ahora tiene menor prioridad en los sorteos.', reported2: 'Dos reportes: este código fue eliminado del fondo.', confirmReport: '¿Marcar este código como agotado?', confirmUse: '¿Realmente terminaste el registro? Los usos restantes disminuirán en 1.', invalidCode: 'El código debe tener entre 8 y 12 caracteres alfanuméricos.', serverError: 'Error del servidor. Inténtalo de nuevo.', busy: 'Hay demasiados visitantes. Inténtalo de nuevo en un momento.', busyPressAgain: 'Hay demasiados visitantes. Vuelve a pulsar en un momento.', noCode: 'No hay ningún código disponible.',
     slides: [
       { title: 'Obtén un código al azar', body: 'Recibe un código aleatorio del fondo. Basta con copiarlo. Los códigos tienen de 8 a 12 caracteres alfanuméricos.', cta: 'Obtener un código al azar' },
       { title: 'Abre el enlace y verifica', body: 'Abre el enlace pickle.com/i/, instala la app de Pickle y verifica con un número de móvil coreano. Al verificar, ambas partes reciben un ticket de restablecimiento.', cta: 'Abrir enlace de invitación' },
@@ -47,8 +47,8 @@
       ['¿Qué pasa cuando comparto mi código?', 'Se vuelve público en el fondo. Cada registro confirmado reduce sus usos restantes en 1. Al llegar a 0, sale del fondo.'],
       ['¿Se restablecen los usos restantes?', 'Sí. Los usos restantes se restablecen a la cantidad original todos los días a medianoche, hora de Corea.'],
     ] },
-  zh: { tagline: '分享可在 Pickle 中使用的推荐码', heroTitle: '随机领取一个 Pickle 邀请码', seoTitle: 'Pickle 邀请码分享 — 随机邀请码池，重置券 | Pickle Code Relay', seoDesc: '实时更新：当前有效的 Pickle 邀请码 {count} 个。打开邀请链接，安装应用并完成手机验证，你和码主都可获得 1 张每日用量全额重置券。也可以分享你自己的邀请码。', seoDescEmpty: '随机领取 Pickle 邀请码。打开邀请链接，安装应用并完成手机验证，你和码主都可获得 1 张每日用量全额重置券。也可以分享你自己的邀请码。', heroSub: '打开邀请链接，安装 Pickle 应用并完成手机验证，你和码主都可获得 1 张每日用量全额重置券。', statOpen: '可用代码', statUses: '剩余次数', statShared: '已分享代码', statJoins: '已确认注册', drawBtn: '随机领取代码', copyBtn: '复制代码', joinBtn: '打开邀请链接', confirmBtn: '我已完成注册', newCodeBtn: '领取新代码', reportBtn: '此代码已用完', drawNote: '领取代码后，本代码池无法确认它是否真的被使用。如代码无效，请再领一个。', addTitle: '分享你的代码', addSub: '新代码剩余 30 次。如已用掉部分次数，请输入 Pickle 应用显示的剩余次数。也可以直接粘贴完整邀请链接。', codeLabel: '邀请码（8–12 个字符）或邀请链接', usesLabel: '剩余次数', addBtn: '分享我的代码', checkLabel: '查询我的代码状态', yourCodeTitle: '我的代码', yourCodeSub: '查询你添加的代码是否仍可用，以及剩余次数。', checkBtn: '查询', poolTitle: '代码池', searchPh: '搜索代码…', sortRandom: '随机', sortUses: '剩余次数最多', sortNewest: '最新', loadMore: '加载更多 +10', poolEnd: '代码池就这么多了。', faqTitle: '常见问题', shortTitle: '一句话总结', shortBody: '分享可在 Pickle 中使用的推荐码的页面。打开邀请链接，安装 Pickle 应用并用韩国手机号完成验证，你和码主都可获得 1 张每日用量全额重置券。在下方随机领取一个代码，加入后也分享你自己的代码，让下一个人继续。', shortFacts: ['代码格式：8–12 位字母数字组合，或邀请链接', '奖励：双方各得 1 张每日用量全额重置券', '条件：安装应用 + 韩国手机号验证', '剩余次数：每天午夜（韩国时间）重置为最初的次数'], footer: '分享可在 Pickle 中使用的推荐码。你添加的代码是公开的。奖励与条件以 Pickle 规定为准。', footerAbout: '这个代码池是由用户分享的 Pickle 邀请码列表。任何人都可以打开邀请链接、安装应用并完成手机验证，与代码主人一起获得 1 张每日用量全额重置券。', footerRelays: '更多接力',
-    usesLeft: (n) => `剩余 ${n} 次`, reported: '已被举报', emptyPool: '代码池是空的。分享第一个代码，开始接力吧。', copied: '已复制代码。', added: '代码已分享。', confirmed: '已确认注册，使用次数减 1。', exhaustedNow: '此代码已用完并退出代码池，请领取新代码。', reported1: '已收到举报，此代码在抽取中降级。', reported2: '累计举报 2 次，此代码已移出代码池。', confirmReport: '要把此代码标记为已用完吗？', confirmUse: '你真的已完成注册吗？剩余次数将减 1。', invalidCode: '代码须为 8–12 位字母或数字。', codeOpen: (n) => `此代码可用，剩余 ${n} 次。`, codeExhausted: '此代码已用完。', codeNotFound: '代码池中没有这个代码。', serverError: '服务器出错，请重试。', busy: '当前访问人数过多，请稍后再试。', busyPressAgain: '当前访问人数过多，请稍后再按一次。', noCode: '暂无可领取的代码。',
+  zh: { tagline: '分享可在 Pickle 中使用的推荐码', heroTitle: '随机领取一个 Pickle 邀请码', seoTitle: 'Pickle 邀请码分享 — 随机邀请码池，重置券 | Pickle Code Relay', seoDesc: '实时更新：当前有效的 Pickle 邀请码 {count} 个。打开邀请链接，安装应用并完成手机验证，你和码主都可获得 1 张每日用量全额重置券。也可以分享你自己的邀请码。', seoDescEmpty: '随机领取 Pickle 邀请码。打开邀请链接，安装应用并完成手机验证，你和码主都可获得 1 张每日用量全额重置券。也可以分享你自己的邀请码。', heroSub: '打开邀请链接，安装 Pickle 应用并完成手机验证，你和码主都可获得 1 张每日用量全额重置券。', statOpen: '可用代码', statUses: '剩余次数', statShared: '已分享代码', statJoins: '已确认注册', drawBtn: '随机领取代码', copyBtn: '复制代码', joinBtn: '打开邀请链接', confirmBtn: '我已完成注册', newCodeBtn: '领取新代码', reportBtn: '此代码已用完', drawNote: '领取代码后，本代码池无法确认它是否真的被使用。如代码无效，请再领一个。', addTitle: '分享你的代码', addSub: '新代码剩余 30 次。如已用掉部分次数，请输入 Pickle 应用显示的剩余次数。也可以直接粘贴完整邀请链接。', codeLabel: '邀请码（8–12 个字符）或邀请链接', usesLabel: '剩余次数', addBtn: '分享我的代码', poolTitle: '代码池', sortRandom: '随机', sortUses: '剩余次数最多', sortNewest: '最新', faqTitle: '常见问题', shortTitle: '一句话总结', shortBody: '分享可在 Pickle 中使用的推荐码的页面。打开邀请链接，安装 Pickle 应用并用韩国手机号完成验证，你和码主都可获得 1 张每日用量全额重置券。在下方随机领取一个代码，加入后也分享你自己的代码，让下一个人继续。', shortFacts: ['代码格式：8–12 位字母数字组合，或邀请链接', '奖励：双方各得 1 张每日用量全额重置券', '条件：安装应用 + 韩国手机号验证', '剩余次数：每天午夜（韩国时间）重置为最初的次数'], footer: '分享可在 Pickle 中使用的推荐码。你添加的代码是公开的。奖励与条件以 Pickle 规定为准。', footerAbout: '这个代码池是由用户分享的 Pickle 邀请码列表。任何人都可以打开邀请链接、安装应用并完成手机验证，与代码主人一起获得 1 张每日用量全额重置券。', footerRelays: '更多接力',
+    usesLeft: (n) => `剩余 ${n} 次`, reported: '已被举报', emptyPool: '代码池是空的。分享第一个代码，开始接力吧。', copied: '已复制代码。', added: '代码已分享。', confirmed: '已确认注册，使用次数减 1。', exhaustedNow: '此代码已用完并退出代码池，请领取新代码。', reported1: '已收到举报，此代码在抽取中降级。', reported2: '累计举报 2 次，此代码已移出代码池。', confirmReport: '要把此代码标记为已用完吗？', confirmUse: '你真的已完成注册吗？剩余次数将减 1。', invalidCode: '代码须为 8–12 位字母或数字。', serverError: '服务器出错，请重试。', busy: '当前访问人数过多，请稍后再试。', busyPressAgain: '当前访问人数过多，请稍后再按一次。', noCode: '暂无可领取的代码。',
     slides: [
       { title: '随机领取代码', body: '从代码池随机领取一个代码，复制即可。代码为 8–12 位字母数字组合。', cta: '随机领取代码' },
       { title: '打开链接并验证', body: '打开 pickle.com/i/ 链接，安装 Pickle 应用，并用韩国手机号完成验证。验证完成后，双方各得 1 张重置券。', cta: '打开邀请链接' },
@@ -62,8 +62,8 @@
       ['分享我的代码会怎样？', '它会公开在代码池中，每次确认注册后剩余次数减 1，到 0 时退出代码池。'],
       ['剩余次数会重置吗？', '会的。剩余次数每天午夜（韩国时间）重置为最初的次数。'],
     ] },
-  ja: { tagline: 'Pickleで使える紹介コードを共有します', heroTitle: 'Pickle招待コードをランダムで受け取る', seoTitle: 'Pickle招待コード共有 — ランダム招待コードプール、リセットチケット | Pickle Code Relay', seoDesc: 'リアルタイム更新：現在有効なPickle招待コード{count}件。招待リンクを開き、アプリのインストールと電話認証を完了すると、あなたとコードの持ち主の両方が1日利用量の全リセットチケット1枚を受け取れます。自分のコードもシェアできます。', seoDescEmpty: 'Pickle招待コードをランダムで受け取りましょう。招待リンクを開き、アプリのインストールと電話認証を完了すると、あなたとコードの持ち主の両方が1日利用量の全リセットチケット1枚を受け取れます。自分のコードもシェアできます。', heroSub: '招待リンクを開き、Pickleアプリをインストールして電話認証を完了すると、あなたとコードの持ち主の両方が1日利用量の全リセットチケット1枚を受け取れます。', statOpen: '有効なコード', statUses: '残り回数', statShared: '共有されたコード', statJoins: '登録の確認', drawBtn: 'ランダムでコードを受け取る', copyBtn: 'コードをコピー', joinBtn: '招待リンクを開く', confirmBtn: '登録を完了しました', newCodeBtn: '新しいコードを受け取る', reportBtn: 'このコードは使い切れています', drawNote: 'コードを受け取った後、実際に使われたかどうかはこのプールでは分かりません。使えない場合は別のコードを受け取ってください。', addTitle: 'コードをシェアする', addSub: '新しいコードは残り30回です。すでに一部使っている場合は、Pickleアプリに表示される残り回数を入力してください。招待リンクをそのまま貼り付けても構いません。', codeLabel: '招待コード（8–12文字）または招待リンク', usesLabel: '残り回数', addBtn: '自分のコードをシェアする', checkLabel: '自分のコードの状態を確認', yourCodeTitle: '自分のコード', yourCodeSub: 'シェアしたコードがまだ有効か、残り回数を確認できます。', checkBtn: '確認', poolTitle: 'プール内のコード', searchPh: 'コードを検索…', sortRandom: 'ランダム', sortUses: '残り回数が多い順', sortNewest: '新しい順', loadMore: 'もっと見る +10', poolEnd: 'プールは以上です。', faqTitle: 'よくある質問', shortTitle: '要点', shortBody: 'Pickleで使える紹介コードを共有するページです。招待リンクを開き、Pickleアプリをインストールして韓国の携帯番号で認証を完了すると、あなたとコードの持ち主の両方が1日利用量の全リセットチケット1枚を受け取れます。下でコードをランダムで受け取り、参加できたら自分のコードもシェアして次の人へつなげましょう。', shortFacts: ['コード形式：英数字8–12文字、または招待リンク', '報酬：両方に1日利用量の全リセットチケット1枚', '条件：アプリのインストール + 韓国の携帯番号認証', '残り回数：毎日深夜（韓国時間）に最初の回数にリセット'], footer: 'Pickleで使える紹介コードを共有します。追加したコードは公開されます。報酬と条件はPickleの規定に従います。', footerAbout: 'このプールはユーザーが共有した Pickle 招待コードの一覧です。招待リンクを開いてアプリをインストールし、電話認証を済ませれば、コードの持ち主と一緒に 1 日の利用量リセットチケットを 1 枚獲得できます。', footerRelays: '他のリレー',
-    usesLeft: (n) => `残り${n}回`, reported: '報告済み', emptyPool: 'プールは空です。最初のコードをシェアしてリレーを始めましょう。', copied: 'コードをコピーしました。', added: 'コードをシェアしました。', confirmed: '登録を確認しました。残り回数が1減りました。', exhaustedNow: 'このコードは使い切れてプールから外れました。新しいコードを受け取ってください。', reported1: '報告を受け付けました。このコードは抽選で後回しになります。', reported2: '報告が2回たまったため、プールから外れました。', confirmReport: 'このコードを使い切れたものとして報告しますか？', confirmUse: '本当に登録を完了しましたか？残り回数が1減ります。', invalidCode: 'コードは英数字8–12文字である必要があります。', codeOpen: (n) => `このコードは有効です。残り${n}回。`, codeExhausted: 'このコードは使い切れています。', codeNotFound: 'このコードはプールにありません。', serverError: 'サーバーエラーが発生しました。もう一度お試しください。', busy: 'アクセスが集中しています。しばらくしてからもう一度お試しください。', busyPressAgain: 'アクセスが集中しています。しばらくしてからもう一度押してください。', noCode: '受け取れるコードがありません。',
+  ja: { tagline: 'Pickleで使える紹介コードを共有します', heroTitle: 'Pickle招待コードをランダムで受け取る', seoTitle: 'Pickle招待コード共有 — ランダム招待コードプール、リセットチケット | Pickle Code Relay', seoDesc: 'リアルタイム更新：現在有効なPickle招待コード{count}件。招待リンクを開き、アプリのインストールと電話認証を完了すると、あなたとコードの持ち主の両方が1日利用量の全リセットチケット1枚を受け取れます。自分のコードもシェアできます。', seoDescEmpty: 'Pickle招待コードをランダムで受け取りましょう。招待リンクを開き、アプリのインストールと電話認証を完了すると、あなたとコードの持ち主の両方が1日利用量の全リセットチケット1枚を受け取れます。自分のコードもシェアできます。', heroSub: '招待リンクを開き、Pickleアプリをインストールして電話認証を完了すると、あなたとコードの持ち主の両方が1日利用量の全リセットチケット1枚を受け取れます。', statOpen: '有効なコード', statUses: '残り回数', statShared: '共有されたコード', statJoins: '登録の確認', drawBtn: 'ランダムでコードを受け取る', copyBtn: 'コードをコピー', joinBtn: '招待リンクを開く', confirmBtn: '登録を完了しました', newCodeBtn: '新しいコードを受け取る', reportBtn: 'このコードは使い切れています', drawNote: 'コードを受け取った後、実際に使われたかどうかはこのプールでは分かりません。使えない場合は別のコードを受け取ってください。', addTitle: 'コードをシェアする', addSub: '新しいコードは残り30回です。すでに一部使っている場合は、Pickleアプリに表示される残り回数を入力してください。招待リンクをそのまま貼り付けても構いません。', codeLabel: '招待コード（8–12文字）または招待リンク', usesLabel: '残り回数', addBtn: '自分のコードをシェアする', poolTitle: 'プール内のコード', sortRandom: 'ランダム', sortUses: '残り回数が多い順', sortNewest: '新しい順', faqTitle: 'よくある質問', shortTitle: '要点', shortBody: 'Pickleで使える紹介コードを共有するページです。招待リンクを開き、Pickleアプリをインストールして韓国の携帯番号で認証を完了すると、あなたとコードの持ち主の両方が1日利用量の全リセットチケット1枚を受け取れます。下でコードをランダムで受け取り、参加できたら自分のコードもシェアして次の人へつなげましょう。', shortFacts: ['コード形式：英数字8–12文字、または招待リンク', '報酬：両方に1日利用量の全リセットチケット1枚', '条件：アプリのインストール + 韓国の携帯番号認証', '残り回数：毎日深夜（韓国時間）に最初の回数にリセット'], footer: 'Pickleで使える紹介コードを共有します。追加したコードは公開されます。報酬と条件はPickleの規定に従います。', footerAbout: 'このプールはユーザーが共有した Pickle 招待コードの一覧です。招待リンクを開いてアプリをインストールし、電話認証を済ませれば、コードの持ち主と一緒に 1 日の利用量リセットチケットを 1 枚獲得できます。', footerRelays: '他のリレー',
+    usesLeft: (n) => `残り${n}回`, reported: '報告済み', emptyPool: 'プールは空です。最初のコードをシェアしてリレーを始めましょう。', copied: 'コードをコピーしました。', added: 'コードをシェアしました。', confirmed: '登録を確認しました。残り回数が1減りました。', exhaustedNow: 'このコードは使い切れてプールから外れました。新しいコードを受け取ってください。', reported1: '報告を受け付けました。このコードは抽選で後回しになります。', reported2: '報告が2回たまったため、プールから外れました。', confirmReport: 'このコードを使い切れたものとして報告しますか？', confirmUse: '本当に登録を完了しましたか？残り回数が1減ります。', invalidCode: 'コードは英数字8–12文字である必要があります。', serverError: 'サーバーエラーが発生しました。もう一度お試しください。', busy: 'アクセスが集中しています。しばらくしてからもう一度お試しください。', busyPressAgain: 'アクセスが集中しています。しばらくしてからもう一度押してください。', noCode: '受け取れるコードがありません。',
     slides: [
       { title: 'ランダムでコードを受け取る', body: 'プールからコードを1つランダムで受け取ります。コピーするだけです。コードは英数字8–12文字です。', cta: 'ランダムでコードを受け取る' },
       { title: 'リンクを開いて認証する', body: 'pickle.com/i/ リンクを開き、Pickleアプリをインストールして韓国の携帯番号で認証します。認証が完了すると、両方にリセットチケット1枚が届きます。', cta: '招待リンクを開く' },
@@ -78,6 +78,265 @@
       ['残り回数はリセットされますか？', 'はい。残り回数は毎日深夜（韓国時間）に最初の回数にリセットされます。'],
     ] },
 };
+
+  // ---- strategy update: pagination, bot speed-bump, guide content ----------
+  // Pickle has no pill section nav, so no navGuide key; the guide is
+  // reached by scrolling (guideTitle heads the section).
+  Object.assign(I18N.ko, {
+  "guideTitle": "피클 초대 코드 이용 가이드",
+  "rateLimited": "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+    "shareNotice": "실제 코드만 공유해 주세요. 가짜·유효하지 않은 코드를 등록하면 IP가 제한될 수 있습니다.",
+  "alreadyReported": "이미 이 코드를 신고하셨습니다.",
+  "prevPage": "이전",
+  "nextPage": "다음",
+  "guide": {
+    "intro": [
+      "피클 초대 코드는 영문·숫자 8–12자리 코드로, 초대 링크는 pickle.com/i/코드 형식입니다. 초대 링크를 열고 피클 앱을 설치한 뒤 한국 휴대폰 번호로 인증까지 마치면, 가입한 사람과 코드 주인 모두 일일 사용량 전체 리셋 티켓 1장을 받습니다. 앱 설치만으로는 혜택이 지급되지 않고, 휴대폰 인증을 마쳐야 합니다.",
+      "이 페이지는 피클 초대 코드를 서로 공유하는 커뮤니티 풀입니다. 회원가입 없이 풀에서 코드 하나를 랜덤으로 받아 바로 사용할 수 있고, 가입이 끝나면 내 초대 코드도 공유해 다음 사람을 이어 줄 수 있습니다. 코드의 남은 횟수는 매일 자정(한국 시간)에 처음 횟수로 초기화됩니다."
+    ],
+    "stepsTitle": "초대 코드 받는 방법",
+    "steps": [
+      [
+        "랜덤 코드 받기",
+        "위 카드에서 랜덤 코드 받기 버튼을 누르면 풀에 있는 유효한 코드 중 하나를 무작위로 받습니다. 풀 목록에서 골라 복사해도 됩니다. 목록의 코드는 일부만 표시되며, 복사 버튼을 누르면 전체 코드가 표시되고 복사됩니다."
+      ],
+      [
+        "초대 링크 열고 앱 설치하기",
+        "받은 코드의 초대 링크(pickle.com/i/코드)를 열고 피클 앱을 설치하세요. 초대 링크 열기 버튼을 누르면 받은 코드의 링크가 바로 열립니다."
+      ],
+      [
+        "휴대폰 인증 마치기",
+        "한국 휴대폰 번호로 가입·인증을 마치세요. 인증이 완료되면 가입한 사람과 코드 주인 모두 일일 사용량 전체 리셋 티켓 1장을 받습니다."
+      ],
+      [
+        "가입 완료 알려주기",
+        "이 페이지로 돌아와 가입 완료 확인 버튼을 눌러 주세요. 코드의 남은 횟수가 1 줄어들어 다음 사람이 헛걸음하지 않습니다."
+      ],
+      [
+        "내 코드 공유하기",
+        "가입이 끝나면 내 초대 코드나 초대 링크 통째로 공유해 다음 사람을 이어 주세요. 누군가 내 코드로 인증을 마치면 나도 리셋 티켓 1장을 받습니다."
+      ]
+    ],
+    "exhaustedTitle": "코드가 소진됐거나 안 될 때",
+    "exhausted": [
+      "초대 코드는 코드마다 사용할 수 있는 횟수가 정해져 있어, 횟수가 다 차면 더 이상 쓸 수 없습니다. 코드가 안 되면 이 코드 소진됐어요 버튼으로 알려 주고 새 코드를 받으세요. 소진 신고가 1회 접수된 코드는 뽑기 후순위가 되고, 서로 다른 두 사람이 신고하면 풀에서 제외됩니다. 남은 횟수는 매일 자정(한국 시간)에 처음 횟수로 초기화되지만, 지금 안 되는 코드는 신고하고 다른 코드를 받는 것이 빠릅니다."
+    ],
+    "poolTitle": "풀은 어떻게 작동하나요",
+    "pool": [
+      "풀에는 사용자들이 공유한 초대 코드가 모여 있습니다. 랜덤 뽑기는 신고가 없는 코드를 우선해 무작위로 하나를 골라 주고, 풀 목록은 10개씩 페이지 단위로 넘겨 볼 수 있습니다. 정렬은 랜덤, 남은 횟수 많은 순, 최신순 중에서 고를 수 있습니다.",
+      "목록의 코드는 앞부분만 보여 주고 전체 코드는 복사할 때 하나씩 공개됩니다. 이는 코드를 한꺼번에 긁어 가 소진시키는 자동 수집을 막기 위한 것으로, 실제 사용에는 불편이 없습니다."
+    ],
+    "shareTitle": "내 코드를 공유하면 좋은 점",
+    "share": [
+      "내 초대 코드를 공유하면 누군가 그 링크로 앱을 설치하고 휴대폰 인증을 마칠 때마다 나도 일일 사용량 전체 리셋 티켓 1장을 받습니다. 새 코드는 보통 30회까지 사용할 수 있고, 남은 횟수는 코드 공유하기 카드에서 입력할 수 있으며 초대 링크 통째로 붙여넣어도 됩니다. 이미 공유한 코드를 다시 입력하면 남은 횟수가 새로고침되고, 남은 횟수는 매일 자정(한국 시간)에 처음 횟수로 초기화됩니다. 코드를 나눌수록 릴레이가 이어지고, 모두가 리셋 티켓을 받습니다."
+    ],
+    "linksIntro": "다른 서비스의 초대 코드도 같은 방식으로 공유하고 있습니다."
+  }
+});
+  Object.assign(I18N.en, {
+  "guideTitle": "How to use a Pickle invite code",
+  "rateLimited": "Too many requests. Please try again in a moment.",
+    "shareNotice": "Please share only real codes. Fake or invalid codes may lead to IP restriction.",
+  "alreadyReported": "You already reported this code.",
+  "prevPage": "Prev",
+  "nextPage": "Next",
+  "guide": {
+    "intro": [
+      "A Pickle invite code is an 8–12 character alphanumeric code, and its invite link looks like pickle.com/i/<code>. Open the invite link, install the Pickle app and finish verification with a Korean mobile number, and both the new user and the code owner get one full reset ticket for the daily usage limit. Installing the app alone does not grant the reward — phone verification has to be completed.",
+      "This page is a community pool for sharing Pickle invite codes. Draw one at random without signing up here, use it right away, and once you are in, share your own invite code so the next person can join. Remaining uses reset to the original count every day at midnight Korea time."
+    ],
+    "stepsTitle": "How to get and use a code",
+    "steps": [
+      [
+        "Draw a random code",
+        "Press the draw button in the card above to get one random open code from the pool, or pick one from the pool list below. Listed codes are partly hidden; pressing copy reveals and copies the full code."
+      ],
+      [
+        "Open the invite link and install the app",
+        "Open the invite link for your code (pickle.com/i/<code>) and install the Pickle app. The \"Open invite link\" button opens the link for the code you drew."
+      ],
+      [
+        "Finish phone verification",
+        "Sign up and verify with a Korean mobile number. Once verification is complete, both you and the code owner get one full reset ticket for the daily usage limit."
+      ],
+      [
+        "Confirm you joined",
+        "Come back here and press \"I finished signing up\" so the code's remaining uses drop by 1 and stay accurate for the next person."
+      ],
+      [
+        "Share your code",
+        "Once you are in, share your own invite code — or paste the whole invite link — so the next person can join. When someone verifies with your code, you get a reset ticket too."
+      ]
+    ],
+    "exhaustedTitle": "If a code is exhausted or does not work",
+    "exhausted": [
+      "Each invite code has a limited number of uses; once they run out, it stops working. If a code does not work, report it as exhausted and draw a new one. A code with one report is deprioritised in draws, and reports from two different people remove it from the pool. Remaining uses reset to the original count every day at midnight Korea time, but for a code that fails right now, reporting it and taking another is faster."
+    ],
+    "poolTitle": "How the pool works",
+    "pool": [
+      "The pool collects invite codes shared by users. The random draw prefers codes with no reports, and the list is paged 10 at a time. You can sort by random, most uses left, or newest.",
+      "Listed codes show only the first characters; the full code is revealed one at a time when you copy it. This stops bulk scraping that would drain the pool, without getting in the way of real use."
+    ],
+    "shareTitle": "Why share your code",
+    "share": [
+      "When someone installs the app through your invite link and finishes phone verification, you also get one full reset ticket for the daily usage limit. A new code usually has 30 uses, and you can enter the remaining uses in the share card or paste the whole invite link. Re-entering a code you already shared refreshes its remaining uses, and uses reset to the original count every day at midnight Korea time. The more codes are shared, the longer the relay runs and the more people get reset tickets."
+    ],
+    "linksIntro": "Invite codes for other services are shared the same way."
+  }
+});
+  Object.assign(I18N.es, {
+  "guideTitle": "Cómo usar un código de invitación de Pickle",
+  "rateLimited": "Demasiadas solicitudes. Inténtalo de nuevo en un momento.",
+    "shareNotice": "Comparte solo códigos reales. Los códigos falsos o no válidos pueden llevar a la restricción de tu IP.",
+  "alreadyReported": "Ya reportaste este código.",
+  "prevPage": "Anterior",
+  "nextPage": "Siguiente",
+  "guide": {
+    "intro": [
+      "Un código de invitación de Pickle tiene de 8 a 12 caracteres alfanuméricos y su enlace es pickle.com/i/<código>. Abre el enlace de invitación, instala la app de Pickle y completa la verificación con un número de móvil coreano, y tanto el nuevo usuario como el dueño del código recibiréis un ticket de restablecimiento completo del límite diario. Solo instalar la app no otorga la recompensa: hay que completar la verificación telefónica.",
+      "Esta página es un fondo comunitario para compartir códigos de invitación de Pickle. Obtén uno al azar sin registrarte aquí, úsalo enseguida y, una vez dentro, comparte tu propio código para que la siguiente persona pueda unirse. Los usos restantes se restablecen a la cantidad original cada día a medianoche, hora de Corea."
+    ],
+    "stepsTitle": "Cómo obtener y usar un código",
+    "steps": [
+      [
+        "Obtén un código al azar",
+        "Pulsa el botón de la tarjeta de arriba para recibir un código válido al azar, o elige uno de la lista del fondo. Los códigos de la lista se muestran parcialmente; al copiar se revela el código completo."
+      ],
+      [
+        "Abre el enlace e instala la app",
+        "Abre el enlace de invitación de tu código (pickle.com/i/<código>) e instala la app de Pickle. El botón de abrir el enlace lleva directamente al enlace del código que obtuviste."
+      ],
+      [
+        "Completa la verificación telefónica",
+        "Regístrate y verifica con un número de móvil coreano. Al completar la verificación, tú y el dueño del código recibiréis un ticket de restablecimiento completo del límite diario."
+      ],
+      [
+        "Confirma tu registro",
+        "Vuelve aquí y pulsa el botón de registro completado para que los usos restantes del código bajen en 1 y se mantengan exactos para la siguiente persona."
+      ],
+      [
+        "Comparte tu código",
+        "Una vez dentro, comparte tu propio código de invitación, o pega el enlace completo, para que la siguiente persona pueda unirse. Cuando alguien se verifica con tu código, tú también recibes un ticket."
+      ]
+    ],
+    "exhaustedTitle": "Si un código está agotado o no funciona",
+    "exhausted": [
+      "Cada código tiene un número limitado de usos; cuando se agotan, deja de funcionar. Si un código falla, repórtalo como agotado y obtén uno nuevo. Un código con un reporte baja su prioridad en los sorteos, y los reportes de dos personas distintas lo eliminan del fondo. Los usos restantes se restablecen cada día a medianoche, hora de Corea, pero ante un código que falla ahora, reportarlo y tomar otro es más rápido."
+    ],
+    "poolTitle": "Cómo funciona el fondo",
+    "pool": [
+      "El fondo reúne códigos de invitación compartidos por los usuarios. El sorteo aleatorio prefiere códigos sin reportes y la lista se pagina de 10 en 10. Puedes ordenar por aleatorio, más usos restantes o más recientes.",
+      "Los códigos de la lista muestran solo los primeros caracteres; el código completo se revela uno a uno al copiarlo. Esto evita la extracción masiva que agotaría el fondo, sin dificultar el uso real."
+    ],
+    "shareTitle": "Por qué compartir tu código",
+    "share": [
+      "Cuando alguien instala la app con tu enlace y completa la verificación telefónica, tú también recibes un ticket de restablecimiento completo del límite diario. Un código nuevo suele tener 30 usos y puedes indicar los restantes en la tarjeta de compartir o pegar el enlace completo. Volver a introducir un código ya compartido actualiza sus usos restantes, que se restablecen cada día a medianoche, hora de Corea."
+    ],
+    "linksIntro": "Los códigos de invitación de otros servicios se comparten de la misma manera."
+  }
+});
+  Object.assign(I18N.zh, {
+  "guideTitle": "Pickle 邀请码使用指南",
+  "rateLimited": "请求过多，请稍后再试。",
+    "shareNotice": "请只分享真实代码。提交虚假或无效代码可能会导致 IP 受限。",
+  "alreadyReported": "你已经举报过此代码。",
+  "prevPage": "上一页",
+  "nextPage": "下一页",
+  "guide": {
+    "intro": [
+      "Pickle 邀请码为 8–12 位字母数字组合，邀请链接为 pickle.com/i/<代码>。打开邀请链接，安装 Pickle 应用并用韩国手机号完成验证，新用户和码主都可获得 1 张每日用量全额重置券。仅安装应用不会获得奖励，必须完成手机验证。",
+      "本页面是分享 Pickle 邀请码的社区代码池。无需在此注册即可随机领取一个代码并立即使用，加入后也可以分享你自己的邀请码，让下一个人继续接力。剩余次数每天午夜（韩国时间）重置为最初的次数。"
+    ],
+    "stepsTitle": "如何领取并使用邀请码",
+    "steps": [
+      [
+        "随机领取代码",
+        "点击上方卡片中的按钮，随机领取一个有效代码，也可以从下方代码池列表中挑选。列表中的代码只显示一部分，点击复制时会显示并复制完整代码。"
+      ],
+      [
+        "打开链接并安装应用",
+        "打开你领取的代码的邀请链接（pickle.com/i/<代码>），安装 Pickle 应用。点击“打开邀请链接”按钮即可直接打开所领代码的链接。"
+      ],
+      [
+        "完成手机验证",
+        "用韩国手机号注册并完成验证。验证完成后，你和码主都可获得 1 张每日用量全额重置券。"
+      ],
+      [
+        "确认注册完成",
+        "回到本页面点击“我已完成注册”，让该代码的剩余次数减 1，保持准确，方便下一个人使用。"
+      ],
+      [
+        "分享你的代码",
+        "加入后，把自己的邀请码分享出去，也可以直接粘贴完整邀请链接，让下一个人继续接力。有人用你的代码完成验证时，你也能获得 1 张重置券。"
+      ]
+    ],
+    "exhaustedTitle": "代码已用完或无效时",
+    "exhausted": [
+      "每个邀请码的使用次数有限，用完后便无法再用。如代码无效，请举报为已用完并领取新代码。被举报 1 次的代码在抽取中降级，被两个不同的人举报后将移出代码池。剩余次数每天午夜（韩国时间）重置为最初的次数，但对于现在就无效的代码，举报后换一个更快。"
+    ],
+    "poolTitle": "代码池如何运作",
+    "pool": [
+      "代码池汇集了用户分享的邀请码。随机抽取优先选择无举报的代码，列表每页显示 10 个，可按随机、剩余次数最多或最新排序。",
+      "列表中的代码只显示开头部分，完整代码在复制时逐个显示。这样可以防止批量抓取耗尽代码池，同时不影响正常使用。"
+    ],
+    "shareTitle": "为什么分享你的代码",
+    "share": [
+      "当有人通过你的邀请链接安装应用并完成手机验证时，你也能获得 1 张每日用量全额重置券。新代码通常可使用 30 次，可在分享卡片中填写剩余次数，也可以直接粘贴完整邀请链接。再次输入已分享的代码可刷新其剩余次数，剩余次数每天午夜（韩国时间）重置为最初的次数。分享的代码越多，接力越长，获得重置券的人也越多。"
+    ],
+    "linksIntro": "其他服务的邀请码也以同样方式分享。"
+  }
+});
+  Object.assign(I18N.ja, {
+  "guideTitle": "Pickle招待コードの使い方",
+  "rateLimited": "リクエストが多すぎます。しばらくしてからもう一度お試しください。",
+    "shareNotice": "本物のコードだけをシェアしてください。偽のコードや無効なコードを登録すると、IPが制限される場合があります。",
+  "alreadyReported": "このコードはすでに報告済みです。",
+  "prevPage": "前へ",
+  "nextPage": "次へ",
+  "guide": {
+    "intro": [
+      "Pickle招待コードは英数字8–12文字で、招待リンクは pickle.com/i/<コード> の形式です。招待リンクを開き、Pickleアプリをインストールして韓国の携帯番号で認証を完了すると、新しいユーザーとコードの持ち主の両方が1日利用量の全リセットチケット1枚を受け取れます。アプリのインストールだけでは特典は付与されず、電話認証を完了する必要があります。",
+      "このページはPickle招待コードを共有するコミュニティプールです。ここで登録しなくてもコードを1つランダムで受け取ってすぐ使え、参加できたら自分の招待コードもシェアして次の人へつなげられます。残り回数は毎日深夜（韓国時間）に最初の回数にリセットされます。"
+    ],
+    "stepsTitle": "コードの受け取り方と使い方",
+    "steps": [
+      [
+        "ランダムでコードを受け取る",
+        "上のカードのボタンを押すと、有効なコードを1つランダムで受け取れます。下のプール一覧から選ぶこともできます。一覧のコードは一部だけ表示され、コピーを押すと全体が表示されてコピーされます。"
+      ],
+      [
+        "リンクを開いてアプリを入れる",
+        "受け取ったコードの招待リンク（pickle.com/i/<コード>）を開き、Pickleアプリをインストールします。「招待リンクを開く」ボタンで、受け取ったコードのリンクが直接開きます。"
+      ],
+      [
+        "電話認証を完了する",
+        "韓国の携帯番号で登録・認証します。認証が完了すると、あなたとコードの持ち主の両方が1日利用量の全リセットチケット1枚を受け取れます。"
+      ],
+      [
+        "登録完了を知らせる",
+        "このページに戻って「登録を完了しました」を押してください。コードの残り回数が1減り、次の人が困りません。"
+      ],
+      [
+        "自分のコードをシェアする",
+        "参加できたら、自分の招待コードをシェアするか招待リンクをそのまま貼り付けて、次の人へつなげましょう。誰かがあなたのコードで認証を完了すると、あなたもリセットチケット1枚を受け取れます。"
+      ]
+    ],
+    "exhaustedTitle": "コードが使い切れていたり使えない場合",
+    "exhausted": [
+      "招待コードには使える回数の上限があり、使い切ると使えなくなります。コードが使えない場合は、使い切れとして報告して新しいコードを受け取ってください。報告が1回あるコードは抽選で後回しになり、異なる2人が報告するとプールから外れます。残り回数は毎日深夜（韓国時間）に最初の回数にリセットされますが、今使えないコードは報告して別のコードを受け取る方が早いです。"
+    ],
+    "poolTitle": "プールの仕組み",
+    "pool": [
+      "プールにはユーザーがシェアした招待コードが集まっています。ランダム抽選は報告のないコードを優先し、一覧は10件ずつページで表示されます。並び順はランダム、残り回数が多い順、新しい順から選べます。",
+      "一覧のコードは冒頭だけが表示され、全体はコピーするときに1つずつ公開されます。これはコードを一括収集して使い切る自動取得を防ぐためで、通常の使用には影響しません。"
+    ],
+    "shareTitle": "自分のコードをシェアするメリット",
+    "share": [
+      "誰かがあなたの招待リンクからアプリをインストールして電話認証を完了すると、あなたも1日利用量の全リセットチケット1枚を受け取れます。新しいコードは通常30回まで使え、残り回数はシェアカードで入力できるほか、招待リンクをそのまま貼り付けても構いません。すでにシェアしたコードを再入力すると残り回数が更新され、残り回数は毎日深夜（韓国時間）に最初の回数にリセットされます。"
+    ],
+    "linksIntro": "他のサービスの招待コードも同じ方式で共有されています。"
+  }
+});
   if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
   root.I18N = I18N;
 })(typeof window !== 'undefined' ? window : globalThis);

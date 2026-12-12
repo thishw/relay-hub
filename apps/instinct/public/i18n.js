@@ -78,6 +78,192 @@
       ['招待リンクなしでも参加できますか？', 'はい。instinct.comまたはapp.instinct.comで電話番号を登録してウェイティングリストに加わることができます。'],
     ] },
 };
+  // ---- strategy update: pagination, share notice, guide content ------
+  // Removed UI (my-link check, pool search, load-more) drops its keys;
+  // new keys + the SEO guide are added per language below.
+  const REMOVED_KEYS = ['checkLabel', 'checkBtn', 'searchPh', 'loadMore', 'poolEnd',
+    'yourCodeTitle', 'yourCodeSub', 'linkOpen', 'linkExhausted', 'linkNotFound'];
+  for (const l of Object.keys(I18N)) for (const k of REMOVED_KEYS) delete I18N[l][k];
+  Object.assign(I18N.ko, {
+    guideTitle: 'Instinct 초대 링크 이용 가이드',
+    rateLimited: '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.',
+    shareNotice: '가짜이거나 유효하지 않은 링크를 등록하면 IP가 제한될 수 있습니다. 실제로 쓸 수 있는 본인 링크만 공유해 주세요.',
+    alreadyReported: '이미 이 링크를 신고하셨습니다.',
+    prevPage: '이전', nextPage: '다음',
+    guide: {
+      intro: [
+        'Instinct는 iMessage, WhatsApp, 이메일로 문자나 전화를 걸어 쓰는 개인 AI 비서입니다. 설치할 앱이 없고 지금은 무료입니다. Instinct에는 초대 코드가 없습니다. 초대는 app.instinct.com/invite?t=… 형태의 비공개 링크로만 이루어지며, 입력할 코드가 따로 없습니다.',
+        '이 페이지는 사용자들이 공유한 Instinct 초대 링크를 모아 둔 커뮤니티 풀입니다. 가입 없이 링크를 하나 랜덤으로 받아 바로 가입하고, 가입이 끝나면 내 초대 링크도 공유해 다음 사람을 이어 주세요.',
+      ],
+      stepsTitle: '초대 링크를 받아 가입하는 방법',
+      steps: [
+        ['랜덤 링크 받기', '위 카드의 버튼을 눌러 유효한 초대 링크를 하나 랜덤으로 받으세요. 아래 풀 목록에서 고를 수도 있습니다. 목록의 링크는 일부가 가려져 있고, 복사를 누르면 전체 링크가 공개되며 복사됩니다.'],
+        ['링크 열기', '받은 초대 링크를 여세요. 링크는 app.instinct.com/invite?t=… 형태이며, 이 링크 자체가 초대입니다. 따로 입력할 초대 코드는 없습니다.'],
+        ['휴대폰 번호로 확인하기', '링크를 연 뒤 휴대폰 번호를 입력하고, 문자로 받은 6자리 로그인 코드로 확인하세요. 이 6자리 코드는 내 번호로 오는 일회용 로그인 코드로, 공유하는 초대 코드가 아닙니다. 누구에게도 알려 주지 말고 이 페이지에도 입력하지 마세요.'],
+        ['가입 확인 알려 주기', '가입이 끝나면 이 페이지로 돌아와 가입 확인 버튼을 눌러 주세요. 링크의 남은 횟수가 1 줄어 다음 사람이 헛걸음하지 않습니다.'],
+        ['내 링크 공유하기', '가입 후 받은 내 초대 링크를 풀에 공유해 다음 사람이 가입할 수 있게 해 주세요.'],
+      ],
+      exhaustedTitle: '링크가 소진됐거나 안 되는 경우',
+      exhausted: [
+        '초대 링크는 보통 1회만 쓸 수 있어, 이미 누군가 쓴 링크는 열리지 않을 수 있습니다. 링크가 안 되면 소진 신고를 눌러 알려 주고 새 링크를 받으세요. 신고 1회는 뽑기 후순위가 되고, 서로 다른 두 사람의 신고가 모이면 풀에서 제외됩니다.',
+        '초대 링크가 없어도 가입할 수 있습니다. instinct.com 또는 app.instinct.com에서 휴대폰 번호로 대기자 명단에 등록하면 됩니다.',
+      ],
+      poolTitle: '풀은 어떻게 동작하나요',
+      pool: [
+        '풀에는 사용자들이 공유한 초대 링크가 모여 있습니다. 랜덤 뽑기는 신고가 없는 링크를 먼저 고르고, 목록은 한 페이지에 10개씩 번호 페이지로 나뉩니다. 랜덤, 남은 횟수 많은 순, 최신순으로 정렬할 수 있습니다.',
+        '목록의 링크는 app.instinct.com/invite?t=ab•••• 처럼 앞부분만 보입니다. 전체 링크는 복사할 때 하나씩만 공개됩니다. 이는 링크를 한꺼번에 긁어 가 소진시키는 자동 수집을 막기 위한 것으로, 실제 사용에는 방해가 되지 않습니다.',
+      ],
+      shareTitle: '내 링크를 공유하면 좋은 점',
+      share: [
+        '내 초대 링크를 공유하면 다음 사람이 그 링크로 가입할 수 있습니다. 새 링크는 보통 남은 횟수가 1회이며, 여러 번 쓸 수 있는 링크는 남은 횟수를 입력하면 됩니다. 이미 공유한 링크를 다시 넣으면 남은 횟수가 새로 고쳐집니다. 공유된 링크가 많을수록 릴레이가 오래 이어집니다.',
+      ],
+      linksIntro: '다른 서비스의 초대도 같은 방식으로 공유됩니다.',
+    },
+  });
+  Object.assign(I18N.en, {
+    guideTitle: 'How to use an Instinct invite link',
+    rateLimited: 'Too many requests. Please try again in a moment.',
+    shareNotice: 'Submitting fake or invalid links may lead to IP restriction. Please share only your own link that actually works.',
+    alreadyReported: 'You already reported this link.',
+    prevPage: 'Prev', nextPage: 'Next',
+    guide: {
+      intro: [
+        'Instinct is a personal AI assistant you text or call via iMessage, WhatsApp or email. There is no app to install, and it is free for now. Instinct has no invite code: invites are private links only, like app.instinct.com/invite?t=…, and there is no code to type in.',
+        'This page is a community pool of Instinct invite links shared by users. Draw one link at random with no sign-up, join right away, and once you are in, share your own invite link so the next person can join.',
+      ],
+      stepsTitle: 'How to get a link and join',
+      steps: [
+        ['Draw a random link', 'Press the draw button in the card above to get one valid invite link at random, or pick one from the pool list below. Listed links are partly masked; pressing copy reveals and copies the full link.'],
+        ['Open the link', 'Open the invite link you received. It looks like app.instinct.com/invite?t=… and the link itself is the invite — there is no invite code to enter.'],
+        ['Confirm by phone', 'After opening the link, enter your phone number and confirm with the 6-digit sign-in code texted to you. That 6-digit code is a one-time sign-in code for your own number, not a shareable invite code. Never tell it to anyone and never enter it on this page.'],
+        ['Tell the pool', 'Once you have joined, come back here and press the confirm button so the link’s remaining uses drop by 1 and stay accurate for the next person.'],
+        ['Share your link', 'Add your own Instinct invite link to the pool so the next person can join.'],
+      ],
+      exhaustedTitle: 'If a link is exhausted or does not work',
+      exhausted: [
+        'An invite link usually works once, so a link someone already used may not open. If a link does not work, report it as exhausted and draw a new one. One report deprioritises it in draws, and reports from two different people remove it from the pool.',
+        'You can also join without an invite link: register your phone number on the waitlist at instinct.com or app.instinct.com.',
+      ],
+      poolTitle: 'How the pool works',
+      pool: [
+        'The pool collects invite links shared by users. A random draw prefers links with no reports, and the pool list is paged 10 at a time with numbered pages. You can sort by random, most uses left, or newest.',
+        'Listed links show only the beginning, like app.instinct.com/invite?t=ab••••; the full link is revealed one at a time when you copy it. This stops bulk scraping that would drain the pool, without getting in the way of real use.',
+      ],
+      shareTitle: 'Why share your link',
+      share: [
+        'When you share your invite link, the next person can join with it. A new link usually has 1 use left; if yours can be used more than once, enter the remaining uses in the share card. Re-entering a link you already shared refreshes its remaining uses. The more links are shared, the longer the relay runs.',
+      ],
+      linksIntro: 'Invites for other services are shared the same way.',
+    },
+  });
+  Object.assign(I18N.es, {
+    guideTitle: 'Cómo usar un enlace de invitación de Instinct',
+    rateLimited: 'Demasiadas solicitudes. Inténtalo de nuevo en un momento.',
+    shareNotice: 'Enviar enlaces falsos o no válidos puede llevar a la restricción de tu IP. Comparte solo tu propio enlace que realmente funcione.',
+    alreadyReported: 'Ya reportaste este enlace.',
+    prevPage: 'Anterior', nextPage: 'Siguiente',
+    guide: {
+      intro: [
+        'Instinct es un asistente personal de IA al que escribes o llamas por iMessage, WhatsApp o correo electrónico. No hay que instalar ninguna app y por ahora es gratis. Instinct no tiene código de invitación: las invitaciones son solo enlaces privados, como app.instinct.com/invite?t=…, y no hay ningún código que escribir.',
+        'Esta página es un fondo comunitario de enlaces de invitación de Instinct compartidos por los usuarios. Obtén un enlace al azar sin registrarte, únete enseguida y, una vez dentro, comparte tu propio enlace para que la siguiente persona pueda unirse.',
+      ],
+      stepsTitle: 'Cómo obtener un enlace y unirte',
+      steps: [
+        ['Obtén un enlace al azar', 'Pulsa el botón de la tarjeta de arriba para obtener un enlace de invitación válido al azar, o elige uno de la lista de abajo. Los enlaces de la lista están parcialmente ocultos; al pulsar copiar se revela y se copia el enlace completo.'],
+        ['Abre el enlace', 'Abre el enlace de invitación que recibiste. Tiene la forma app.instinct.com/invite?t=… y el enlace en sí es la invitación: no hay ningún código de invitación que introducir.'],
+        ['Confirma por teléfono', 'Después de abrir el enlace, introduce tu número de teléfono y confírmalo con el código de inicio de sesión de 6 dígitos enviado por SMS. Ese código es de un solo uso para tu propio número, no es un código de invitación para compartir. No se lo digas a nadie ni lo introduzcas en esta página.'],
+        ['Avísalo al fondo', 'Cuando ya te hayas unido, vuelve aquí y pulsa el botón de confirmación para que los usos restantes del enlace bajen en 1 y queden correctos para la siguiente persona.'],
+        ['Comparte tu enlace', 'Añade tu propio enlace de invitación de Instinct al fondo para que la siguiente persona pueda unirse.'],
+      ],
+      exhaustedTitle: 'Si un enlace está agotado o no funciona',
+      exhausted: [
+        'Un enlace de invitación suele funcionar una sola vez, así que un enlace ya usado puede no abrirse. Si un enlace no funciona, repórtalo como agotado y obtén uno nuevo. Un reporte le baja la prioridad en los sorteos, y los reportes de dos personas distintas lo eliminan del fondo.',
+        'También puedes unirte sin enlace de invitación: registra tu número de teléfono en la lista de espera en instinct.com o app.instinct.com.',
+      ],
+      poolTitle: 'Cómo funciona el fondo',
+      pool: [
+        'El fondo reúne enlaces de invitación compartidos por los usuarios. El sorteo aleatorio prefiere enlaces sin reportes, y la lista se muestra de 10 en 10 con páginas numeradas. Puedes ordenar por aleatorio, más usos restantes o más recientes.',
+        'Los enlaces de la lista muestran solo el principio, como app.instinct.com/invite?t=ab••••; el enlace completo se revela de uno en uno al copiarlo. Esto evita la extracción masiva que agotaría el fondo, sin dificultar el uso real.',
+      ],
+      shareTitle: 'Por qué compartir tu enlace',
+      share: [
+        'Cuando compartes tu enlace de invitación, la siguiente persona puede unirse con él. Un enlace nuevo suele tener 1 uso restante; si el tuyo se puede usar más de una vez, introduce los usos restantes en la tarjeta de compartir. Volver a introducir un enlace ya compartido actualiza sus usos restantes. Cuantos más enlaces se compartan, más dura el relevo.',
+      ],
+      linksIntro: 'Las invitaciones de otros servicios se comparten de la misma manera.',
+    },
+  });
+  Object.assign(I18N.zh, {
+    guideTitle: 'Instinct 邀请链接使用指南',
+    rateLimited: '请求过多，请稍后再试。',
+    shareNotice: '提交虚假或无效链接可能导致 IP 受限。请只分享你自己真实可用的链接。',
+    alreadyReported: '你已经举报过此链接。',
+    prevPage: '上一页', nextPage: '下一页',
+    guide: {
+      intro: [
+        'Instinct 是通过 iMessage、WhatsApp 或电子邮件用短信或电话使用的个人 AI 助手，无需安装应用，目前免费。Instinct 没有邀请码：邀请只有私密链接，形如 app.instinct.com/invite?t=…，没有需要输入的代码。',
+        '本页是由用户分享的 Instinct 邀请链接组成的社区链接池。无需注册即可随机领取一个链接，马上加入；加入后也分享你自己的邀请链接，让下一个人继续。',
+      ],
+      stepsTitle: '如何领取链接并加入',
+      steps: [
+        ['随机领取链接', '点击上方卡片的按钮，随机领取一个有效的邀请链接，也可以从下方链接池列表中挑选。列表中的链接部分被遮挡，点击复制即可显示并复制完整链接。'],
+        ['打开链接', '打开你领到的邀请链接。它形如 app.instinct.com/invite?t=…，链接本身就是邀请，没有需要输入的邀请码。'],
+        ['用手机确认', '打开链接后输入手机号，再用短信收到的 6 位登录码确认。这 6 位数字是你自己手机号的一次性登录码，不是可分享的邀请码。请勿告诉任何人，也不要在本页输入。'],
+        ['通知链接池', '加入完成后回到本页，点击确认按钮，让该链接的剩余次数减 1，为下一个人保持准确。'],
+        ['分享你的链接', '把你自己的 Instinct 邀请链接加入链接池，让下一个人也能加入。'],
+      ],
+      exhaustedTitle: '链接已用完或无效时',
+      exhausted: [
+        '邀请链接通常只能使用一次，已被他人用过的链接可能打不开。如链接无效，请举报为已用完，再领一个。举报 1 次会在抽取中降级，两个不同的人举报后将移出链接池。',
+        '没有邀请链接也可以加入：在 instinct.com 或 app.instinct.com 用手机号加入等候名单即可。',
+      ],
+      poolTitle: '链接池如何运作',
+      pool: [
+        '链接池汇集了用户分享的邀请链接。随机抽取优先选择无举报的链接，列表每页显示 10 个并带页码，可按随机、剩余次数最多或最新排序。',
+        '列表中的链接只显示开头部分，如 app.instinct.com/invite?t=ab••••；完整链接在复制时逐个显示。这样可以防止批量抓取耗尽链接池，同时不影响正常使用。',
+      ],
+      shareTitle: '为什么分享你的链接',
+      share: [
+        '分享你的邀请链接后，下一个人就能用它加入。新链接通常剩余 1 次；如你的链接可多次使用，请在分享卡片中填写剩余次数。再次输入已分享的链接可刷新其剩余次数。分享的链接越多，接力持续得越久。',
+      ],
+      linksIntro: '其他服务的邀请也以同样方式分享。',
+    },
+  });
+  Object.assign(I18N.ja, {
+    guideTitle: 'Instinct招待リンクの使い方',
+    rateLimited: 'リクエストが多すぎます。しばらくしてからもう一度お試しください。',
+    shareNotice: '偽のリンクや無効なリンクを登録すると、IPが制限される場合があります。実際に使える自分のリンクだけをシェアしてください。',
+    alreadyReported: 'このリンクはすでに報告済みです。',
+    prevPage: '前へ', nextPage: '次へ',
+    guide: {
+      intro: [
+        'InstinctはiMessage、WhatsApp、メールでテキストや通話をして使うパーソナルAIアシスタントです。アプリのインストールは不要で、今は無料です。Instinctに招待コードはありません。招待は app.instinct.com/invite?t=… のような非公開リンクのみで、入力するコードはありません。',
+        'このページはユーザーがシェアしたInstinct招待リンクを集めたコミュニティプールです。登録なしでリンクを1つランダムで受け取ってすぐ参加でき、参加できたら自分の招待リンクもシェアして次の人へつなげましょう。',
+      ],
+      stepsTitle: 'リンクを受け取って参加する方法',
+      steps: [
+        ['ランダムでリンクを受け取る', '上のカードのボタンを押すと、有効な招待リンクを1つランダムで受け取れます。下のプール一覧から選ぶこともできます。一覧のリンクは一部が隠れており、コピーを押すと全体が表示されてコピーされます。'],
+        ['リンクを開く', '受け取った招待リンクを開いてください。リンクは app.instinct.com/invite?t=… の形で、リンクそのものが招待です。入力する招待コードはありません。'],
+        ['電話番号で確認する', 'リンクを開いたら電話番号を入力し、SMSで届く6桁のログインコードで確認します。この6桁のコードは自分の番号宛てのワンタイムログインコードで、共有できる招待コードではありません。誰にも伝えず、このページにも入力しないでください。'],
+        ['プールに知らせる', '参加できたらこのページに戻って確認ボタンを押してください。リンクの残り回数が1減り、次の人のために正確に保たれます。'],
+        ['自分のリンクをシェアする', '自分のInstinct招待リンクをプールに追加して、次の人が参加できるようにしましょう。'],
+      ],
+      exhaustedTitle: 'リンクが使い切れていたり使えない場合',
+      exhausted: [
+        '招待リンクは通常1回だけ使えるため、すでに使われたリンクは開けないことがあります。リンクが使えない場合は、使い切れとして報告して新しいリンクを受け取ってください。報告1回で抽選の後回しになり、異なる2人からの報告でプールから外れます。',
+        '招待リンクなしでも参加できます。instinct.comまたはapp.instinct.comで電話番号を登録してウェイティングリストに加わることができます。',
+      ],
+      poolTitle: 'プールの仕組み',
+      pool: [
+        'プールにはユーザーがシェアした招待リンクが集まっています。ランダム抽選は報告のないリンクを優先し、一覧は10件ずつ番号付きページで表示されます。ランダム、残り回数が多い順、新しい順で並べ替えられます。',
+        '一覧のリンクは app.instinct.com/invite?t=ab•••• のように冒頭だけが表示され、全体はコピーするときに1つずつ公開されます。これはリンクを一括収集して使い切る自動取得を防ぐためで、実際の利用の妨げにはなりません。',
+      ],
+      shareTitle: '自分のリンクをシェアするメリット',
+      share: [
+        '自分の招待リンクをシェアすると、次の人がそのリンクで参加できます。新しいリンクは通常残り1回で、複数回使える場合はシェアカードに残り回数を入力してください。すでにシェアしたリンクを再入力すると残り回数が更新されます。シェアされるリンクが多いほど、リレーは長く続きます。',
+      ],
+      linksIntro: '他のサービスの招待も同じ方式で共有されています。',
+    },
+  });
   if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
   root.I18N = I18N;
 })(typeof window !== 'undefined' ? window : globalThis);
