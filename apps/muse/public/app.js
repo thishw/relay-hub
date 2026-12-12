@@ -35,10 +35,21 @@ function detectLang() {
   const nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
   return I18N[nav] ? nav : 'en';
 }
-// Analytics: push a UI event to the GTM dataLayer. Harmless without GTM.
-// Never put invite codes, links, or other user input in the params.
-function track(event, params) {
-  (window.dataLayer = window.dataLayer || []).push(Object.assign({ event }, params || {}));
+// Analytics: GTM dataLayer, shared user_interaction schema (issue #3).
+// Always push all four keys (GTM remembers previous values). Never put
+// invite codes, links, or other user input in the label.
+const SITE_KEY = 'code_relay_muse';
+function track(action, params) {
+  const p = params || {};
+  const label = Object.keys(p).sort().map((k) => `${k}:${p[k]}`).join('|');
+  const head = action.split('_')[0];
+  (window.dataLayer = window.dataLayer || []).push({
+    event: 'user_interaction',
+    interaction_category: head === 'code' || head === 'link' ? head : 'nav',
+    interaction_action: action,
+    interaction_label: label,
+    site_key: SITE_KEY,
+  });
 }
 function setLang(l) {
   lang = l; t = I18N[l];

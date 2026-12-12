@@ -20,6 +20,13 @@ const SEO_LANGS = ['ko', 'en', 'zh', 'ja', 'es'];
 // source (Node require here, <script> tag in the page).
 const I18N = require('./public/i18n.js');
 const DEFAULT_LANG = 'en';
+
+// Daum webmaster verification: when DAUM_WEBMASTER_ROBOTS_LINE is set, its
+// exact value is emitted as the first line of robots.txt (single line only).
+const DAUM_ROBOTS_LINE = (() => {
+  const v = (process.env.DAUM_WEBMASTER_ROBOTS_LINE || '').trim();
+  return /^[^\r\n]{1,200}$/.test(v) ? v : '';
+})();
 const SITE_NAME = 'Relay Hub';
 const OG_LOCALE = { ko: 'ko_KR', en: 'en_US', zh: 'zh_CN', ja: 'ja_JP', es: 'es_ES' };
 const HUB_URL = 'https://code-relay.thishw.com';
@@ -106,6 +113,7 @@ const OG_VERSION = (() => {
 function seoTags(req, lang) {
   const base = siteBase(req);
   const canonical = base + (lang === DEFAULT_LANG ? '/' : `/?lang=${lang}`);
+  const langHref = (l) => (l === DEFAULT_LANG ? `${base}/` : `${base}/?lang=${l}`);
   const tags = [
     `<link rel="canonical" href="${escAttr(canonical)}">`,
     `<meta property="og:url" content="${escAttr(canonical)}">`,
@@ -113,7 +121,7 @@ function seoTags(req, lang) {
     `<meta name="twitter:image" content="${escAttr(base + '/og-image.png?v=' + OG_VERSION)}">`,
   ];
   for (const l of SEO_LANGS) {
-    tags.push(`<link rel="alternate" hreflang="${l}" href="${escAttr(`${base}/?lang=${l}`)}">`);
+    tags.push(`<link rel="alternate" hreflang="${l}" href="${escAttr(langHref(l))}">`);
   }
   tags.push(`<link rel="alternate" hreflang="x-default" href="${escAttr(base + '/')}">`);
   for (const [name, value] of Object.entries(VERIFICATION)) {
@@ -224,7 +232,7 @@ app.get('/', (req, res) => {
 });
 
 app.get('/robots.txt', (req, res) => {
-  res.type('text/plain').send([
+  res.type('text/plain').send([...(DAUM_ROBOTS_LINE ? [DAUM_ROBOTS_LINE, ''] : []),
     'User-agent: *', 'Allow: /', '',
     'User-agent: GPTBot', 'User-agent: ClaudeBot', 'User-agent: PerplexityBot',
     'User-agent: Google-Extended', 'User-agent: CCBot',
@@ -239,12 +247,30 @@ app.get('/robots.txt', (req, res) => {
 app.get('/sitemap.xml', (req, res) => {
   const base = siteBase(req);
   const today = new Date().toISOString().slice(0, 10); // pool changes hourly; lastmod stays fresh
-  const alternates = SEO_LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${escXml(`${base}/?lang=${l}`)}" />`).join('\n');
-  res.type('application/xml').send(
+  // Default language lives at / (?lang=<default> 301s there), so its
+  // hreflang href is / and it gets no separate <loc> entry.
+  const langHref = (l) => (l === DEFAULT_LANG ? `${base}/` : `${base}/?lang=${l}`);
+  const alternates = SEO_LANGS.map(
+    (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${escXml(langHref(l))}" />`
+  ).join('\n') + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${escXml(`${base}/`)}" />`;
+  const urlEntry = (loc, priority) =>
+    '  <url>\n' +
+    `    <loc>${escXml(loc)}</loc>\n` +
+    `    <lastmod>${today}</lastmod>\n` +
+    '    <changefreq>hourly</changefreq>\n' +
+    `    <priority>${priority}</priority>\n` +
+    `${alternates}\n` +
+    '  </url>\n';
+  const entries = [urlEntry(`${base}/`, '1.0')];
+  for (const l of SEO_LANGS) {
+    if (l !== DEFAULT_LANG) entries.push(urlEntry(`${base}/?lang=${l}`, '0.9'));
+  }
+  const xml =
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n  <url>\n' +
-    `    <loc>${escXml(`${base}/`)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>hourly</changefreq>\n    <priority>1.0</priority>\n${alternates}\n` +
-    `    <xhtml:link rel="alternate" hreflang="x-default" href="${escXml(`${base}/`)}" />\n  </url>\n</urlset>\n`);
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
+    entries.join('') +
+    '</urlset>\n';
+  res.type('application/xml').send(xml);
 });
 
 app.get('/llms.txt', (req, res) => {
