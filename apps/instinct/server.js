@@ -377,8 +377,8 @@ app.get('/llms.txt', (req, res) => {
   There is NO invite code — invites are private links only.
 - Confirm: after joining, press "I joined with this link" - the link's
   remaining uses drop by 1. At 0 uses it leaves the pool.
-- Report exhausted links: the 1st report deprioritises the link (warning
-  badge, drawn last); the 2nd report removes it from the pool. Then draw
+- Report exhausted links: the 1st-2nd reports deprioritise the link (warning
+  badge, drawn last); the 3rd report removes it from the pool. Then draw
   a new link immediately.
 - Share your link: add your own Instinct invite link with its remaining
   uses (default 1). Only links on Instinct hosts
@@ -403,7 +403,7 @@ app.get('/llms.txt', (req, res) => {
 - How do I join with a link? Open the link, enter your phone number, and
   confirm with the 6-digit sign-in code texted to you.
 - What if a link does not work? Report it as exhausted and draw a new
-  one. One report deprioritises it; two remove it from the pool.
+  one. One or two reports deprioritise it; three remove it from the pool.
 - Is there another way in? Yes — join the waitlist at instinct.com or
   app.instinct.com with your phone number.
 
@@ -553,7 +553,7 @@ const RATE_LIMITS = {
   copy: { max: 30, windowMs: 60 * 60 * 1000 },
   draw: { max: 60, windowMs: 60 * 60 * 1000 },
   add: { max: 5, windowMs: 24 * 60 * 60 * 1000 },
-  report: { max: 20, windowMs: 24 * 60 * 60 * 1000 },
+  report: { max: 3, windowMs: 60 * 60 * 1000 },
   confirm: { max: 60, windowMs: 60 * 60 * 1000 },
 };
 const rateBuckets = new Map();
@@ -774,7 +774,7 @@ app.post('/api/confirm-used', rateLimit('confirm'), (req, res) => {
 });
 
 // POST /api/report-exhausted { id } — cumulative:
-// 1st report: deprioritised + warning badge. 2nd report: removed from pool.
+// 1-2 reports: deprioritised + warning badge. 3rd report: removed from pool.
 app.post('/api/report-exhausted', rateLimit('report'), (req, res) => {
   const db = getDb();
   const entry = db.codes.find((c) => c.id === req.body.id);
@@ -784,7 +784,7 @@ app.post('/api/report-exhausted', rateLimit('report'), (req, res) => {
     return res.json({ link: publicCode(entry), code: publicCode(entry), exhausted: false, reports: (entry.reports || 0) + 1, already: false });
   }
   // One report per IP per link: repeat reports from the same IP are a
-  // no-op, so removing a link needs two different people.
+  // no-op, so removing a link needs three different people.
   const h = hashIp(req);
   const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
   db.reports = db.reports.filter((r) => r.at > cutoff);
@@ -794,7 +794,7 @@ app.post('/api/report-exhausted', rateLimit('report'), (req, res) => {
   }
   db.reports.push({ h, id: entry.id, at: Date.now() });
   entry.reports = (entry.reports || 0) + 1;
-  if (entry.reports >= 2) entry.exhausted = true;
+  if (entry.reports >= 3) entry.exhausted = true;
   saveDb(db);
   res.json({ link: publicCode(entry), code: publicCode(entry), exhausted: entry.exhausted, reports: entry.reports, already: false });
 });

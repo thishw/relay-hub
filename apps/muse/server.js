@@ -364,7 +364,7 @@ app.get('/llms.txt', (req, res) => {
 - Redeem it: join at https://muse.ai/join, then in Muse go to Settings -> Redeem invite code, within 48 hours of joining.
 - Reward: 1 billion Muse tokens for you and for the code owner.
 - Confirm: after redeeming, press "I redeemed this code" - the code's remaining uses drop by 1. At 0 uses it leaves the pool.
-- Report exhausted codes: the 1st report deprioritises the code (warning badge, drawn last); the 2nd report removes it from the pool. Then draw a new code immediately.
+- Report exhausted codes: the 1st-2nd reports deprioritise the code (warning badge, drawn last); the 3rd report removes it from the pool. Then draw a new code immediately.
 - Share your code: add your own 6-character code with its remaining uses (default 30, max 30). Codes in the pool are public. Re-adding an existing code refreshes it.
 - Pool list: seed-stable random order, 10 per page with numbered pagination, sort (random / most uses left / newest). Listed codes are masked; the full code is revealed one at a time when copied.
 - Stats: open codes, remaining uses, codes shared, confirmed joins - all live.
@@ -374,7 +374,7 @@ app.get('/llms.txt', (req, res) => {
 - What is the reward? If you redeem a code within 48 hours of joining, you and the code owner both get 1 billion Muse tokens.
 - Where do I enter the code? Join at muse.ai/join, then enter it in Muse Settings -> Redeem invite code.
 - How long is a code? A 6-character alphanumeric code. It is not case-sensitive.
-- What if a code does not work? Report it as exhausted and draw a new one. One report deprioritises it; two remove it from the pool.
+- What if a code does not work? Report it as exhausted and draw a new one. One or two reports deprioritise it; three remove it from the pool.
 - What happens when I share my code? It becomes public in the pool. Each confirmed redemption decreases its remaining uses by 1. At 0 it leaves the pool.
 
 ## Links
@@ -510,7 +510,7 @@ const RATE_LIMITS = {
   copy: { max: 30, windowMs: 60 * 60 * 1000 },
   draw: { max: 60, windowMs: 60 * 60 * 1000 },
   add: { max: 5, windowMs: 24 * 60 * 60 * 1000 },
-  report: { max: 20, windowMs: 24 * 60 * 60 * 1000 },
+  report: { max: 3, windowMs: 60 * 60 * 1000 },
   confirm: { max: 60, windowMs: 60 * 60 * 1000 },
 };
 const rateBuckets = new Map();
@@ -687,7 +687,7 @@ app.post('/api/confirm-used', rateLimit('confirm'), (req, res) => {
 });
 
 // POST /api/report-exhausted { id } — cumulative:
-// 1st report: deprioritised + warning badge. 2nd report: removed from pool.
+// 1-2 reports: deprioritised + warning badge. 3rd report: removed from pool.
 app.post('/api/report-exhausted', rateLimit('report'), (req, res) => {
   const db = getDb();
   const entry = db.codes.find((c) => c.id === req.body.id);
@@ -696,7 +696,7 @@ app.post('/api/report-exhausted', rateLimit('report'), (req, res) => {
     return res.json({ code: publicCode(entry), exhausted: entry.exhausted, reports: entry.reports || 0, already: true });
   }
   // One report per IP per code: repeat reports from the same IP are a
-  // no-op, so removing a code needs two different people.
+  // no-op, so removing a code needs three different people.
   const h = hashIp(req);
   const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
   db.reports = db.reports.filter((r) => r.at > cutoff);
@@ -706,7 +706,7 @@ app.post('/api/report-exhausted', rateLimit('report'), (req, res) => {
   }
   db.reports.push({ h, id: entry.id, at: Date.now() });
   entry.reports = (entry.reports || 0) + 1;
-  if (entry.reports >= 2) entry.exhausted = true;
+  if (entry.reports >= 3) entry.exhausted = true;
   saveDb(db);
   res.json({ code: publicCode(entry), exhausted: entry.exhausted, reports: entry.reports, already: false });
 });

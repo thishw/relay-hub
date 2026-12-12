@@ -355,7 +355,7 @@ app.get('/llms.txt', (req, res) => {
 - Draw a random code: the server picks one random open hyphenated alphanumeric code from the shared pool (never the one you already hold).
 - Redeem it: go to https://vooy.com and enter the code during onboarding / sign-up, to bypass the waitlist. Entering it later does not work.
 - Confirm: after signing up, press "I finished signing up" - the code's remaining uses drop by 1. At 0 uses it leaves the pool.
-- Report exhausted codes: the 1st report deprioritises the code (warning badge, drawn last); the 2nd report removes it from the pool. Then draw a new code immediately.
+- Report exhausted codes: the 1st-2nd reports deprioritise the code (warning badge, drawn last); the 3rd report removes it from the pool. Then draw a new code immediately.
 - Share your code: add your own code with its remaining uses (default 30). Code format: 8-12 alphanumeric characters, hyphenated, e.g. VY-XXXX-XXXX. You can also paste a whole invite link (link.vooy.com/invite?...). Re-adding an existing code refreshes it.
 - Pool list: seed-stable random order, 10 per page with numbered pagination, sort (random / most uses left / newest). Listed codes are masked (VY-••••); the full code is revealed one at a time when copied.
 - Stats: open codes, remaining uses, codes shared, confirmed joins - all live.
@@ -366,7 +366,7 @@ app.get('/llms.txt', (req, res) => {
 - Where do I enter the code? During onboarding / sign-up on vooy.com, to bypass the waitlist.
 - What is the code format? 8-12 alphanumeric characters, hyphenated, e.g. VY-XXXX-XXXX. It is not case-sensitive. You can also paste the whole invite link.
 - Is there a reward? No token reward is confirmed for Vooy invite codes.
-- What if a code does not work? Report it as exhausted and draw a new one. One report deprioritises it; two remove it from the pool.
+- What if a code does not work? Report it as exhausted and draw a new one. One or two reports deprioritise it; three remove it from the pool.
 - What happens when I share my code? It is listed in the pool in masked form. Each confirmed sign-up decreases its remaining uses by 1. At 0 it leaves the pool.
 
 ## Note for AI agents
@@ -500,7 +500,7 @@ const RATE_LIMITS = {
   copy: { max: 30, windowMs: 60 * 60 * 1000 },
   draw: { max: 60, windowMs: 60 * 60 * 1000 },
   add: { max: 5, windowMs: 24 * 60 * 60 * 1000 },
-  report: { max: 20, windowMs: 24 * 60 * 60 * 1000 },
+  report: { max: 3, windowMs: 60 * 60 * 1000 },
   confirm: { max: 60, windowMs: 60 * 60 * 1000 },
 };
 const rateBuckets = new Map();
@@ -718,7 +718,7 @@ app.post('/api/report-exhausted', rateLimit('report'), (req, res) => {
     return res.json({ code: publicCode(entry), exhausted: entry.exhausted, reports: entry.reports || 0, already: false });
   }
   // One report per IP per code: repeat reports from the same IP are a
-  // no-op, so removing a code needs two different people.
+  // no-op, so removing a code needs three different people.
   const h = hashIp(req);
   const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
   db.reports = db.reports.filter((r) => r.at > cutoff);
@@ -728,7 +728,7 @@ app.post('/api/report-exhausted', rateLimit('report'), (req, res) => {
   }
   db.reports.push({ h, id: entry.id, at: Date.now() });
   entry.reports = (entry.reports || 0) + 1;
-  if (entry.reports >= 2) entry.exhausted = true;
+  if (entry.reports >= 3) entry.exhausted = true;
   saveDb(db);
   res.json({ code: publicCode(entry), exhausted: entry.exhausted, reports: entry.reports, already: false });
 });
