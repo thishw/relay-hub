@@ -53,6 +53,14 @@ const DAUM_ROBOTS_LINE = (() => {
   const v = (process.env.DAUM_WEBMASTER_ROBOTS_LINE || '').trim();
   return /^[^\r\n]{1,200}$/.test(v) ? v : '';
 })();
+
+// Sitemap lastmod: the deployed commit's committer time, injected by the
+// deploy script as RELEASE_COMMITTED_AT (W3C datetime with timezone).
+// Request time must not be used: a lastmod that changes on every fetch
+// is ignored by search engines. Unset/invalid: omit <lastmod> entirely.
+const RELEASE_COMMITTED_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}([+-]\d{2}:\d{2}|Z)$/.test(process.env.RELEASE_COMMITTED_AT || '')
+  ? process.env.RELEASE_COMMITTED_AT : '';
+
 const SITE_NAME = 'Instinct Invite Relay';
 const OG_LOCALE = { ko: 'ko_KR', en: 'en_US', zh: 'zh_CN', ja: 'ja_JP', es: 'es_ES' };
 const HUB_URL = 'https://code-relay.thishw.com';
@@ -346,7 +354,6 @@ app.get('/robots.txt', (req, res) => {
 // GET /sitemap.xml — one URL plus its five language variants.
 app.get('/sitemap.xml', (req, res) => {
   const base = siteBase(req);
-  const today = new Date().toISOString().slice(0, 10); // pool changes hourly; lastmod stays fresh
   // Default language lives at / (?lang=<default> 301s there), so its
   // hreflang href is / and it gets no separate <loc> entry.
   const langHref = (l) => (l === DEFAULT_LANG ? `${base}/` : `${base}/?lang=${l}`);
@@ -356,8 +363,7 @@ app.get('/sitemap.xml', (req, res) => {
   const urlEntry = (loc, priority) =>
     '  <url>\n' +
     `    <loc>${escXml(loc)}</loc>\n` +
-    `    <lastmod>${today}</lastmod>\n` +
-    '    <changefreq>hourly</changefreq>\n' +
+    (RELEASE_COMMITTED_AT ? `    <lastmod>${RELEASE_COMMITTED_AT}</lastmod>\n` : '') +
     `    <priority>${priority}</priority>\n` +
     `${alternates}\n` +
     '  </url>\n';
@@ -603,7 +609,49 @@ function rateLimit(bucket) {
 // 5 minutes in the future still passes; only 0<=elapsed<2s (too fast
 // to be human) or an absurd elapsed (missing/invalid, >5min future,
 // >7 days old) is treated as a bot.
-const IP_HASH_SECRET = process.env.IP_HASH_SECRET || crypto.randomBytes(32).toString('hex');
+// Report dedupe stores a hashed IP, never the raw address. The hash
+// secret must survive restarts: db.reports keeps hashes for 30 days, so
+// a fresh random secret per start would let the same person report the
+// same code again after every deploy. Priority: IP_HASH_SECRET env,
+// then DATA_DIR/ip-hash.secret (created 0600 on first start, never
+// logged or committed). Only if that file cannot be written do we fall
+// back to an ephemeral secret, and say so in the log.
+function loadIpHashSecret() {
+  if (process.env.IP_HASH_SECRET) return process.env.IP_HASH_SECRET;
+  const file = path.join(DATA_DIR, 'ip-hash.secret');
+  let invalidExisting = false;
+  try {
+    const existing = fs.readFileSync(file, 'utf8').trim();
+    if (existing.length >= 32) {
+      try { fs.chmodSync(file, 0o600); } catch (e) { /* best effort */ }
+      return existing;
+    }
+    invalidExisting = true; // empty/truncated file: replace it below
+  } catch (e) {
+    if (e.code !== 'ENOENT') {
+      console.error('ip-hash.secret: cannot read persisted secret (' + e.code + '); report dedupe may reset on restart');
+      return crypto.randomBytes(32).toString('hex');
+    }
+  }
+  const generated = crypto.randomBytes(32).toString('hex');
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(file, generated + '\n', { mode: 0o600, flag: invalidExisting ? 'w' : 'wx' });
+    try { fs.chmodSync(file, 0o600); } catch (e) { /* best effort */ }
+    return generated;
+  } catch (e) {
+    if (e.code === 'EEXIST') {
+      // Another process created it first: use the persisted value.
+      try {
+        const existing = fs.readFileSync(file, 'utf8').trim();
+        if (existing.length >= 32) return existing;
+      } catch (e2) { /* fall through to ephemeral */ }
+    }
+    console.error('ip-hash.secret: cannot persist secret (' + e.code + '); report dedupe may reset on restart');
+    return generated;
+  }
+}
+const IP_HASH_SECRET = loadIpHashSecret();
 function isBotSubmission(req) {
   const body = req.body || {};
   if (body.website) return true;

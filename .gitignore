@@ -1,5 +1,6 @@
 node_modules/
 data/
+ip-hash.secret
 *.log
 .env
 # Generated favicon/OG binaries — run python3 scripts/gen-icons.py to regenerate

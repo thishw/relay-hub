@@ -27,6 +27,14 @@ const DAUM_ROBOTS_LINE = (() => {
   const v = (process.env.DAUM_WEBMASTER_ROBOTS_LINE || '').trim();
   return /^[^\r\n]{1,200}$/.test(v) ? v : '';
 })();
+
+// Sitemap lastmod: the deployed commit's committer time, injected by the
+// deploy script as RELEASE_COMMITTED_AT (W3C datetime with timezone).
+// Request time must not be used: a lastmod that changes on every fetch
+// is ignored by search engines. Unset/invalid: omit <lastmod> entirely.
+const RELEASE_COMMITTED_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}([+-]\d{2}:\d{2}|Z)$/.test(process.env.RELEASE_COMMITTED_AT || '')
+  ? process.env.RELEASE_COMMITTED_AT : '';
+
 const SITE_NAME = 'Relay Hub';
 const OG_LOCALE = { ko: 'ko_KR', en: 'en_US', zh: 'zh_CN', ja: 'ja_JP', es: 'es_ES' };
 const HUB_URL = 'https://code-relay.thishw.com';
@@ -246,7 +254,6 @@ app.get('/robots.txt', (req, res) => {
 
 app.get('/sitemap.xml', (req, res) => {
   const base = siteBase(req);
-  const today = new Date().toISOString().slice(0, 10); // pool changes hourly; lastmod stays fresh
   // Default language lives at / (?lang=<default> 301s there), so its
   // hreflang href is / and it gets no separate <loc> entry.
   const langHref = (l) => (l === DEFAULT_LANG ? `${base}/` : `${base}/?lang=${l}`);
@@ -256,8 +263,7 @@ app.get('/sitemap.xml', (req, res) => {
   const urlEntry = (loc, priority) =>
     '  <url>\n' +
     `    <loc>${escXml(loc)}</loc>\n` +
-    `    <lastmod>${today}</lastmod>\n` +
-    '    <changefreq>hourly</changefreq>\n' +
+    (RELEASE_COMMITTED_AT ? `    <lastmod>${RELEASE_COMMITTED_AT}</lastmod>\n` : '') +
     `    <priority>${priority}</priority>\n` +
     `${alternates}\n` +
     '  </url>\n';
