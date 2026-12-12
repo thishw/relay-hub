@@ -711,6 +711,53 @@ app.post('/api/report-exhausted', rateLimit('report'), (req, res) => {
   res.json({ code: publicCode(entry), exhausted: entry.exhausted, reports: entry.reports, already: false });
 });
 
+// POST /api/admin/import — TEMPORARY bulk import (HW-approved one-off).
+// Disabled (404) unless IMPORT_TOKEN env is set; caller must send it as
+// the x-import-token header. Body { codes: [...], usesLeft: 10 }, max 500
+// codes per request (chunk larger imports). Existing codes are skipped
+// untouched (usesLeft never overwritten). Remove this endpoint after the
+// import is done.
+app.post('/api/admin/import', (req, res) => {
+  const expected = process.env.IMPORT_TOKEN || '';
+  if (!expected) return res.status(404).json({ error: 'not_found' });
+  const given = String(req.get('x-import-token') || '');
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return res.status(403).json({ error: 'forbidden' });
+  }
+  const codes = Array.isArray(req.body && req.body.codes) ? req.body.codes : null;
+  if (!codes || codes.length > 500) {
+    return res.status(400).json({ error: 'codes must be an array of at most 500' });
+  }
+  let usesLeft = parseInt(req.body.usesLeft, 10);
+  if (!Number.isFinite(usesLeft) || usesLeft < 1) usesLeft = 10;
+  usesLeft = Math.min(usesLeft, 30);
+  const db = getDb();
+  const existing = new Set(db.codes.map((c) => c.code));
+  let added = 0;
+  let skippedDuplicates = 0;
+  let skippedInvalid = 0;
+  for (const raw of codes) {
+    const code = String(raw || '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{6}$/.test(code)) { skippedInvalid += 1; continue; }
+    if (existing.has(code)) { skippedDuplicates += 1; continue; }
+    existing.add(code);
+    db.codes.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      code,
+      usesLeft,
+      reports: 0,
+      exhausted: false,
+      createdAt: Date.now(),
+    });
+    added += 1;
+  }
+  db.stats.sharedCodes += added;
+  if (added) saveDb(db);
+  res.json({ added, skippedDuplicates, skippedInvalid, total: codes.length });
+});
+
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 initDb();

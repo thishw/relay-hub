@@ -80,7 +80,8 @@ jobs:
           curl -fsS "localhost:$PORT/llms.txt" | grep -q '^# '
           curl -fsS "localhost:$PORT/app.js" >/dev/null
           curl -fsS "localhost:$PORT/style.css" >/dev/null
-          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '${{ matrix.add_body }}' "localhost:$PORT${{ matrix.add_path }}")" = 201
+          BODY=$(python3 -c "import json,sys,time; d=json.loads(sys.argv[1]); d['website']=''; d['formTs']=int(time.time()*1000)-10000; print(json.dumps(d))" '${{ matrix.add_body }}')
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d "$BODY" "localhost:$PORT${{ matrix.add_path }}")" = 201
           curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "localhost:$PORT/api/draw" | grep -q '${{ matrix.draw_grep }}'
           curl -fsS "localhost:$PORT/api/stats" | grep -q '${{ matrix.stats_grep }}'
           test -s "$DATA_DIR/db.json"
