@@ -23,17 +23,53 @@ function track(action, params) {
 function linkFor(k) { const v = LINKS[k]; return v && !v.startsWith('{{') ? v : FALLBACK[k]; }
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function detectLang() {
+// Issue #10: the page language is fixed by the server (?lang=, or the app
+// default at /). Browser language and any stored preference never
+// re-render the page in another language; they only get a banner link to
+// ?lang=<preferred>, so crawlers index exactly what the URL declares.
+// The choice key is written only on an explicit language pick (the old
+// auto-written key is ignored).
+const LANG_CHOICE_KEY = 'hub-lang-choice';
+function pageLang() {
   const url = new URLSearchParams(location.search).get('lang');
   if (url && I18N[url]) return url;
-  const stored = localStorage.getItem('hub-lang');
-  if (stored && I18N[stored]) return stored;
-  const nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
-  return I18N[nav] ? nav : 'en';
+  const doc = (document.documentElement.lang || '').slice(0, 2).toLowerCase();
+  return I18N[doc] ? doc : 'en';
+}
+function goLang(l) {
+  localStorage.setItem(LANG_CHOICE_KEY, l);
+  const u = new URL(location.href);
+  u.searchParams.set('lang', l);
+  location.href = u.toString();
+}
+const LANG_BANNER = { en: 'View this page in English', ko: '한국어로 보기', zh: '用中文查看此页', ja: '日本語でこのページを見る', es: 'Ver esta página en español' };
+function showLangBanner() {
+  const current = pageLang();
+  const stored = localStorage.getItem(LANG_CHOICE_KEY);
+  const nav = (navigator.language || '').slice(0, 2).toLowerCase();
+  const preferred = stored && I18N[stored] ? stored : (I18N[nav] ? nav : null);
+  if (!preferred || preferred === current) return;
+  if (sessionStorage.getItem('lang-banner-dismissed') === preferred) return;
+  const u = new URL(location.href);
+  u.searchParams.set('lang', preferred);
+  const banner = document.createElement('div');
+  banner.className = 'lang-banner';
+  banner.setAttribute('role', 'region');
+  banner.setAttribute('aria-label', 'Language');
+  banner.innerHTML = `<a href="${esc(u.pathname + u.search)}" hreflang="${preferred}" lang="${preferred}">${esc(LANG_BANNER[preferred])}</a><button type="button" aria-label="Close">&times;</button>`;
+  banner.querySelector('a').addEventListener('click', () => {
+    localStorage.setItem(LANG_CHOICE_KEY, preferred);
+    track('language_banner_click', { language: preferred });
+  });
+  banner.querySelector('button').addEventListener('click', () => {
+    sessionStorage.setItem('lang-banner-dismissed', preferred);
+    banner.remove();
+  });
+  const header = document.querySelector('header.top');
+  if (header) header.after(banner);
 }
 function setLang(l) {
   const t = I18N[l];
-  localStorage.setItem('hub-lang', l);
   document.documentElement.lang = l;
   document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (t[k]) el.textContent = t[k]; });
   document.querySelectorAll('#langs button').forEach((b) => b.classList.toggle('active', b.dataset.lang === l));
@@ -44,13 +80,13 @@ function setLang(l) {
 }
 $('langs').innerHTML = LANGS.map(([l, label]) => `<button data-lang="${l}">${label}</button>`).join('')
   + `<select id="langSelect" class="lang-select" aria-label="Language">${LANGS.map(([l, label]) => `<option value="${l}">${label}</option>`).join('')}</select>`;
-document.querySelectorAll('#langs button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+document.querySelectorAll('#langs button').forEach((b) => b.addEventListener('click', () => { track('language_change', { language: b.dataset.lang }); goLang(b.dataset.lang); }));
 $('langSelect').addEventListener('change', (e) => {
-  const u = new URL(location.href);
-  u.searchParams.set('lang', e.target.value);
-  location.href = u.toString();
+  track('language_change', { language: e.target.value });
+  goLang(e.target.value);
 });
-setLang(detectLang());
+setLang(pageLang());
+showLangBanner();
 // Keep the active relay tab visible in the scrollable top bar.
 document.querySelector('.topbar .hubtabs a.active')?.scrollIntoView({ inline: 'center', block: 'nearest' });
 

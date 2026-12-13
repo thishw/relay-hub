@@ -72,3 +72,9 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   .footer-links::-webkit-scrollbar { display: none; }
   .footer-links a, .footer-links-label { flex: 0 0 auto; }
 }
+
+/* Language suggestion banner (issue #10): shown when the browser or a
+   stored choice differs from the page language; never auto-switches. */
+.lang-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #e8f3ff; border-radius: 16px; padding: 6px 8px 6px 16px; margin-top: 12px; }
+.lang-banner a { font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+.lang-banner button { border: 0; background: transparent; color: var(--text2); font-size: 20px; line-height: 1; cursor: pointer; min-width: 44px; min-height: 44px; }
