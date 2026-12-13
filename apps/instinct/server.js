@@ -223,12 +223,14 @@ function renderHtml(req, html, lang) {
     html = html.replace(/<div id="guideBody">[\s\S]*?<\/div>/,
       `<div id="guideBody">${guideHtml(t.guide)}</div>`);
   }
-  html = html.replace(/<noscript>([\s\S]*?)<\/noscript>/, (m, inner) => {
+  // The GTM snippet injects its own <noscript><iframe> before this runs,
+  // so skip that one and localize the content noscript (issue #11).
+  html = html.replace(/<noscript>(?!\s*<iframe)([\s\S]*?)<\/noscript>/, (m, inner) => {
     let n = inner;
     let h = 0;
     n = n.replace(/<h2>[^<]*<\/h2>/g, (mm) => { h += 1; return h === 1 ? `<h2>${escHtml(title)}</h2>` : `<h2>${escHtml(t.faqTitle)}</h2>`; });
     let p = 0;
-    n = n.replace(/<p>[^<]*<\/p>/g, (mm) => { p += 1; return p === 1 ? `<p>${escHtml(t.heroSub)}</p>` : mm; });
+    n = n.replace(/<p>[^<]*<\/p>/g, (mm) => { p += 1; if (p === 1) return `<p>${escHtml(t.heroSub)}</p>`; if (p === 2 && t.noscriptJs) return `<p>${escHtml(t.noscriptJs)}</p>`; return mm; });
     if (Array.isArray(t.faq)) {
       n = n.replace(/<ul>[\s\S]*?<\/ul>/, `<ul>${t.faq.map(([q, a]) => `<li><strong>${escHtml(q)}</strong> ${escHtml(a)}</li>`).join('')}</ul>`);
     }

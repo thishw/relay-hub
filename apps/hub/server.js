@@ -172,11 +172,17 @@ function renderHtml(req, html, lang) {
     html = html.replace(/<div id="faqList">[\s\S]*?<\/div>/,
       `<div id="faqList">${t.faq.map(([q, a]) => `<details><summary>${escHtml(q)}</summary><p>${escHtml(a)}</p></details>`).join('')}</div>`);
   }
-  html = html.replace(/<noscript>([\s\S]*?)<\/noscript>/, (m, inner) => {
+  // The GTM snippet injects its own <noscript><iframe> before this runs,
+  // so skip that one and localize the content noscript (issue #11).
+  html = html.replace(/<noscript>(?!\s*<iframe)([\s\S]*?)<\/noscript>/, (m, inner) => {
     let n = inner;
     n = n.replace(/<h2>[^<]*<\/h2>/, `<h2>${escHtml(title)}</h2>`);
     let p = 0;
     n = n.replace(/<p>[^<]*<\/p>/g, (mm) => { p += 1; return p === 1 ? `<p>${escHtml(t.heroSub)}</p>` : mm; });
+    if (Array.isArray(t.cards)) {
+      const urls = relayUrls();
+      n = n.replace(/<ul>[\s\S]*?<\/ul>/, `<ul>${t.cards.map(([name, key, kind, desc]) => `<li><a href="${escAttr((urls[key] || '') + '/')}">${escHtml(name)}</a> — ${escHtml(desc)}</li>`).join('')}</ul>`);
+    }
     return `<noscript>${n}</noscript>`;
   });
 
