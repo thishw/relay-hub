@@ -53,6 +53,9 @@ const RELEASE_COMMITTED_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}([+-]\d{2}:\d{
   ? process.env.RELEASE_COMMITTED_AT : '';
 
 const SITE_NAME = 'Muse Code Relay';
+// Search-name variants for the WebSite JSON-LD alternateName (issue #9):
+// the Korean search term on ko pages, the English one on en pages.
+const SITE_ALT_NAMES = { ko: ['뮤즈(Muse) 초대코드', '메타 뮤즈 초대코드'], en: 'Muse Invite Codes' };
 const OG_LOCALE = { ko: 'ko_KR', en: 'en_US', zh: 'zh_CN', ja: 'ja_JP', es: 'es_ES' };
 const HUB_URL = 'https://code-relay.thishw.com';
 
@@ -124,6 +127,46 @@ function guideHtml(g) {
     + `<p>${escHtml(g.linksIntro)}</p><ul class="guide-links">${links}</ul>`;
 }
 
+// Server-rendered stats + first pool page (issue #8): crawlers that do
+// not run JS see the live numbers and the masked pool in the HTML
+// itself, and Google's renderer no longer finds an error message
+// there. The client refreshes both from /api/stats and /api/pool
+// right after load and keeps this content if that refresh fails.
+// Entries stay masked exactly as in /api/pool (publicCode); a full
+// code/link is never in the HTML.
+function ssrStatsPool(html, t, lang) {
+  if (DB_BROKEN) return html;
+  try {
+    const open = openCodes(DB);
+    const stats = {
+      stOpen: open.length,
+      stUses: open.reduce((s, c) => s + c.usesLeft, 0),
+      stShared: DB.stats.sharedCodes,
+      stJoins: DB.stats.confirmedJoins,
+    };
+    for (const [id, v] of Object.entries(stats)) {
+      html = html.replace(`<b id="${id}">–</b>`, `<b id="${id}">${v}</b>`);
+    }
+    // Same order as GET /api/pool with the default seed: seed-stable
+    // random, deprioritised (reported) entries last.
+    const firstPage = [...open].sort((a, b) => {
+      const da = a.reports >= 1 ? 1 : 0;
+      const dbp = b.reports >= 1 ? 1 : 0;
+      if (da !== dbp) return da - dbp;
+      return hashStr('default' + a.id) - hashStr('default' + b.id);
+    }).slice(0, 10).map(publicCode);
+    const rows = firstPage.length
+      ? firstPage.map((c) => `<div class="pool-item"><div class="pool-row1"><code data-code-for="${escAttr(c.id)}">${escHtml(c.code)}</code>${c.deprioritised ? ` <span class="badge">${escHtml(t.reported)}</span>` : ''}<span class="uses">${escHtml(t.usesLeft(c.usesLeft))}</span></div><div class="pool-row2"><span class="meta">${escHtml(new Date(c.createdAt).toLocaleDateString(lang))}</span><span class="pool-actions"><button class="copy-btn" data-copy-id="${escAttr(c.id)}">${escHtml(t.copyBtn)}</button><button class="report-btn" data-report="${escAttr(c.id)}">${escHtml(t.reportBtn)}</button></span></div></div>`).join('')
+      : `<p class="muted">${escHtml(t.emptyPool)}</p>`;
+    html = html
+      .replace('<span id="poolTotal"></span>',
+        `<span id="poolTotal">${open.length} · ${escHtml(t.statUses)}</span>`)
+      .replace('<div id="poolList" style="margin-top:8px"></div>',
+        `<div id="poolList" style="margin-top:8px" data-ssr="1">${rows}</div>`);
+  } catch (e) { /* keep the static placeholders */ }
+  return html;
+}
+
 function renderHtml(req, html, lang) {
   const t = I18N[lang];
   const base = siteBase(req);
@@ -163,6 +206,7 @@ function renderHtml(req, html, lang) {
       `<div class="slides" id="slides">${t.slides.map((s, i) => `<div class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${t.slides.length}"><img class="hero-img" src="/${HERO_IMGS[i]}" alt="" width="720" height="450"><div class="slide-text"><p class="slide-title">${escHtml(s.title)}</p><p>${escHtml(s.body)}</p><button class="btn car-cta" data-cta="${i}">${escHtml(s.cta)}</button></div></div>`).join('')}</div>`);
   }
 
+  html = ssrStatsPool(html, t, lang);
   if (Array.isArray(t.faq)) {
     html = html.replace(/<div id="faqList">[\s\S]*?<\/div>/,
       `<div id="faqList">${t.faq.map(([q, a]) => `<details><summary>${escHtml(q)}</summary><p>${escHtml(a)}</p></details>`).join('')}</div>`);
@@ -187,7 +231,24 @@ function renderHtml(req, html, lang) {
     let data;
     try { data = JSON.parse(jsonText); } catch (e) { return m; }
     for (const node of data['@graph'] || []) {
-      if (node['@type'] === 'WebSite') { node.description = seoDesc; node.inLanguage = lang; }
+      if (node['@type'] === 'WebSite') {
+        node['@id'] = base + '/#website';
+        node.name = SITE_NAME;
+        if (SITE_ALT_NAMES[lang]) node.alternateName = SITE_ALT_NAMES[lang];
+        else delete node.alternateName;
+        node.url = base + '/';
+        node.description = seoDesc;
+        node.inLanguage = lang;
+      }
+      if (node['@type'] === 'WebApplication') {
+        node['@id'] = base + '/#webapp';
+        node.name = SITE_NAME;
+        node.url = base + '/';
+        node.description = seoDesc;
+        node.image = base + '/og-image.png?v=' + OG_VERSION;
+        node.inLanguage = lang;
+        node.isPartOf = { '@id': base + '/#website' };
+      }
       if (node['@type'] === 'FAQPage' && Array.isArray(t.faq)) {
         node.mainEntity = t.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }));
       }
@@ -318,11 +379,14 @@ app.get('/', (req, res) => {
   res.type('html').send(html);
 });
 
-// GET /robots.txt — public pages open to search and AI crawlers; /api/ closed.
+// GET /robots.txt — public pages open to search and AI crawlers; /api/
+// closed except the read-only pool/stats the page itself loads (issue #8).
 app.get('/robots.txt', (req, res) => {
   const lines = [...(DAUM_ROBOTS_LINE ? [DAUM_ROBOTS_LINE, ''] : []),
     'User-agent: *',
     'Allow: /',
+    'Allow: /api/pool',
+    'Allow: /api/stats',
     'Disallow: /api/',
     '',
     'User-agent: GPTBot',
@@ -335,6 +399,8 @@ app.get('/robots.txt', (req, res) => {
     'User-agent: Claude-User',
     'User-agent: Perplexity-User',
     'Allow: /',
+    'Allow: /api/pool',
+    'Allow: /api/stats',
     'Disallow: /api/',
     '',
     `Sitemap: ${siteBase(req)}/sitemap.xml`,
@@ -627,6 +693,15 @@ function parsePagination(req) {
 
 // If the DB file was corrupt at startup, block the whole API (except
 // health) with 500 and never write — the corrupt file stays intact.
+// /api/pool and /api/stats are robots-allowed so Google's renderer
+// can load the pool/stats the page itself shows (issue #8);
+// X-Robots-Tag keeps the JSON out of search results. Every other
+// /api/ path stays robots-blocked.
+app.use(['/api/pool', '/api/stats'], (req, res, next) => {
+  res.set('X-Robots-Tag', 'noindex');
+  next();
+});
+
 app.use('/api', (req, res, next) => {
   if (req.path === '/health') return next();
   if (DB_BROKEN) return res.status(500).json({ error: 'db_unavailable' });

@@ -199,26 +199,30 @@ function renderPagination() {
 }
 async function loadPool(page) {
   poolPage = Math.max(1, page || 1);
-  $('poolList').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
+  const list = $('poolList');
+  // Server-rendered first page (data-ssr) or a previously loaded page:
+  // keep it on screen while refreshing, and keep it if the refresh
+  // fails — never replace real content with a server-error message
+  // (issue #8). Skeleton/error states are only for an empty list.
+  const hasContent = list.dataset.ssr === '1' || !!list.querySelector('.pool-item');
+  if (!hasContent) list.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
+  else list.setAttribute('aria-busy', 'true');
   try {
     const offset = (poolPage - 1) * PAGE_SIZE;
     const d = await api(`/api/pool?offset=${offset}&limit=${PAGE_SIZE}&sort=${poolSort}&seed=${poolSeed}`);
     poolTotal = d.total;
     $('poolTotal').textContent = `${d.total} · ${t.statUses}`;
-    $('poolList').innerHTML = d.codes.length
+    list.innerHTML = d.codes.length
       ? d.codes.map(poolRow).join('')
       : `<div class="empty-mark">${MARK_SVG}</div><p class="muted" style="text-align:center">${esc(t.emptyPool)}</p>`;
+    list.dataset.ssr = '1';
     renderPagination();
     bindPoolButtons();
-  } catch (e) { $('poolList').innerHTML = `<p class="muted">${esc(e.message || t.serverError)}</p>`; }
-}
-// Reveal ONE full link via the copy endpoint and show it in its row.
-async function revealLink(id) {
-  const d = await api(`/api/codes/${id}/copy`, { method: 'POST', body: '{}' });
-  const full = (d.link || d.code).link;
-  const linkEl = document.querySelector(`[data-link-for="${id}"]`);
-  if (linkEl) { linkEl.textContent = full; linkEl.href = full; linkEl.dataset.revealed = '1'; }
-  return full;
+  } catch (e) {
+    if (!hasContent) list.innerHTML = `<p class="muted">${esc(e.message || t.serverError)}</p>`;
+  } finally {
+    list.removeAttribute('aria-busy');
+  }
 }
 function bindPoolButtons() {
   document.querySelectorAll('[data-report]').forEach((b) => b.addEventListener('click', async () => {
@@ -357,6 +361,10 @@ $('langSelect').addEventListener('change', (e) => {
   u.searchParams.set('lang', e.target.value);
   location.href = u.toString();
 });
+// Bind the server-rendered pool rows first, so copy/report work
+// even if the first /api/pool refresh fails (issue #8); loadPool
+// rebinds the fresh rows it renders.
+bindPoolButtons();
 setLang(detectLang());
 // Keep the active relay tab visible in the scrollable top bar.
 document.querySelector('.topbar .hubtabs a.active')?.scrollIntoView({ inline: 'center', block: 'nearest' });

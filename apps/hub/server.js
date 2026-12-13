@@ -36,6 +36,9 @@ const RELEASE_COMMITTED_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}([+-]\d{2}:\d{
   ? process.env.RELEASE_COMMITTED_AT : '';
 
 const SITE_NAME = 'Relay Hub';
+// Search-name variants for the WebSite JSON-LD alternateName (issue #9):
+// the Korean search term on ko pages, the English one on en pages.
+const SITE_ALT_NAMES = { ko: ['뮤즈(Muse) 초대코드 공유 허브', '초대 코드 공유 허브'], en: 'Invite Code Sharing Hub' };
 const OG_LOCALE = { ko: 'ko_KR', en: 'en_US', zh: 'zh_CN', ja: 'ja_JP', es: 'es_ES' };
 const HUB_URL = 'https://code-relay.thishw.com';
 
@@ -181,7 +184,24 @@ function renderHtml(req, html, lang) {
     let data;
     try { data = JSON.parse(jsonText); } catch (e) { return m; }
     for (const node of data['@graph'] || []) {
-      if (node['@type'] === 'WebSite') { node.description = seoDesc; node.inLanguage = lang; }
+      if (node['@type'] === 'WebSite') {
+        node['@id'] = base + '/#website';
+        node.name = SITE_NAME;
+        if (SITE_ALT_NAMES[lang]) node.alternateName = SITE_ALT_NAMES[lang];
+        else delete node.alternateName;
+        node.url = base + '/';
+        node.description = seoDesc;
+        node.inLanguage = lang;
+      }
+      if (node['@type'] === 'WebApplication') {
+        node['@id'] = base + '/#webapp';
+        node.name = SITE_NAME;
+        node.url = base + '/';
+        node.description = seoDesc;
+        node.image = base + '/og-image.png?v=' + OG_VERSION;
+        node.inLanguage = lang;
+        node.isPartOf = { '@id': base + '/#website' };
+      }
       if (node['@type'] === 'FAQPage' && Array.isArray(t.faq)) {
         node.mainEntity = t.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }));
       }

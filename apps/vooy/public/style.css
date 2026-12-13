@@ -134,6 +134,7 @@ details:first-of-type { border-top: 0; }
 summary { cursor: pointer; font-weight: 700; min-height: 44px; }
 details p { margin-top: 8px; }
 .skeleton { background: linear-gradient(90deg, #eef1f4, #e2e7eb, #eef1f4); border-radius: 12px; height: 56px; margin-top: 10px; animation: shimmer 1.2s infinite; }
+#poolList[aria-busy=\"true\"] { opacity: .55; transition: opacity .15s ease; }
 @keyframes shimmer { 0% { opacity: .6; } 50% { opacity: 1; } 100% { opacity: .6; } }
 @media (max-width: 560px) {
   .stats { grid-template-columns: repeat(2, 1fr); }
