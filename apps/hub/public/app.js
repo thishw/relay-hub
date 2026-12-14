@@ -96,8 +96,12 @@ function setLang(l) {
 if (!$('langs').querySelector('a[hreflang]')) {
   $('langs').innerHTML = LANGS.map(([l, label]) => `<a href="${l === DEFAULT_LANG ? '/' : '/?lang=' + l}" hreflang="${l}" lang="${l}" data-lang="${l}">${label}</a>`).join('');
 }
-$('langs').insertAdjacentHTML('beforeend',
-  `<select id="langSelect" class="lang-select" aria-label="Language">${LANGS.map(([l, label]) => `<option value="${l}">${label}</option>`).join('')}</select>`);
+// The select is server-rendered inside #langs (issue #14, CLS); only
+// build it here when serving the static file without the server.
+if (!$('langSelect')) {
+  $('langs').insertAdjacentHTML('beforeend',
+    `<select id="langSelect" class="lang-select" aria-label="Language">${LANGS.map(([l, label]) => `<option value="${l}">${label}</option>`).join('')}</select>`);
+}
 document.querySelectorAll('#langs a').forEach((a) => a.addEventListener('click', () => {
   localStorage.setItem(LANG_CHOICE_KEY, a.dataset.lang);
   track('language_change', { language: a.dataset.lang });

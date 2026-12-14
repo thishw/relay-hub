@@ -273,8 +273,10 @@ const HERO_VERSION = (() => {
 })();
 
 // Server-rendered language links (issue #14): real anchors with hreflang
-// so crawlers and no-JS visitors get language URLs; app.js only adds the
-// mobile <select> on top. The default language lives at /.
+// so crawlers and no-JS visitors get language URLs. The mobile <select>
+// is server-rendered too: inserting it from app.js grew the mobile header
+// after first paint and shifted <main> (CLS 0.08). app.js only wires its
+// change event. The default language lives at /.
 const LANG_LINKS = [['en', 'EN'], ['ko', '한국어'], ['zh', '中文'], ['ja', '日本語'], ['es', 'ES']];
 function langLinksHtml(lang) {
   const ordered = [...LANG_LINKS].sort((a, b) => (a[0] === DEFAULT_LANG ? -1 : b[0] === DEFAULT_LANG ? 1 : 0));
@@ -283,7 +285,10 @@ function langLinksHtml(lang) {
     const active = l === lang ? ' class="active" aria-current="true"' : '';
     return `<a href="${href}" hreflang="${l}" lang="${l}" data-lang="${l}"${active}>${label}</a>`;
   }).join('');
-  return `<div class="langs" id="langs" role="group" aria-label="Language">${links}</div>`;
+  const options = ordered.map(([l, label]) =>
+    `<option value="${l}"${l === lang ? ' selected' : ''}>${label}</option>`).join('');
+  const select = `<select id="langSelect" class="lang-select" aria-label="Language">${options}</select>`;
+  return `<div class="langs" id="langs" role="group" aria-label="Language">${links}${select}</div>`;
 }
 // Relay links keep the current language (issue #14): ?lang= is added
 // unless the language is the target app's default, which lives at /.
