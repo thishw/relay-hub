@@ -352,18 +352,18 @@ app.get('/llms.txt', (req, res) => {
 
 ## Relays
 
-- Muse — ${urls.muse}/ — 6-char code; both sides get 1 billion Muse tokens when redeemed within 48 hours of joining at muse.ai/join.
-- Pickle — ${urls.pickle}/ — 8-12-char code / invite link; both sides get one full reset ticket for the daily usage limit, after app install and Korean phone verification.
-- Vooy — ${urls.vooy}/ — VY-XXXX-XXXX code; enter during onboarding to bypass the waitlist.
-- Instinct — ${urls.instinct}/ — invite links only (no codes); usually 1 use.
+- [Muse](${urls.muse}/): 6-char code; both sides get 1 billion Muse tokens when redeemed within 48 hours of joining at muse.ai/join.
+- [Pickle](${urls.pickle}/): 8-12-char code / invite link; both sides get one full reset ticket for the daily usage limit, after app install and Korean phone verification.
+- [Vooy](${urls.vooy}/): VY-XXXX-XXXX code; enter during onboarding to bypass the waitlist.
+- [Instinct](${urls.instinct}/): invite links only (no codes); usually 1 use.
 
 ## Links
 
-- Hub: ${base}/
-- Muse: ${urls.muse}/
-- Pickle: ${urls.pickle}/
-- Vooy: ${urls.vooy}/
-- Instinct: ${urls.instinct}/
+- [Relay Hub](${base}/): all four relays
+- [Muse](${urls.muse}/): Muse invite codes
+- [Pickle](${urls.pickle}/): Pickle invite codes
+- [Vooy](${urls.vooy}/): Vooy invite codes
+- [Instinct](${urls.instinct}/): Instinct invite links
 
 ## Languages
 

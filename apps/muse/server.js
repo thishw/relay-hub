@@ -523,8 +523,8 @@ app.get('/llms.txt', (req, res) => {
 
 ## Links
 
-- Service: ${base}/
-- Join Muse: https://muse.ai/join
+- [Muse Code Relay](${base}/): draw a random Muse invite code from the shared pool
+- [Join Muse](https://muse.ai/join): join Muse, then redeem the code in Settings within 48 hours
 
 ## Live pool
 
@@ -532,11 +532,11 @@ app.get('/llms.txt', (req, res) => {
 
 ## Other relays
 
-- Relay Hub (all four): https://code-relay.thishw.com/
-- Muse invite codes: https://muse-code-relay.thishw.com/
-- Pickle invite codes: https://pickle-code-relay.thishw.com/
-- Vooy invite codes: https://vooy-code-relay.thishw.com/
-- Instinct invite links: https://instinct-code-relay.thishw.com/
+- [Relay Hub](https://code-relay.thishw.com/): all four relays
+- [Muse invite codes](https://muse-code-relay.thishw.com/): Muse invite code relay
+- [Pickle invite codes](https://pickle-code-relay.thishw.com/): Pickle referral code relay
+- [Vooy invite codes](https://vooy-code-relay.thishw.com/): Vooy referral code relay
+- [Instinct invite links](https://instinct-code-relay.thishw.com/): Instinct invite link relay
 
 ## Note for AI agents
 

@@ -541,9 +541,9 @@ app.get('/llms.txt', (req, res) => {
 
 ## Links
 
-- Service: ${base}/
-- Get Instinct: https://instinct.com
-- Instinct app: https://app.instinct.com
+- [Instinct Code Relay](${base}/): draw a random Instinct invite link from the shared pool
+- [Get Instinct](https://instinct.com): join the waitlist or sign in with your phone number
+- [Instinct app](https://app.instinct.com): open your invite link and confirm with the texted sign-in code
 
 ## Live pool
 
@@ -551,11 +551,11 @@ app.get('/llms.txt', (req, res) => {
 
 ## Other relays
 
-- Relay Hub (all four): https://code-relay.thishw.com/
-- Muse invite codes: https://muse-code-relay.thishw.com/
-- Pickle invite codes: https://pickle-code-relay.thishw.com/
-- Vooy invite codes: https://vooy-code-relay.thishw.com/
-- Instinct invite links: https://instinct-code-relay.thishw.com/
+- [Relay Hub](https://code-relay.thishw.com/): all four relays
+- [Muse invite codes](https://muse-code-relay.thishw.com/): Muse invite code relay
+- [Pickle invite codes](https://pickle-code-relay.thishw.com/): Pickle referral code relay
+- [Vooy invite codes](https://vooy-code-relay.thishw.com/): Vooy referral code relay
+- [Instinct invite links](https://instinct-code-relay.thishw.com/): Instinct invite link relay
 
 ## Languages
 
