@@ -2,7 +2,7 @@
   "name": "Relay Hub",
   "short_name": "Relay Hub",
   "description": "One hub for four invite relays — Muse, Pickle, Vooy and Instinct.",
-  "lang": "ko",
+  "lang": "en",
   "dir": "ltr",
   "start_url": "/",
   "display": "standalone",

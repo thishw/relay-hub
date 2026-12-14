@@ -1,6 +1,7 @@
 // Relay Hub — client. Static landing page; only the language choice lives here.
 const I18N = window.I18N;
 const LANGS = [['en', 'EN'], ['ko', '한국어'], ['zh', '中文'], ['ja', '日本語'], ['es', 'ES']];
+const DEFAULT_LANG = 'en'; // lives at / (no ?lang=)
 const LINKS = { muse: '{{MUSE_URL}}/', pickle: '{{PICKLE_URL}}/', vooy: '{{VOOY_URL}}/', instinct: '{{INSTINCT_URL}}/' };
 // Server replaces {{*_URL}} placeholders before serving; if this file is
 // opened statically, fall back to the thishw.com subdomains.
@@ -20,7 +21,14 @@ function track(action, params) {
     site_key: SITE_KEY,
   });
 }
-function linkFor(k) { const v = LINKS[k]; return v && !v.startsWith('{{') ? v : FALLBACK[k]; }
+const RELAY_DEFAULT_LANGS = { muse: 'en', pickle: 'ko', vooy: 'ko', instinct: 'ko' };
+let currentLang = 'en';
+function linkFor(k) {
+  const v = LINKS[k];
+  const base = v && !v.startsWith('{{') ? v : FALLBACK[k];
+  // Keep the current language; the target default lives at / (issue #14).
+  return currentLang === RELAY_DEFAULT_LANGS[k] ? base : `${base}?lang=${currentLang}`;
+}
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Issue #10: the page language is fixed by the server (?lang=, or the app
@@ -39,7 +47,10 @@ function pageLang() {
 function goLang(l) {
   localStorage.setItem(LANG_CHOICE_KEY, l);
   const u = new URL(location.href);
-  u.searchParams.set('lang', l);
+  // Default language lives at / — drop the parameter instead of
+  // bouncing through the server's 301 (issue #14).
+  if (l === DEFAULT_LANG) u.searchParams.delete('lang');
+  else u.searchParams.set('lang', l);
   location.href = u.toString();
 }
 const LANG_BANNER = { en: 'View this page in English', ko: '한국어로 보기', zh: '用中文查看此页', ja: '日本語でこのページを見る', es: 'Ver esta página en español' };
@@ -51,7 +62,8 @@ function showLangBanner() {
   if (!preferred || preferred === current) return;
   if (sessionStorage.getItem('lang-banner-dismissed') === preferred) return;
   const u = new URL(location.href);
-  u.searchParams.set('lang', preferred);
+  if (preferred === DEFAULT_LANG) u.searchParams.delete('lang');
+  else u.searchParams.set('lang', preferred);
   const banner = document.createElement('div');
   banner.className = 'lang-banner';
   banner.setAttribute('role', 'region');
@@ -69,18 +81,27 @@ function showLangBanner() {
   if (header) header.after(banner);
 }
 function setLang(l) {
+  currentLang = l;
   const t = I18N[l];
   document.documentElement.lang = l;
   document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (t[k]) el.textContent = t[k]; });
-  document.querySelectorAll('#langs button').forEach((b) => b.classList.toggle('active', b.dataset.lang === l));
+  document.querySelectorAll('#langs a').forEach((b) => b.classList.toggle('active', b.dataset.lang === l));
   const sel = $('langSelect'); if (sel) sel.value = l;
   document.querySelectorAll('.hubtabs a').forEach((a) => { const k = a.textContent.trim().toLowerCase(); if (FALLBACK[k]) a.href = linkFor(k); });
   $('cards').innerHTML = t.cards.map(([name, key, kind, desc]) => `<article class="card relay-card"><h2>${esc(name)}</h2><p class="kind">${esc(kind)}</p><p>${esc(desc)}</p><a class="btn" data-relay="${esc(key)}" href="${esc(linkFor(key))}">${esc(t.goBtn)}</a></article>`).join('');
   if ($('faqList') && t.faq) $('faqList').innerHTML = t.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 }
-$('langs').innerHTML = LANGS.map(([l, label]) => `<button data-lang="${l}">${label}</button>`).join('')
-  + `<select id="langSelect" class="lang-select" aria-label="Language">${LANGS.map(([l, label]) => `<option value="${l}">${label}</option>`).join('')}</select>`;
-document.querySelectorAll('#langs button').forEach((b) => b.addEventListener('click', () => { track('language_change', { language: b.dataset.lang }); goLang(b.dataset.lang); }));
+// Language links are server-rendered anchors (issue #14); only add the
+// mobile select here. Fallback anchors if the page was opened statically.
+if (!$('langs').querySelector('a[hreflang]')) {
+  $('langs').innerHTML = LANGS.map(([l, label]) => `<a href="${l === DEFAULT_LANG ? '/' : '/?lang=' + l}" hreflang="${l}" lang="${l}" data-lang="${l}">${label}</a>`).join('');
+}
+$('langs').insertAdjacentHTML('beforeend',
+  `<select id="langSelect" class="lang-select" aria-label="Language">${LANGS.map(([l, label]) => `<option value="${l}">${label}</option>`).join('')}</select>`);
+document.querySelectorAll('#langs a').forEach((a) => a.addEventListener('click', () => {
+  localStorage.setItem(LANG_CHOICE_KEY, a.dataset.lang);
+  track('language_change', { language: a.dataset.lang });
+}));
 $('langSelect').addEventListener('change', (e) => {
   track('language_change', { language: e.target.value });
   goLang(e.target.value);

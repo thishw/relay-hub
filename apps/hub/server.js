@@ -9,6 +9,19 @@ const fs = require('fs');
 const path = require('path');
 
 const app = express();
+app.disable('x-powered-by');
+// /index.html is the raw template; the rendered page lives at /
+// (issue #12). Keep the query string on the redirect.
+app.get('/index.html', (req, res) => {
+  const q = req.originalUrl.indexOf('?');
+  res.redirect(301, '/' + (q >= 0 ? req.originalUrl.slice(q) : ''));
+});
+// Short edge cache for crawler files so deploys show up in minutes,
+// not hours (issue #12).
+app.use(['/robots.txt', '/sitemap.xml', '/llms.txt'], (req, res, next) => {
+  res.set('Cache-Control', 'public, max-age=300');
+  next();
+});
 app.set('trust proxy', 1); // behind Cloudflare/nginx, consistent with relay apps
 const PORT = process.env.PORT || 3004;
 const BASE_URL = (process.env.BASE_URL || '').trim().replace(/\/+$/, '');
@@ -38,7 +51,7 @@ const RELEASE_COMMITTED_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}([+-]\d{2}:\d{
 const SITE_NAME = 'Relay Hub';
 // Search-name variants for the WebSite JSON-LD alternateName (issue #9):
 // the Korean search term on ko pages, the English one on en pages.
-const SITE_ALT_NAMES = { ko: ['뮤즈(Muse) 초대코드 공유 허브', '초대 코드 공유 허브'], en: 'Invite Code Sharing Hub' };
+const SITE_ALT_NAMES = { ko: ['초대코드 공유 허브', '뮤즈·피클·부이·인스팅트 초대코드'], en: 'Invite Code Sharing Hub' };
 const OG_LOCALE = { ko: 'ko_KR', en: 'en_US', zh: 'zh_CN', ja: 'ja_JP', es: 'es_ES' };
 const HUB_URL = 'https://code-relay.thishw.com';
 
@@ -141,6 +154,31 @@ function seoTags(req, lang) {
   return tags.join('\n');
 }
 
+
+// Server-rendered language links (issue #14): real anchors with hreflang
+// so crawlers and no-JS visitors get language URLs; app.js only adds the
+// mobile <select> on top. The default language lives at /.
+const LANG_LINKS = [['en', 'EN'], ['ko', '한국어'], ['zh', '中文'], ['ja', '日本語'], ['es', 'ES']];
+function langLinksHtml(lang) {
+  const ordered = [...LANG_LINKS].sort((a, b) => (a[0] === DEFAULT_LANG ? -1 : b[0] === DEFAULT_LANG ? 1 : 0));
+  const links = ordered.map(([l, label]) => {
+    const href = l === DEFAULT_LANG ? '/' : `/?lang=${l}`;
+    const active = l === lang ? ' class="active" aria-current="true"' : '';
+    return `<a href="${href}" hreflang="${l}" lang="${l}" data-lang="${l}"${active}>${label}</a>`;
+  }).join('');
+  return `<div class="langs" id="langs" role="group" aria-label="Language">${links}</div>`;
+}
+// Relay links keep the current language (issue #14): ?lang= is added
+// unless the language is the target app's default, which lives at /.
+const RELAY_DEFAULT_LANGS = { muse: 'en', pickle: 'ko', vooy: 'ko', instinct: 'ko' };
+function relayLangUrl(key, url, lang) {
+  const base = url.replace(/\/+$/, '');
+  return lang === RELAY_DEFAULT_LANGS[key] ? `${base}/` : `${base}/?lang=${lang}`;
+}
+function hubLangUrl(lang) {
+  return lang === 'en' ? `${HUB_URL}/` : `${HUB_URL}/?lang=${lang}`;
+}
+
 function renderHtml(req, html, lang) {
   const t = I18N[lang];
   const base = siteBase(req);
@@ -181,7 +219,7 @@ function renderHtml(req, html, lang) {
     n = n.replace(/<p>[^<]*<\/p>/g, (mm) => { p += 1; return p === 1 ? `<p>${escHtml(t.heroSub)}</p>` : mm; });
     if (Array.isArray(t.cards)) {
       const urls = relayUrls();
-      n = n.replace(/<ul>[\s\S]*?<\/ul>/, `<ul>${t.cards.map(([name, key, kind, desc]) => `<li><a href="${escAttr((urls[key] || '') + '/')}">${escHtml(name)}</a> — ${escHtml(desc)}</li>`).join('')}</ul>`);
+      n = n.replace(/<ul>[\s\S]*?<\/ul>/, `<ul>${t.cards.map(([name, key, kind, desc]) => `<li><a href="${escAttr(relayLangUrl(key, urls[key] || '', lang))}">${escHtml(name)}</a> — ${escHtml(desc)}</li>`).join('')}</ul>`);
     }
     return `<noscript>${n}</noscript>`;
   });
@@ -221,7 +259,7 @@ function renderHtml(req, html, lang) {
   if (html.includes('id="cards"') && Array.isArray(t.cards)) {
     const urls = relayUrls();
     html = html.replace(/<section class="grid" id="cards"><\/section>/,
-      `<section class="grid" id="cards">${t.cards.map(([name, key, kind, desc]) => `<article class="card relay-card"><h2>${escHtml(name)}</h2><p class="kind">${escHtml(kind)}</p><p>${escHtml(desc)}</p><a class="btn" href="${escAttr((urls[key] || '') + '/')}">${escHtml(t.goBtn)}</a></article>`).join('')}</section>`);
+      `<section class="grid" id="cards">${t.cards.map(([name, key, kind, desc]) => `<article class="card relay-card"><h2>${escHtml(name)}</h2><p class="kind">${escHtml(kind)}</p><p>${escHtml(desc)}</p><a class="btn" href="${escAttr(relayLangUrl(key, urls[key] || '', lang))}">${escHtml(t.goBtn)}</a></article>`).join('')}</section>`);
   }
 
   html = html
@@ -230,6 +268,13 @@ function renderHtml(req, html, lang) {
     .replace('href="/style.css"', `href="/style.css?v=${ASSET_VERSION}"`)
     .replace('src="/i18n.js"', `src="/i18n.js?v=${ASSET_VERSION}"`)
     .replace('src="/app.js"', `src="/app.js?v=${ASSET_VERSION}"`);
+  html = html.replace('<div class="langs" id="langs" role="group" aria-label="Language"></div>', langLinksHtml(lang));
+  // Topbar/footer relay links keep the current language (issue #14).
+  const urls = relayUrls();
+  for (const [k, v] of Object.entries(urls)) {
+    html = html.split(`href="${v}/"`).join(`href="${relayLangUrl(k, v, lang)}"`);
+  }
+  html = html.split(`href="${HUB_URL}/"`).join(`href="${hubLangUrl(lang)}"`);
   return html;
 }
 
@@ -317,7 +362,14 @@ app.get('/llms.txt', (req, res) => {
 
 ## Languages
 
-Korean, English, Spanish, Chinese, Japanese — auto-detected, overridable with ?lang= (ko, en, es, zh, ja).
+The URL sets the language. The browser language only shows a banner
+linking to the preferred language version.
+
+- [한국어](${base}${DEFAULT_LANG === 'ko' ? '/' : '/?lang=ko'})
+- [English](${base}${DEFAULT_LANG === 'en' ? '/' : '/?lang=en'})
+- [中文](${base}/?lang=zh)
+- [日本語](${base}/?lang=ja)
+- [Español](${base}/?lang=es)
 `);
 });
 
@@ -326,11 +378,42 @@ app.get('/app.js', (req, res) => {
   let js = fs.readFileSync(path.join(__dirname, 'public', 'app.js'), 'utf8');
   const urls = relayUrls();
   for (const [k, v] of Object.entries(urls)) js = js.split(`{{${k.toUpperCase()}_URL}}`).join(v);
+  if (req.query.v) res.set('Cache-Control', 'public, max-age=31536000, immutable');
   res.type('application/javascript').send(js);
 });
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), {
+  index: false,
+  setHeaders: (res, filePath) => {
+    // Versioned assets (?v=<hash>) never change under that URL.
+    if (res.req && res.req.query && res.req.query.v) {
+      res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    }
+  },
+}));
 app.get('/api/health', (req, res) => res.json({ ok: true }));
+
+
+// Branded 404 (issue #12): keep the 404 status, noindex, default
+// language, links home and to the hub. /api/ keeps JSON errors.
+app.use((req, res) => {
+  if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'not_found' });
+  const ko = DEFAULT_LANG === 'ko';
+  const title = ko ? '페이지를 찾을 수 없습니다' : 'Page not found';
+  const body = ko ? '주소가 바뀌었거나 삭제된 페이지입니다.' : 'The address may have changed, or the page may have been removed.';
+  const home = ko ? '홈으로 가기' : 'Go to the home page';
+  res.status(404).type('html').send(`<!DOCTYPE html>
+<html lang="${DEFAULT_LANG}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>404 — ${escHtml(title)} | ${escHtml(SITE_NAME)}</title>
+<style>body{margin:0;background:#f2f4f6;color:#191f28;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6}.wrap{max-width:640px;margin:0 auto;padding:64px 20px}.brand{font-weight:800;font-size:19px}h1{font-size:26px;margin:24px 0 8px}p{color:#4e5968}a{color:#0050d0;font-weight:700}.links{display:flex;gap:16px;flex-wrap:wrap;margin-top:20px}</style>
+</head>
+<body><div class="wrap"><div class="brand">${escHtml(SITE_NAME)}</div><h1>404 — ${escHtml(title)}</h1><p>${escHtml(body)}</p><div class="links"><a href="/">${escHtml(home)}</a><a href="${escAttr(hubLangUrl(DEFAULT_LANG))}">Relay Hub</a></div></div></body>
+</html>`);
+});
 
 const HOST = process.env.HOST || undefined;
 app.listen(PORT, HOST, () => console.log(`Relay Hub listening on port ${PORT}`));

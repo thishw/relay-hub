@@ -8,13 +8,15 @@
 // never collected, displayed or asked for here.
 const I18N = window.I18N;
 const LANGS = [['ko', '한국어'], ['en', 'EN'], ['zh', '中文'], ['ja', '日本語'], ['es', 'ES']];
+const DEFAULT_LANG = 'ko'; // lives at / (no ?lang=)
 const PAGE_SIZE = 10;
+// Third element: that app's default language (lives at /, no ?lang=).
 const RELAY_LINKS = [
-  ['Muse', 'https://muse-code-relay.thishw.com/'],
-  ['Pickle', 'https://pickle-code-relay.thishw.com/'],
-  ['Vooy', 'https://vooy-code-relay.thishw.com/'],
-  ['Instinct', 'https://instinct-code-relay.thishw.com/'],
-  ['Relay Hub', 'https://code-relay.thishw.com/'],
+  ['Muse', 'https://muse-code-relay.thishw.com/', 'en'],
+  ['Pickle', 'https://pickle-code-relay.thishw.com/', 'ko'],
+  ['Vooy', 'https://vooy-code-relay.thishw.com/', 'ko'],
+  ['Instinct', 'https://instinct-code-relay.thishw.com/', 'ko'],
+  ['Relay Hub', 'https://code-relay.thishw.com/', 'en'],
 ];
 let lang = 'ko';
 let t = I18N.ko;
@@ -51,7 +53,10 @@ function pageLang() {
 function goLang(l) {
   localStorage.setItem(LANG_CHOICE_KEY, l);
   const u = new URL(location.href);
-  u.searchParams.set('lang', l);
+  // Default language lives at / — drop the parameter instead of
+  // bouncing through the server's 301 (issue #14).
+  if (l === DEFAULT_LANG) u.searchParams.delete('lang');
+  else u.searchParams.set('lang', l);
   location.href = u.toString();
 }
 const LANG_BANNER = { en: 'View this page in English', ko: '한국어로 보기', zh: '用中文查看此页', ja: '日本語でこのページを見る', es: 'Ver esta página en español' };
@@ -63,7 +68,8 @@ function showLangBanner() {
   if (!preferred || preferred === current) return;
   if (sessionStorage.getItem('lang-banner-dismissed') === preferred) return;
   const u = new URL(location.href);
-  u.searchParams.set('lang', preferred);
+  if (preferred === DEFAULT_LANG) u.searchParams.delete('lang');
+  else u.searchParams.set('lang', preferred);
   const banner = document.createElement('div');
   banner.className = 'lang-banner';
   banner.setAttribute('role', 'region');
@@ -101,7 +107,7 @@ function setLang(l) {
   document.documentElement.lang = l;
   document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (t[k]) el.textContent = t[k]; });
   document.querySelectorAll('[data-i18n-ph]').forEach((el) => { const k = el.dataset.i18nPh; if (t[k]) el.placeholder = t[k]; });
-  document.querySelectorAll('#langs button').forEach((b) => b.classList.toggle('active', b.dataset.lang === l));
+  document.querySelectorAll('#langs a').forEach((b) => b.classList.toggle('active', b.dataset.lang === l));
   const sel = $('langSelect'); if (sel) sel.value = l;
   renderCarousel(); renderFaq(); renderShortFacts(); renderGuide(); updateDrawnBox();
   loadPool(1);
@@ -146,6 +152,7 @@ function chatHTML(chat) {
     `</div>`;
 }
 function renderCarousel() {
+  if (t.carouselLabel) $('carousel').setAttribute('aria-label', t.carouselLabel);
   const slides = $('slides');
   slides.innerHTML = t.slides.map((s, i) => `<div class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} / 3">${chatHTML(s.chat)}<p class="slide-title">${esc(s.title)}</p><p>${esc(s.body)}</p><button class="btn car-cta" data-cta="${i}">${esc(s.cta)}</button></div>`).join('');
   $('dots').innerHTML = t.slides.map((_, i) => `<button data-dot="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
@@ -178,7 +185,7 @@ function renderGuide() {
   if (!el || !t.guide) return;
   const g = t.guide;
   const paras = (arr) => (arr || []).map((p) => `<p>${esc(p)}</p>`).join('');
-  const links = RELAY_LINKS.map(([n, u]) => `<li><a href="${u}">${n}</a></li>`).join('');
+  const links = RELAY_LINKS.map(([n, u, d]) => `<li><a href="${u}${lang === d ? '' : '?lang=' + lang}">${n}</a></li>`).join('');
   el.innerHTML = paras(g.intro)
     + `<h3>${esc(g.stepsTitle)}</h3><ol class="guide-steps">${g.steps.map(([n, s]) => `<li><strong>${esc(n)}</strong> ${esc(s)}</li>`).join('')}</ol>`
     + `<h3>${esc(g.exhaustedTitle)}</h3>${paras(g.exhausted)}`
@@ -250,7 +257,7 @@ async function loadPool(page) {
     $('poolTotal').textContent = `${d.total} · ${t.statUses}`;
     list.innerHTML = d.codes.length
       ? d.codes.map(poolRow).join('')
-      : `<div class="empty-mark">${MARK_SVG}</div><p class="muted" style="text-align:center">${esc(t.emptyPool)}</p>`;
+      : `<div class="empty-notice" role="status"><p class="empty-title">${esc(t.emptyTitle || t.emptyPool)}</p><p>${esc(t.emptyShare || '')}</p><p><a href="https://instinct.com" target="_blank" rel="noopener">${esc(t.emptyOfficial || '')}</a></p></div>`;
     list.dataset.ssr = '1';
     renderPagination();
     bindPoolButtons();
@@ -388,9 +395,17 @@ $('carousel').addEventListener('touchend', (e) => {
 
 // ---- init ----
 $('logoMark').innerHTML = MARK_SVG;
-$('langs').innerHTML = LANGS.map(([l, label]) => `<button data-lang="${l}">${label}</button>`).join('')
-  + `<select id="langSelect" class="lang-select" aria-label="Language">${LANGS.map(([l, label]) => `<option value="${l}">${label}</option>`).join('')}</select>`;
-document.querySelectorAll('#langs button').forEach((b) => b.addEventListener('click', () => { track('language_change', { language: b.dataset.lang }); goLang(b.dataset.lang); }));
+// Language links are server-rendered anchors (issue #14); only add the
+// mobile select here. Fallback anchors if the page was opened statically.
+if (!$('langs').querySelector('a[hreflang]')) {
+  $('langs').innerHTML = LANGS.map(([l, label]) => `<a href="${l === DEFAULT_LANG ? '/' : '/?lang=' + l}" hreflang="${l}" lang="${l}" data-lang="${l}">${label}</a>`).join('');
+}
+$('langs').insertAdjacentHTML('beforeend',
+  `<select id="langSelect" class="lang-select" aria-label="Language">${LANGS.map(([l, label]) => `<option value="${l}">${label}</option>`).join('')}</select>`);
+document.querySelectorAll('#langs a').forEach((a) => a.addEventListener('click', () => {
+  localStorage.setItem(LANG_CHOICE_KEY, a.dataset.lang);
+  track('language_change', { language: a.dataset.lang });
+}));
 $('langSelect').addEventListener('change', (e) => {
   track('language_change', { language: e.target.value });
   goLang(e.target.value);

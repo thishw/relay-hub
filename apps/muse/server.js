@@ -11,6 +11,19 @@ const fs = require('fs');
 const path = require('path');
 
 const app = express();
+app.disable('x-powered-by');
+// /index.html is the raw template; the rendered page lives at /
+// (issue #12). Keep the query string on the redirect.
+app.get('/index.html', (req, res) => {
+  const q = req.originalUrl.indexOf('?');
+  res.redirect(301, '/' + (q >= 0 ? req.originalUrl.slice(q) : ''));
+});
+// Short edge cache for crawler files so deploys show up in minutes,
+// not hours (issue #12).
+app.use(['/robots.txt', '/sitemap.xml', '/llms.txt'], (req, res, next) => {
+  res.set('Cache-Control', 'public, max-age=300');
+  next();
+});
 const PORT = process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR
   ? path.resolve(process.env.DATA_DIR)
@@ -113,12 +126,12 @@ function seoTags(req, lang) {
 // Guide section (SEO/GEO content). Visible text is the source for the
 // HowTo JSON-LD steps, so the two always match. Relay links at the end
 // give crawlers in-content paths to the sibling pages and the hub.
-function guideHtml(g) {
+function guideHtml(g, lang) {
   const paras = (arr) => (arr || []).map((p) => `<p>${escHtml(p)}</p>`).join('');
   const urls = hubTabUrls();
   const links = Object.entries(urls)
-    .map(([k, v]) => `<li><a href="${escAttr(v)}">${RELAY_NAMES[k]}</a></li>`).join('')
-    + `<li><a href="${escAttr(HUB_URL)}">Relay Hub</a></li>`;
+    .map(([k, v]) => `<li><a href="${escAttr(relayLangUrl(k, v, lang))}">${RELAY_NAMES[k]}</a></li>`).join('')
+    + `<li><a href="${escAttr(hubLangUrl(lang))}">Relay Hub</a></li>`;
   return paras(g.intro)
     + `<h3>${escHtml(g.stepsTitle)}</h3><ol class="guide-steps">${g.steps.map(([n, s]) => `<li><strong>${escHtml(n)}</strong> ${escHtml(s)}</li>`).join('')}</ol>`
     + `<h3>${escHtml(g.exhaustedTitle)}</h3>${paras(g.exhausted)}`
@@ -157,7 +170,7 @@ function ssrStatsPool(html, t, lang) {
     }).slice(0, 10).map(publicCode);
     const rows = firstPage.length
       ? firstPage.map((c) => `<div class="pool-item"><div class="pool-row1"><code data-code-for="${escAttr(c.id)}">${escHtml(c.code)}</code>${c.deprioritised ? ` <span class="badge">${escHtml(t.reported)}</span>` : ''}<span class="uses">${escHtml(t.usesLeft(c.usesLeft))}</span></div><div class="pool-row2"><span class="meta">${escHtml(new Date(c.createdAt).toLocaleDateString(lang))}</span><span class="pool-actions"><button class="copy-btn" data-copy-id="${escAttr(c.id)}">${escHtml(t.copyBtn)}</button><button class="report-btn" data-report="${escAttr(c.id)}">${escHtml(t.reportBtn)}</button></span></div></div>`).join('')
-      : `<p class="muted">${escHtml(t.emptyPool)}</p>`;
+      : `<div class="empty-notice" role="status"><p class="empty-title">${escHtml(t.emptyTitle || t.emptyPool)}</p><p>${escHtml(t.emptyShare || '')}</p><p><a href="https://muse.ai/join" target="_blank" rel="noopener">${escHtml(t.emptyOfficial || '')}</a></p></div>`;
     html = html
       .replace('<span id="poolTotal"></span>',
         `<span id="poolTotal">${open.length} · ${escHtml(t.statUses)}</span>`)
@@ -165,6 +178,45 @@ function ssrStatsPool(html, t, lang) {
         `<div id="poolList" style="margin-top:8px" data-ssr="1">${rows}</div>`);
   } catch (e) { /* keep the static placeholders */ }
   return html;
+}
+
+
+// Hero image version: hash of the hero PNG/WebP files, appended as ?v=
+// so the immutable cache (issues #12/#13) is safe.
+const HERO_VERSION = (() => {
+  try {
+    const h = crypto.createHash('sha256');
+    for (const n of ['hero-draw', 'hero-redeem', 'hero-relay']) {
+      for (const ext of ['.png', '-360.webp', '-720.webp']) {
+        h.update(fs.readFileSync(path.join(__dirname, 'public', `${n}${ext}`)));
+      }
+    }
+    return h.digest('hex').slice(0, 10);
+  } catch (e) { return '1'; }
+})();
+
+// Server-rendered language links (issue #14): real anchors with hreflang
+// so crawlers and no-JS visitors get language URLs; app.js only adds the
+// mobile <select> on top. The default language lives at /.
+const LANG_LINKS = [['en', 'EN'], ['ko', '한국어'], ['zh', '中文'], ['ja', '日本語'], ['es', 'ES']];
+function langLinksHtml(lang) {
+  const ordered = [...LANG_LINKS].sort((a, b) => (a[0] === DEFAULT_LANG ? -1 : b[0] === DEFAULT_LANG ? 1 : 0));
+  const links = ordered.map(([l, label]) => {
+    const href = l === DEFAULT_LANG ? '/' : `/?lang=${l}`;
+    const active = l === lang ? ' class="active" aria-current="true"' : '';
+    return `<a href="${href}" hreflang="${l}" lang="${l}" data-lang="${l}"${active}>${label}</a>`;
+  }).join('');
+  return `<div class="langs" id="langs" role="group" aria-label="Language">${links}</div>`;
+}
+// Relay links keep the current language (issue #14): ?lang= is added
+// unless the language is the target app's default, which lives at /.
+const RELAY_DEFAULT_LANGS = { muse: 'en', pickle: 'ko', vooy: 'ko', instinct: 'ko' };
+function relayLangUrl(key, url, lang) {
+  const base = url.replace(/\/+$/, '');
+  return lang === RELAY_DEFAULT_LANGS[key] ? `${base}/` : `${base}/?lang=${lang}`;
+}
+function hubLangUrl(lang) {
+  return lang === 'en' ? `${HUB_URL}/` : `${HUB_URL}/?lang=${lang}`;
 }
 
 function renderHtml(req, html, lang) {
@@ -200,10 +252,20 @@ function renderHtml(req, html, lang) {
     html = html.replace(/<ul class="facts" id="shortFacts">[\s\S]*?<\/ul>/,
       `<ul class="facts" id="shortFacts">${t.shortFacts.map((f) => `<li>${escHtml(f)}</li>`).join('')}</ul>`);
   }
+  if (t.carouselLabel) {
+    html = html.replace(/(<section class="carousel" id="carousel"[^>]*aria-label=")[^"]*(")/,
+      `$1${escAttr(t.carouselLabel)}$2`);
+  }
   if (Array.isArray(t.slides)) {
     const HERO_IMGS = ['hero-draw.png', 'hero-redeem.png', 'hero-relay.png'];
+    const heroPic = (i) => {
+      const base = HERO_IMGS[i].replace(/\.png$/, '');
+      const sizes = '(max-width: 560px) calc(100vw - 76px), 389px';
+      const prio = i === 0 ? 'fetchpriority="high"' : 'loading="lazy"';
+      return `<picture><source type="image/webp" srcset="/${base}-360.webp?v=${HERO_VERSION} 360w, /${base}-720.webp?v=${HERO_VERSION} 720w" sizes="${sizes}"><img class="hero-img" src="/${HERO_IMGS[i]}?v=${HERO_VERSION}" srcset="/${HERO_IMGS[i]}?v=${HERO_VERSION} 720w" sizes="${sizes}" alt="" width="720" height="450" decoding="async" ${prio}></picture>`;
+    };
     html = html.replace('<div class="slides" id="slides"></div>',
-      `<div class="slides" id="slides">${t.slides.map((s, i) => `<div class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${t.slides.length}"><img class="hero-img" src="/${HERO_IMGS[i]}" alt="" width="720" height="450"><div class="slide-text"><p class="slide-title">${escHtml(s.title)}</p><p>${escHtml(s.body)}</p><button class="btn car-cta" data-cta="${i}">${escHtml(s.cta)}</button></div></div>`).join('')}</div>`);
+      `<div class="slides" id="slides" data-hero-v="${HERO_VERSION}">${t.slides.map((s, i) => `<div class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${t.slides.length}">${heroPic(i)}<div class="slide-text"><p class="slide-title">${escHtml(s.title)}</p><p>${escHtml(s.body)}</p><button class="btn car-cta" data-cta="${i}">${escHtml(s.cta)}</button></div></div>`).join('')}</div>`);
   }
 
   html = ssrStatsPool(html, t, lang);
@@ -213,7 +275,7 @@ function renderHtml(req, html, lang) {
   }
   if (t.guide) {
     html = html.replace(/<div id="guideBody">[\s\S]*?<\/div>/,
-      `<div id="guideBody">${guideHtml(t.guide)}</div>`);
+      `<div id="guideBody">${guideHtml(t.guide, lang)}</div>`);
   }
   // The GTM snippet injects its own <noscript><iframe> before this runs,
   // so skip that one and localize the content noscript (issue #11).
@@ -264,12 +326,13 @@ function renderHtml(req, html, lang) {
 
   html = html
     .replace('<!--SEO-INJECT-->', seoTags(req, lang))
-    .replace('<!--HUB-TABS-->', hubTabsHtml('muse'))
-    .replace('<!--FOOTER-LINKS-->', footerLinksHtml('muse'))
+    .replace('<!--HUB-TABS-->', hubTabsHtml('muse', lang))
+    .replace('<!--FOOTER-LINKS-->', footerLinksHtml('muse', lang))
 
     .replace('href="/style.css"', `href="/style.css?v=${ASSET_VERSION}"`)
     .replace('src="/i18n.js"', `src="/i18n.js?v=${ASSET_VERSION}"`)
     .replace('src="/app.js"', `src="/app.js?v=${ASSET_VERSION}"`);
+  html = html.replace('<div class="langs" id="langs" role="group" aria-label="Language"></div>', langLinksHtml(lang));
   return html;
 }
 
@@ -296,15 +359,15 @@ function hubTabUrls() {
   } catch (e) { return HUB_DEFAULTS; }
 }
 const RELAY_NAMES = { muse: 'Muse', pickle: 'Pickle', vooy: 'Vooy', instinct: 'Instinct' };
-function hubTabsHtml(active) {
+function hubTabsHtml(active, lang) {
   const urls = hubTabUrls();
-  const tabs = Object.entries(urls).map(([k, v]) => `<a href="${escAttr(v)}"${k === active ? ' class="active"' : ''}>${RELAY_NAMES[k]}</a>`).join('');
-  return tabs + `<a href="${escAttr(HUB_URL)}">Relay Hub</a>`;
+  const tabs = Object.entries(urls).map(([k, v]) => `<a href="${escAttr(relayLangUrl(k, v, lang))}"${k === active ? ' class="active"' : ''}>${RELAY_NAMES[k]}</a>`).join('');
+  return tabs + `<a href="${escAttr(hubLangUrl(lang))}">Relay Hub</a>`;
 }
-function footerLinksHtml(active) {
+function footerLinksHtml(active, lang) {
   const urls = hubTabUrls();
-  const links = Object.entries(urls).map(([k, v]) => `<a href="${escAttr(v)}"${k === active ? ' class="active"' : ''}>${RELAY_NAMES[k]}</a>`).join('');
-  return links + `<a href="${escAttr(HUB_URL)}">Relay Hub</a>`;
+  const links = Object.entries(urls).map(([k, v]) => `<a href="${escAttr(relayLangUrl(k, v, lang))}"${k === active ? ' class="active"' : ''}>${RELAY_NAMES[k]}</a>`).join('');
+  return links + `<a href="${escAttr(hubLangUrl(lang))}">Relay Hub</a>`;
 }
 
 // GET / — serve index.html with SEO tags injected (if BASE_URL is set).
@@ -478,12 +541,27 @@ like a human visitor. Fake submissions may lead to IP restriction.
 
 ## Languages
 
-Korean, English, Spanish, Chinese, Japanese - auto-detected from the browser, overridable with ?lang= (ko, en, es, zh, ja).
+The URL sets the language. The browser language only shows a banner
+linking to the preferred language version.
+
+- [한국어](${base}${DEFAULT_LANG === 'ko' ? '/' : '/?lang=ko'})
+- [English](${base}${DEFAULT_LANG === 'en' ? '/' : '/?lang=en'})
+- [中文](${base}/?lang=zh)
+- [日本語](${base}/?lang=ja)
+- [Español](${base}/?lang=es)
 `;
   res.type('text/plain').send(txt);
 });
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), {
+  index: false,
+  setHeaders: (res, filePath) => {
+    // Versioned assets (?v=<hash>) never change under that URL.
+    if (res.req && res.req.query && res.req.query.v) {
+      res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    }
+  },
+}));
 
 // ---- store -------------------------------------------------------------
 function emptyDb() {
@@ -841,6 +919,28 @@ app.post('/api/report-exhausted', rateLimit('report'), (req, res) => {
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 initDb();
+
+
+// Branded 404 (issue #12): keep the 404 status, noindex, default
+// language, links home and to the hub. /api/ keeps JSON errors.
+app.use((req, res) => {
+  if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'not_found' });
+  const ko = DEFAULT_LANG === 'ko';
+  const title = ko ? '페이지를 찾을 수 없습니다' : 'Page not found';
+  const body = ko ? '주소가 바뀌었거나 삭제된 페이지입니다.' : 'The address may have changed, or the page may have been removed.';
+  const home = ko ? '홈으로 가기' : 'Go to the home page';
+  res.status(404).type('html').send(`<!DOCTYPE html>
+<html lang="${DEFAULT_LANG}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>404 — ${escHtml(title)} | ${escHtml(SITE_NAME)}</title>
+<style>body{margin:0;background:#f2f4f6;color:#191f28;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6}.wrap{max-width:640px;margin:0 auto;padding:64px 20px}.brand{font-weight:800;font-size:19px}h1{font-size:26px;margin:24px 0 8px}p{color:#4e5968}a{color:#0050d0;font-weight:700}.links{display:flex;gap:16px;flex-wrap:wrap;margin-top:20px}</style>
+</head>
+<body><div class="wrap"><div class="brand">${escHtml(SITE_NAME)}</div><h1>404 — ${escHtml(title)}</h1><p>${escHtml(body)}</p><div class="links"><a href="/">${escHtml(home)}</a><a href="${escAttr(hubLangUrl(DEFAULT_LANG))}">Relay Hub</a></div></div></body>
+</html>`);
+});
 
 const HOST = process.env.HOST || undefined;
 app.listen(PORT, HOST, () => {
