@@ -3,7 +3,7 @@
   --surface: #ffffff;
   --text: #191f28;
   --text2: #4e5968;
-  --dim: #6b7684;
+  --dim: #5f6b78;
   --accent: #3182f6;
   --accent-pressed: #1b64da;
   --accent-soft: #e8f3ff;
@@ -221,13 +221,14 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 
 /* Language suggestion banner (issue #10): shown when the browser or a
    stored choice differs from the page language; never auto-switches. */
-.lang-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--accent-soft); border-radius: 16px; padding: 6px 8px 6px 16px; margin-top: 12px; }
+.lang-banner { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: min(928px, calc(100vw - 32px)); z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--accent-soft); border: 1px solid var(--border); border-radius: 16px; padding: 6px 8px 6px 16px; box-shadow: 0 8px 24px rgba(25, 31, 40, 0.16); }
 .lang-banner a { font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .lang-banner button { border: 0; background: transparent; color: var(--text2); font-size: 20px; line-height: 1; cursor: pointer; min-width: 44px; min-height: 44px; }
 
 /* issue #14: language anchors, contrast, empty pool, carousel reserve */
 .langs a { text-decoration: none; display: inline-flex; align-items: center; }
 .lang-banner a { color: #0050d0; }
+.lang-banner a:focus-visible, .lang-banner button:focus-visible { outline: 3px solid #0050d0; outline-offset: 2px; border-radius: 8px; }
 .empty-notice { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 18px; text-align: center; }
 .empty-notice .empty-title { font-size: 16px; font-weight: 800; color: var(--text); margin: 0 0 6px; }
 .empty-notice p { margin: 6px 0; }
