@@ -1,0 +1,1 @@
+{"dependencies": {"express": "^4.19.2"}, "description": "Bird invite link relay \u2014 community pool for sharing Naver Bird invite links (random draw, shared server-side store).", "engines": {"node": ">=20"}, "license": "MIT", "main": "server.js", "name": "bird-code-relay", "scripts": {"start": "node server.js"}, "version": "1.0.0"}

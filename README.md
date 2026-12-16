@@ -1,12 +1,12 @@
 # relay-hub — Community Invite Relays
 
-One monorepo, four community invite relays plus a hub landing page. Each app is a self-contained
+One monorepo, five community invite relays plus a hub landing page. Each app is a self-contained
 Node + Express server with a shared server-side pool (JSON-file store).
 Draw a random invite, redeem it, confirm you used it, report exhausted
 ones, and leave your own code/link for the next person.
 
-> Pages for sharing invite codes and links for Muse, Pickle, Vooy and
-> Instinct. Codes/links added here are public. Rewards and deadlines
+> Pages for sharing invite codes and links for Muse, Pickle, Vooy,
+> Instinct and Naver Bird. Codes/links added here are public. Rewards and deadlines
 > follow each service's own policy.
 
 | App | Service | What you draw | Default port | Reward |
@@ -15,14 +15,17 @@ ones, and leave your own code/link for the next person.
 | [`apps/pickle/`](apps/pickle/) | Pickle | 8–12-char code / invite link | 3001 | Both sides get one full reset ticket (after phone verification) |
 | [`apps/vooy/`](apps/vooy/) | Vooy | `VY-XXXX-XXXX` code | 3002 | Bypasses the waitlist (enter during onboarding at vooy.com; no token reward confirmed) |
 | [`apps/instinct/`](apps/instinct/) | Instinct | Invite **link** (no codes exist) | 3003 | Private invite link (1 use by default); waitlist is the alternative |
-| [`apps/hub/`](apps/hub/) | Relay Hub (landing) | — (links only) | 3004 | Links all four relays; no pool of its own |
+| [`apps/bird/`](apps/bird/) | Naver Bird | Invite **link** `BIRD-XXXXXXXX` (1 person, 7-day expiry) | 3005 | Invitee skips the waitlist; inviter gets a usage-reset coupon per join |
+| [`apps/hub/`](apps/hub/) | Relay Hub (landing) | — (links only) | 3004 | Links all five relays; no pool of its own |
 
-All four share the same mechanics: random draw (never the code you already
-hold), confirm-used decrements remaining uses (0 = leaves the pool),
-cumulative exhausted reports (1st = deprioritised + warning badge,
-2nd = removed), get-a-new-code right after exhaustion, pool list in
-seed-stable random order, 10 at a time ("Load more +10"), search and sort,
-live stats, 5 languages (ko/en/zh/ja/es, auto-detected, `?lang=`), Toss-style
+All five share the same mechanics: random draw, confirm-used decrements
+remaining uses (0 = leaves the pool; Bird links are 1 use and expire
+about 7 days after registration, undrawn links drawn first), cumulative
+exhausted reports (1st = deprioritised + warning badge, then removed —
+2nd report for Bird, 3rd for the others), get-a-new-code right after
+exhaustion, masked pool list in seed-stable random order, 10 per page
+with numbered pagination and sort, live stats, 5 languages
+(ko/en/zh/ja/es, `?lang=`, browser language only shows a banner), Toss-style
 UI, favicon set + manifest, OG/Twitter cards, JSON-LD
 (WebSite/WebApplication/HowTo/FAQPage), robots.txt, sitemap.xml, llms.txt.
 
@@ -32,9 +35,9 @@ and its section is the most detailed.
 ## Run one app locally
 
 ```bash
-cd apps/muse        # or apps/pickle, apps/vooy, apps/instinct, apps/hub
+cd apps/muse        # or apps/pickle, apps/vooy, apps/instinct, apps/bird, apps/hub
 npm install
-npm start           # http://localhost:3000 (pickle 3001, vooy 3002, instinct 3003, hub 3004)
+npm start           # http://localhost:3000 (pickle 3001, vooy 3002, instinct 3003, hub 3004, bird 3005)
 ```
 
 `PORT` changes the port; `DATA_DIR` sets where `db.json` (the pool) lives

@@ -12,6 +12,7 @@ const RELAY_LINKS = [
   ['Pickle', 'https://pickle-code-relay.thishw.com/', 'ko'],
   ['Vooy', 'https://vooy-code-relay.thishw.com/', 'ko'],
   ['Instinct', 'https://instinct-code-relay.thishw.com/', 'ko'],
+  ['Bird', 'https://bird-code-relay.thishw.com/', 'ko'],
   ['Relay Hub', 'https://code-relay.thishw.com/', 'en'],
 ];
 let lang = 'en';

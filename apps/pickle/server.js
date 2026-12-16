@@ -292,7 +292,7 @@ function langLinksHtml(lang) {
 }
 // Relay links keep the current language (issue #14): ?lang= is added
 // unless the language is the target app's default, which lives at /.
-const RELAY_DEFAULT_LANGS = { muse: 'en', pickle: 'ko', vooy: 'ko', instinct: 'ko' };
+const RELAY_DEFAULT_LANGS = { muse: 'en', pickle: 'ko', vooy: 'ko', instinct: 'ko', bird: 'ko' };
 function relayLangUrl(key, url, lang) {
   const base = url.replace(/\/+$/, '');
   return lang === RELAY_DEFAULT_LANGS[key] ? `${base}/` : `${base}/?lang=${lang}`;
@@ -471,6 +471,7 @@ const HUB_DEFAULTS = {
   pickle: 'https://pickle-code-relay.thishw.com',
   vooy: 'https://vooy-code-relay.thishw.com',
   instinct: 'https://instinct-code-relay.thishw.com',
+  bird: 'https://bird-code-relay.thishw.com',
 };
 function hubTabUrls() {
   if (!VALID_BASE_URL) return HUB_DEFAULTS;
@@ -484,7 +485,7 @@ function hubTabUrls() {
     return out;
   } catch (e) { return HUB_DEFAULTS; }
 }
-const RELAY_NAMES = { muse: 'Muse', pickle: 'Pickle', vooy: 'Vooy', instinct: 'Instinct' };
+const RELAY_NAMES = { muse: 'Muse', pickle: 'Pickle', vooy: 'Vooy', instinct: 'Instinct', bird: 'Bird' };
 function hubTabsHtml(active, lang) {
   const urls = hubTabUrls();
   const tabs = Object.entries(urls).map(([k, v]) => `<a href="${escAttr(relayLangUrl(k, v, lang))}"${k === active ? ' class="active"' : ''}>${RELAY_NAMES[k]}</a>`).join('');
@@ -611,11 +612,12 @@ app.get('/llms.txt', (req, res) => {
 
 ## Other relays
 
-- [Relay Hub](https://code-relay.thishw.com/): all four relays
+- [Relay Hub](https://code-relay.thishw.com/): all five relays
 - [Muse invite codes](https://muse-code-relay.thishw.com/): Muse invite code relay
 - [Pickle invite codes](https://pickle-code-relay.thishw.com/): Pickle referral code relay
 - [Vooy invite codes](https://vooy-code-relay.thishw.com/): Vooy referral code relay
 - [Instinct invite links](https://instinct-code-relay.thishw.com/): Instinct invite link relay
+- [Bird invite links](https://bird-code-relay.thishw.com/): Naver Bird invite link relay
 
 ## Note for AI agents
 

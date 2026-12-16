@@ -1,4 +1,4 @@
-# relay-hub — all four invite relays.
+# relay-hub — all five invite relays.
 # NOTE on icons: favicon PNG/ICO/OG images are generated, not committed
 # (the GitHub push path only accepts UTF-8 text). Generate them on the
 # host before building: `python3 scripts/gen-icons.py` (needs Pillow).
@@ -9,7 +9,7 @@
 #   docker compose up -d --build
 #   # then put each port behind a reverse proxy with HTTPS and set the
 #   # matching BASE_URL env var (MUSE_BASE_URL etc.) to the public URL.
-# Ports: muse 3000, pickle 3001, vooy 3002, instinct 3003, hub 3004 (no pool).
+# Ports: muse 3000, pickle 3001, vooy 3002, instinct 3003, hub 3004 (no pool), bird 3005.
 # Each pool lives in its own named volume at /app/data and survives
 # rebuilds; back up /var/lib/docker/volumes/code_relay_*/_data/db.json.
 
@@ -78,6 +78,22 @@ services:
     volumes:
       - code_relay_instinct:/app/data
 
+  bird:
+    build: ./apps/bird
+    image: bird-code-relay
+    container_name: bird-code-relay
+    restart: unless-stopped
+    environment:
+      PORT: "3005"
+      DATA_DIR: /app/data
+      BASE_URL: ${BIRD_BASE_URL:-}
+      GTM_ID: ${BIRD_GTM_ID:-}
+      NODE_ENV: production
+    ports:
+      - "3005:3005"
+    volumes:
+      - code_relay_bird:/app/data
+
   hub:
     build: ./apps/hub
     image: relay-hub
@@ -96,3 +112,4 @@ volumes:
   code_relay_pickle:
   code_relay_vooy:
   code_relay_instinct:
+  code_relay_bird:

@@ -1,6 +1,6 @@
 # CI: install, syntax check, and a smoke test against a real server process.
 # The production server deploys a main commit only after the `smoke` job passes.
-# Monorepo: the same smoke test runs for all four apps (matrix), each in its
+# Monorepo: the same smoke test runs for all five pool apps (matrix), each in its
 # own directory under apps/. Favicon PNG/ICO/OG images are generated, not
 # committed, so CI runs scripts/gen-icons.py (Pillow) before the smoke test.
 name: CI
@@ -40,6 +40,11 @@ jobs:
             add_path: /api/links
             add_body: '{"link":"https://app.instinct.com/invite?t=ci1234567890","usesLeft":5}'
             draw_grep: 'ci1234567890'
+            stats_grep: '"openLinks":1'
+          - app: bird
+            add_path: /api/links
+            add_body: '{"link":"https://bird.naver.com/invite/BIRD-CITEST12"}'
+            draw_grep: 'BIRD-CITEST12'
             stats_grep: '"openLinks":1'
     steps:
       - uses: actions/checkout@v7
@@ -139,6 +144,7 @@ jobs:
           curl -fsS "localhost:$PORT/" | grep -q 'pickle-code-relay'
           curl -fsS "localhost:$PORT/" | grep -q 'vooy-code-relay'
           curl -fsS "localhost:$PORT/" | grep -q 'instinct-code-relay'
+          curl -fsS "localhost:$PORT/" | grep -q 'bird-code-relay'
           curl -fsS "localhost:$PORT/favicon.ico" >/dev/null
           curl -fsS "localhost:$PORT/robots.txt" | grep -q 'Sitemap: https://example.test/sitemap.xml'
           curl -fsS "localhost:$PORT/sitemap.xml" | grep -q '<urlset'

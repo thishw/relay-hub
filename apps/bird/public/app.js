@@ -1,0 +1,436 @@
+// Bird Code Relay — client. All pool state lives on the server (/api/*);
+// only the language choice and the pagination seed live in the browser.
+//
+// Naver Bird invites are LINKS (bird.naver.com/invite/BIRD-XXXXXXXX), one
+// person per link, valid 7 days from creation. Pool links are masked in
+// list responses; the full link is revealed one at a time (draw, or
+// copy/open on a pool row).
+const I18N = window.I18N;
+const LANGS = [['ko', '한국어'], ['en', 'EN'], ['zh', '中文'], ['ja', '日本語'], ['es', 'ES']];
+const DEFAULT_LANG = 'ko'; // lives at / (no ?lang=)
+const PAGE_SIZE = 10;
+// Third element: that app's default language (lives at /, no ?lang=).
+const RELAY_LINKS = [
+  ['Muse', 'https://muse-code-relay.thishw.com/', 'en'],
+  ['Pickle', 'https://pickle-code-relay.thishw.com/', 'ko'],
+  ['Vooy', 'https://vooy-code-relay.thishw.com/', 'ko'],
+  ['Instinct', 'https://instinct-code-relay.thishw.com/', 'ko'],
+  ['Bird', 'https://bird-code-relay.thishw.com/', 'ko'],
+  ['Relay Hub', 'https://code-relay.thishw.com/', 'en'],
+];
+let lang = 'ko';
+let t = I18N.ko;
+let current = null; // drawn link object (full link)
+let poolPage = 1;
+let poolTotal = 0;
+let poolSeed = sessionStorage.getItem('relay-seed') || (Math.random().toString(36).slice(2) + Date.now().toString(36));
+sessionStorage.setItem('relay-seed', poolSeed);
+let poolSort = 'random';
+let slideIdx = 0;
+let slideTimer = null;
+const formTs = Date.now(); // form-render time, sent with add/report (min fill time)
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Geometric bird mark in Naver green — an original simple motif, not
+// official artwork (header + carousel + empty-pool state).
+const MARK_SVG = '<svg viewBox="0 0 48 48" role="img" aria-label="Bird Code Relay"><circle cx="24" cy="24" r="22" fill="#03c75a"/><ellipse cx="22" cy="29" rx="11" ry="8.5" fill="#ffffff" transform="rotate(-18 22 29)"/><circle cx="31" cy="19" r="6.5" fill="#ffffff"/><path d="M36.5 17.5 L43 20 L36.5 22.5 Z" fill="#ffb020"/><circle cx="32.5" cy="18" r="1.6" fill="#191f28"/><path d="M15 27 Q21 21 27 26 Q21 31 15 27 Z" fill="#03c75a" opacity="0.55"/><path d="M12 33 L6 38 L14 37 Z" fill="#ffffff"/></svg>';
+
+// Issue #10: the page language is fixed by the server (?lang=, or the app
+// default at /). Browser language and any stored preference never
+// re-render the page in another language; they only get a banner link to
+// ?lang=<preferred>, so crawlers index exactly what the URL declares.
+// The choice key is written only on an explicit language pick (the old
+// auto-written key is ignored).
+const LANG_CHOICE_KEY = 'relay-lang-choice';
+function pageLang() {
+  const url = new URLSearchParams(location.search).get('lang');
+  if (url && I18N[url]) return url;
+  const doc = (document.documentElement.lang || '').slice(0, 2).toLowerCase();
+  return I18N[doc] ? doc : 'ko';
+}
+function goLang(l) {
+  localStorage.setItem(LANG_CHOICE_KEY, l);
+  const u = new URL(location.href);
+  // Default language lives at / — drop the parameter instead of
+  // bouncing through the server's 301 (issue #14).
+  if (l === DEFAULT_LANG) u.searchParams.delete('lang');
+  else u.searchParams.set('lang', l);
+  location.href = u.toString();
+}
+const LANG_BANNER = { en: 'View this page in English', ko: '한국어로 보기', zh: '用中文查看此页', ja: '日本語でこのページを見る', es: 'Ver esta página en español' };
+function showLangBanner() {
+  const current = pageLang();
+  const stored = localStorage.getItem(LANG_CHOICE_KEY);
+  const nav = (navigator.language || '').slice(0, 2).toLowerCase();
+  const preferred = stored && I18N[stored] ? stored : (I18N[nav] ? nav : null);
+  if (!preferred || preferred === current) return;
+  if (sessionStorage.getItem('lang-banner-dismissed') === preferred) return;
+  const u = new URL(location.href);
+  if (preferred === DEFAULT_LANG) u.searchParams.delete('lang');
+  else u.searchParams.set('lang', preferred);
+  const banner = document.createElement('div');
+  banner.className = 'lang-banner';
+  banner.setAttribute('role', 'region');
+  banner.setAttribute('aria-label', 'Language');
+  banner.innerHTML = `<a href="${esc(u.pathname + u.search)}" hreflang="${preferred}" lang="${preferred}">${esc(LANG_BANNER[preferred])}</a><button type="button" aria-label="Close">&times;</button>`;
+  banner.querySelector('a').addEventListener('click', () => {
+    localStorage.setItem(LANG_CHOICE_KEY, preferred);
+    track('language_banner_click', { language: preferred });
+  });
+  banner.querySelector('button').addEventListener('click', () => {
+    sessionStorage.setItem('lang-banner-dismissed', preferred);
+    banner.remove();
+  });
+  const header = document.querySelector('header.top');
+  if (header) header.after(banner);
+}
+// Analytics: GTM dataLayer, shared user_interaction schema (issue #3).
+// Always push all four keys (GTM remembers previous values). Never put
+// invite codes, links, or other user input in the label.
+const SITE_KEY = 'code_relay_bird';
+function track(action, params) {
+  const p = params || {};
+  const label = Object.keys(p).sort().map((k) => `${k}:${p[k]}`).join('|');
+  const head = action.split('_')[0];
+  (window.dataLayer = window.dataLayer || []).push({
+    event: 'user_interaction',
+    interaction_category: head === 'code' || head === 'link' ? head : 'nav',
+    interaction_action: action,
+    interaction_label: label,
+    site_key: SITE_KEY,
+  });
+}
+function setLang(l) {
+  lang = l; t = I18N[l];
+  document.documentElement.lang = l;
+  document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (t[k]) el.textContent = t[k]; });
+  document.querySelectorAll('[data-i18n-ph]').forEach((el) => { const k = el.dataset.i18nPh; if (t[k]) el.placeholder = t[k]; });
+  document.querySelectorAll('#langs a').forEach((b) => b.classList.toggle('active', b.dataset.lang === l));
+  const sel = $('langSelect'); if (sel) sel.value = l;
+  renderCarousel(); renderFaq(); renderShortFacts(); renderGuide(); updateDrawnBox();
+  loadPool(1);
+}
+function toast(msg) {
+  const el = $('toast'); el.textContent = msg; el.hidden = false;
+  clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 3200);
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// 503 busy handling (issue #2): nginx returns 503 {"error":"busy",
+// "retryAfter":10} when overloaded. Nothing was applied server-side.
+// GET: retry once after retryAfter seconds. POST: never auto-retry —
+// tell the user to press again. The raw English "busy" is never shown.
+// 429 rate_limited gets a localized message too.
+async function api(path, opts, _retried) {
+  const method = (opts && opts.method) || 'GET';
+  const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...(opts || {}) });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 503 && data.error === 'busy') {
+    const retryAfter = Math.min(Math.max(parseInt(data.retryAfter, 10) || parseInt(res.headers.get('Retry-After'), 10) || 10, 1), 30);
+    if (method === 'GET' && !_retried) {
+      await sleep(retryAfter * 1000);
+      return api(path, opts, true);
+    }
+    throw new Error(method === 'GET' ? t.busy : t.busyPressAgain);
+  }
+  if (!res.ok) {
+    const err = new Error(
+      data.error === 'rate_limited' ? t.rateLimited
+      : data.error === 'duplicate_link' ? t.duplicateLink
+      : data.error === 'invalid_link' ? t.invalidLink
+      : (data.error || t.serverError));
+    err.code = data.error;
+    throw err;
+  }
+  return data;
+}
+
+// ---- carousel: chat bubbles with the bird mark ----
+function chatHTML(chat) {
+  return `<div class="chat-wrap"><div class="chat-head"><span class="mark">${MARK_SVG}</span><span>Bird</span></div>` +
+    chat.map(([side, text, kind]) => `<div class="bubble ${side}${kind === 'link' ? ' link-bubble' : ''}">${esc(text)}</div>`).join('') +
+    `</div>`;
+}
+function renderCarousel() {
+  if (t.carouselLabel) $('carousel').setAttribute('aria-label', t.carouselLabel);
+  const slides = $('slides');
+  slides.innerHTML = t.slides.map((s, i) => `<div class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} / 3">${chatHTML(s.chat)}<p class="slide-title">${esc(s.title)}</p><p>${esc(s.body)}</p><button class="btn car-cta" data-cta="${i}">${esc(s.cta)}</button></div>`).join('');
+  $('dots').innerHTML = t.slides.map((_, i) => `<button data-dot="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
+  slides.querySelectorAll('[data-cta]').forEach((b) => b.addEventListener('click', () => {
+    const i = +b.dataset.cta;
+    if (i === 0) { $('drawCard').scrollIntoView({ behavior: 'smooth' }); drawLink(); }
+    if (i === 1) { track('join_click', { location: 'carousel' }); window.open(current ? current.link : 'https://bird.naver.com', '_blank', 'noopener'); }
+    if (i === 2) $('addCard').scrollIntoView({ behavior: 'smooth' });
+  }));
+  $('dots').querySelectorAll('[data-dot]').forEach((b) => b.addEventListener('click', () => goSlide(+b.dataset.dot)));
+  goSlide(slideIdx);
+}
+function goSlide(i) {
+  slideIdx = (i + t.slides.length) % t.slides.length;
+  $('slides').style.transform = `translateX(-${slideIdx * 100}%)`;
+  document.querySelectorAll('#dots button').forEach((b, j) => b.classList.toggle('active', j === slideIdx));
+  clearInterval(slideTimer);
+  slideTimer = setInterval(() => goSlide(slideIdx + 1), 5000);
+}
+function renderShortFacts() {
+  const el = $('shortFacts');
+  if (!el || !t.shortFacts) return;
+  el.innerHTML = t.shortFacts.map((f) => `<li>${esc(f)}</li>`).join('');
+}
+function renderFaq() {
+  $('faqList').innerHTML = t.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+}
+function renderGuide() {
+  const el = $('guideBody');
+  if (!el || !t.guide) return;
+  const g = t.guide;
+  const paras = (arr) => (arr || []).map((p) => `<p>${esc(p)}</p>`).join('');
+  const links = RELAY_LINKS.map(([n, u, d]) => `<li><a href="${u}${lang === d ? '' : '?lang=' + lang}">${n}</a></li>`).join('');
+  el.innerHTML = paras(g.intro)
+    + `<h3>${esc(g.stepsTitle)}</h3><ol class="guide-steps">${g.steps.map(([n, s]) => `<li><strong>${esc(n)}</strong> ${esc(s)}</li>`).join('')}</ol>`
+    + `<h3>${esc(g.exhaustedTitle)}</h3>${paras(g.exhausted)}`
+    + `<h3>${esc(g.poolTitle)}</h3>${paras(g.pool)}`
+    + `<h3>${esc(g.shareTitle)}</h3>${paras(g.share)}`
+    + `<p>${esc(g.linksIntro)}</p><ul class="guide-links">${links}</ul>`;
+}
+
+// Accept a full Bird invite link or just BIRD-XXXXXXXX; returns the
+// trimmed value or '' (the server validates and canonicalises).
+function extractLink(v) {
+  const u = String(v || '').trim();
+  if (/^BIRD-[A-Za-z0-9]{8}$/i.test(u)) return u.toUpperCase();
+  return /^(https?:\/\/)?bird\.naver\.com\/invite\/BIRD-[A-Za-z0-9]{8}\/?(\?\S*)?$/i.test(u) ? u : '';
+}
+
+// ---- stats / pool (numbered pagination, masked links) ----
+async function loadStats() {
+  try {
+    const s = await api('/api/stats');
+    $('stOpen').textContent = s.openLinks ?? s.openCodes; $('stUses').textContent = s.remainingUses;
+    $('stShared').textContent = s.sharedLinks ?? s.sharedCodes; $('stJoins').textContent = s.confirmedJoins;
+  } catch (e) { /* stats are best-effort */ }
+}
+function poolRow(c) {
+  return `<div class="pool-item"><div class="pool-row1"><a class="pool-link" href="#" target="_blank" rel="noopener" data-open-id="${c.id}" data-link-for="${c.id}">${esc(c.link)}</a>${c.deprioritised ? ` <span class="badge">${esc(t.reported)}</span>` : ''}${c.drawn ? ` <span class="badge drawn">${esc(t.drawnBadge)}</span>` : ''}<span class="uses">${esc(t.usesLeft(c.usesLeft))}</span></div><div class="pool-row2"><span class="meta">${new Date(c.createdAt).toLocaleDateString(lang)}</span><span class="pool-actions"><button class="copy-btn" data-copy-id="${c.id}">${esc(t.copyBtn)}</button><button class="report-btn" data-report="${c.id}">${esc(t.reportBtn)}</button></span></div></div>`;
+}
+function pageNumbers(page, pages) {
+  // Compact: 1 … p-1 p p+1 … last
+  const out = [];
+  for (let p = 1; p <= pages; p++) {
+    if (p === 1 || p === pages || Math.abs(p - page) <= 1) out.push(p);
+    else if (out[out.length - 1] !== '…') out.push('…');
+  }
+  return out;
+}
+function renderPagination() {
+  const pages = Math.max(1, Math.ceil(poolTotal / PAGE_SIZE));
+  const nav = $('pagination');
+  if (pages <= 1) { nav.innerHTML = ''; return; }
+  const btn = (label, page, opts) => {
+    const o = opts || {};
+    return `<button type="button" class="page-btn${o.active ? ' active' : ''}" data-page="${page}"${o.disabled ? ' disabled' : ''}${o.active ? ' aria-current="page"' : ''}>${label}</button>`;
+  };
+  nav.innerHTML = btn(esc(t.prevPage), poolPage - 1, { disabled: poolPage <= 1 })
+    + pageNumbers(poolPage, pages).map((p) => (p === '…'
+      ? '<span class="page-ellipsis" aria-hidden="true">…</span>'
+      : btn(String(p), p, { active: p === poolPage }))).join('')
+    + btn(esc(t.nextPage), poolPage + 1, { disabled: poolPage >= pages });
+  nav.querySelectorAll('[data-page]').forEach((b) => b.addEventListener('click', () => {
+    const p = +b.dataset.page;
+    if (p < 1 || p > pages || p === poolPage) return;
+    loadPool(p);
+    $('poolCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+}
+async function loadPool(page) {
+  poolPage = Math.max(1, page || 1);
+  const list = $('poolList');
+  // Server-rendered first page (data-ssr) or a previously loaded page:
+  // keep it on screen while refreshing, and keep it if the refresh
+  // fails — never replace real content with a server-error message
+  // (issue #8). Skeleton/error states are only for an empty list.
+  const hasContent = list.dataset.ssr === '1' || !!list.querySelector('.pool-item');
+  if (!hasContent) list.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
+  else list.setAttribute('aria-busy', 'true');
+  try {
+    const offset = (poolPage - 1) * PAGE_SIZE;
+    const d = await api(`/api/pool?offset=${offset}&limit=${PAGE_SIZE}&sort=${poolSort}&seed=${poolSeed}`);
+    poolTotal = d.total;
+    $('poolTotal').textContent = `${d.total} · ${t.statUses}`;
+    list.innerHTML = d.codes.length
+      ? d.codes.map(poolRow).join('')
+      : `<div class="empty-notice" role="status"><p class="empty-title">${esc(t.emptyTitle || t.emptyPool)}</p><p>${esc(t.emptyShare || '')}</p><p><a href="https://bird.naver.com" target="_blank" rel="noopener">${esc(t.emptyOfficial || '')}</a></p></div>`;
+    list.dataset.ssr = '1';
+    renderPagination();
+    bindPoolButtons();
+  } catch (e) {
+    if (!hasContent) list.innerHTML = `<p class="muted">${esc(e.message || t.serverError)}</p>`;
+  } finally {
+    list.removeAttribute('aria-busy');
+  }
+}
+async function revealLink(id) {
+  const d = await api(`/api/codes/${id}/copy`, { method: 'POST', body: '{}' });
+  const full = (d.link || d.code).link;
+  const a = document.querySelector(`[data-link-for="${id}"]`);
+  if (a) { a.textContent = full; a.href = full; a.dataset.revealed = '1'; }
+  return full;
+}
+function bindPoolButtons() {
+  document.querySelectorAll('[data-report]').forEach((b) => b.addEventListener('click', async () => {
+    if (!confirm(t.confirmReport)) return;
+    try {
+      const d = await api('/api/report-exhausted', { method: 'POST', body: JSON.stringify({ id: b.dataset.report, website: $('hpField').value, formTs }) });
+      track('link_report', { location: 'pool', exhausted: !!d.exhausted });
+      toast(d.already ? t.alreadyReported : (d.exhausted ? t.reported2 : t.reported1));
+      loadStats(); loadPool(poolPage);
+    } catch (e) { toast(e.message); }
+  }));
+  document.querySelectorAll('[data-copy-id]').forEach((b) => b.addEventListener('click', async () => {
+    try {
+      const full = await revealLink(b.dataset.copyId);
+      track('link_copy', { location: 'pool' });
+      await copyText(full);
+      toast(t.copied);
+    } catch (e) { toast(e.message); }
+  }));
+  // Masked link click: reveal, then open (as before). Once revealed the
+  // anchor carries the full href and opens normally.
+  document.querySelectorAll('[data-open-id]').forEach((a) => a.addEventListener('click', async (e) => {
+    if (a.dataset.revealed) return;
+    e.preventDefault();
+    const win = window.open('about:blank', '_blank');
+    try {
+      const full = await revealLink(a.dataset.openId);
+      track('join_click', { location: 'pool' });
+      if (win) { win.opener = null; win.location = full; }
+      else window.open(full, '_blank', 'noopener');
+    } catch (err) { if (win) win.close(); toast(err.message); }
+  }));
+}
+async function copyText(val) {
+  try { await navigator.clipboard.writeText(val); }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = val; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+  }
+}
+
+// ---- draw flow ----
+function updateDrawnBox() {
+  $('drawnBox').hidden = !current;
+  if (!current) return;
+  const a = $('drawnLink');
+  a.textContent = current.link;
+  a.href = current.link;
+  $('drawnUses').textContent = t.usesLeft(current.usesLeft);
+  $('drawnWarn').innerHTML = current.deprioritised ? `<span class="warn-badge">${esc(t.reported)}</span>` : '';
+}
+async function drawLink(excludeId) {
+  try {
+    const d = await api('/api/draw', { method: 'POST', body: JSON.stringify({ excludeId: excludeId || (current && current.id) || null }) });
+    const picked = d.link || d.code;
+    if (!picked) { track('link_draw', { result: 'empty' }); toast(t.noCode); return; }
+    track('link_draw', { result: 'ok' });
+    current = picked; updateDrawnBox();
+    $('drawnBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (e) { toast(e.message); }
+}
+async function refreshStatsAndPool() { await loadStats(); await loadPool(poolPage); }
+// Merge a masked server response into the drawn link (keep the full link).
+function mergeDrawn(d) {
+  const entry = d.link || d.code;
+  if (d.exhausted) { current = null; }
+  else if (current && entry) {
+    current = { ...current, usesLeft: entry.usesLeft, deprioritised: entry.deprioritised, reports: entry.reports };
+  }
+  updateDrawnBox();
+}
+
+// ---- events ----
+$('drawBtn').addEventListener('click', () => drawLink());
+$('newCodeBtn').addEventListener('click', () => drawLink(current && current.id));
+$('copyBtn').addEventListener('click', async () => {
+  if (!current) return;
+  track('link_copy');
+  await copyText(current.link);
+  toast(t.copied);
+});
+$('joinBtn').addEventListener('click', () => { track('join_click', { location: 'drawn_box' }); window.open(current ? current.link : 'https://bird.naver.com', '_blank', 'noopener'); });
+$('confirmBtn').addEventListener('click', async () => {
+  if (!current || !confirm(t.confirmUse)) return;
+  try {
+    const d = await api('/api/confirm-used', { method: 'POST', body: JSON.stringify({ id: current.id }) });
+    track('link_confirm', { exhausted: !!d.exhausted });
+    toast(d.exhausted ? t.exhaustedNow : t.confirmed);
+    mergeDrawn(d);
+    refreshStatsAndPool();
+  } catch (e) { toast(e.message); }
+});
+$('reportBtn').addEventListener('click', async () => {
+  if (!current || !confirm(t.confirmReport)) return;
+  try {
+    const d = await api('/api/report-exhausted', { method: 'POST', body: JSON.stringify({ id: current.id, website: $('hpField').value, formTs }) });
+    track('link_report', { location: 'drawn_box', exhausted: !!d.exhausted });
+    toast(d.already ? t.alreadyReported : (d.exhausted ? t.reported2 : t.reported1));
+    mergeDrawn(d);
+    refreshStatsAndPool();
+  } catch (e) { toast(e.message); }
+});
+$('addForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const link = extractLink($('newCode').value);
+  if (!link) { toast(t.invalidLink); return; }
+  try {
+    const d = await api('/api/links', { method: 'POST', body: JSON.stringify({ link, website: $('hpField').value, formTs }) });
+    track('link_add', { restored: !!d.restored });
+    toast(t.added); $('newCode').value = '';
+    refreshStatsAndPool();
+  } catch (err) { toast(err.message); }
+});
+$('poolSort').addEventListener('change', (e) => { poolSort = e.target.value; loadPool(1); });
+$('carPrev').addEventListener('click', () => goSlide(slideIdx - 1));
+$('carNext').addEventListener('click', () => goSlide(slideIdx + 1));
+// swipe
+let touchX = null;
+$('carousel').addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+$('carousel').addEventListener('touchend', (e) => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 40) goSlide(slideIdx + (dx < 0 ? 1 : -1));
+  touchX = null;
+}, { passive: true });
+
+// ---- init ----
+$('logoMark').innerHTML = MARK_SVG;
+// Language links are server-rendered anchors (issue #14); only add the
+// mobile select here. Fallback anchors if the page was opened statically.
+if (!$('langs').querySelector('a[hreflang]')) {
+  $('langs').innerHTML = LANGS.map(([l, label]) => `<a href="${l === DEFAULT_LANG ? '/' : '/?lang=' + l}" hreflang="${l}" lang="${l}" data-lang="${l}">${label}</a>`).join('');
+}
+// The select is server-rendered inside #langs (issue #14, CLS); only
+// build it here when serving the static file without the server.
+if (!$('langSelect')) {
+  $('langs').insertAdjacentHTML('beforeend',
+    `<select id="langSelect" class="lang-select" aria-label="Language">${LANGS.map(([l, label]) => `<option value="${l}">${label}</option>`).join('')}</select>`);
+}
+document.querySelectorAll('#langs a').forEach((a) => a.addEventListener('click', () => {
+  localStorage.setItem(LANG_CHOICE_KEY, a.dataset.lang);
+  track('language_change', { language: a.dataset.lang });
+}));
+$('langSelect').addEventListener('change', (e) => {
+  track('language_change', { language: e.target.value });
+  goLang(e.target.value);
+});
+// Bind the server-rendered pool rows first, so copy/report work
+// even if the first /api/pool refresh fails (issue #8); loadPool
+// rebinds the fresh rows it renders.
+bindPoolButtons();
+setLang(pageLang());
+showLangBanner();
+// Keep the active relay tab visible in the scrollable top bar.
+document.querySelector('.topbar .hubtabs a.active')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+loadStats();

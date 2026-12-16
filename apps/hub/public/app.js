@@ -2,10 +2,10 @@
 const I18N = window.I18N;
 const LANGS = [['en', 'EN'], ['ko', '한국어'], ['zh', '中文'], ['ja', '日本語'], ['es', 'ES']];
 const DEFAULT_LANG = 'en'; // lives at / (no ?lang=)
-const LINKS = { muse: '{{MUSE_URL}}/', pickle: '{{PICKLE_URL}}/', vooy: '{{VOOY_URL}}/', instinct: '{{INSTINCT_URL}}/' };
+const LINKS = { muse: '{{MUSE_URL}}/', pickle: '{{PICKLE_URL}}/', vooy: '{{VOOY_URL}}/', instinct: '{{INSTINCT_URL}}/', bird: '{{BIRD_URL}}/' };
 // Server replaces {{*_URL}} placeholders before serving; if this file is
 // opened statically, fall back to the thishw.com subdomains.
-const FALLBACK = { muse: 'https://muse-code-relay.thishw.com/', pickle: 'https://pickle-code-relay.thishw.com/', vooy: 'https://vooy-code-relay.thishw.com/', instinct: 'https://instinct-code-relay.thishw.com/' };
+const FALLBACK = { muse: 'https://muse-code-relay.thishw.com/', pickle: 'https://pickle-code-relay.thishw.com/', vooy: 'https://vooy-code-relay.thishw.com/', instinct: 'https://instinct-code-relay.thishw.com/', bird: 'https://bird-code-relay.thishw.com/' };
 // Analytics: GTM dataLayer, shared user_interaction schema (issue #3).
 // Never put invite codes, links, or other user input in the label.
 const SITE_KEY = 'code_relay_hub';
@@ -21,7 +21,7 @@ function track(action, params) {
     site_key: SITE_KEY,
   });
 }
-const RELAY_DEFAULT_LANGS = { muse: 'en', pickle: 'ko', vooy: 'ko', instinct: 'ko' };
+const RELAY_DEFAULT_LANGS = { muse: 'en', pickle: 'ko', vooy: 'ko', instinct: 'ko', bird: 'ko' };
 let currentLang = 'en';
 function linkFor(k) {
   const v = LINKS[k];

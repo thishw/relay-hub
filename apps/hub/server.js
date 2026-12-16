@@ -86,6 +86,7 @@ const HUB_DEFAULTS = {
   pickle: 'https://pickle-code-relay.thishw.com',
   vooy: 'https://vooy-code-relay.thishw.com',
   instinct: 'https://instinct-code-relay.thishw.com',
+  bird: 'https://bird-code-relay.thishw.com',
 };
 function relayUrls() {
   if (!VALID_BASE_URL) return HUB_DEFAULTS;
@@ -175,7 +176,7 @@ function langLinksHtml(lang) {
 }
 // Relay links keep the current language (issue #14): ?lang= is added
 // unless the language is the target app's default, which lives at /.
-const RELAY_DEFAULT_LANGS = { muse: 'en', pickle: 'ko', vooy: 'ko', instinct: 'ko' };
+const RELAY_DEFAULT_LANGS = { muse: 'en', pickle: 'ko', vooy: 'ko', instinct: 'ko', bird: 'ko' };
 function relayLangUrl(key, url, lang) {
   const base = url.replace(/\/+$/, '');
   return lang === RELAY_DEFAULT_LANGS[key] ? `${base}/` : `${base}/?lang=${lang}`;
@@ -346,7 +347,7 @@ app.get('/llms.txt', (req, res) => {
   const urls = relayUrls();
   res.type('text/plain').send(`# Relay Hub
 
-> One landing page for four community invite relays: Muse, Pickle, Vooy and Instinct.
+> One landing page for five community invite relays: Muse, Pickle, Vooy, Instinct and Bird.
 > Each relay is a page for sharing that service's invite codes or links. Draw one at random,
 > redeem it on the real service, and share your own with the next person.
 
@@ -356,14 +357,16 @@ app.get('/llms.txt', (req, res) => {
 - [Pickle](${urls.pickle}/): 8-12-char code / invite link; both sides get one full reset ticket for the daily usage limit, after app install and Korean phone verification.
 - [Vooy](${urls.vooy}/): VY-XXXX-XXXX code; enter during onboarding to bypass the waitlist.
 - [Instinct](${urls.instinct}/): invite links only (no codes); usually 1 use.
+- [Bird](${urls.bird}/): Naver Bird invite links; 1 person per link, 7-day expiry; invitee skips the waitlist, inviter gets a usage-reset coupon.
 
 ## Links
 
-- [Relay Hub](${base}/): all four relays
+- [Relay Hub](${base}/): all five relays
 - [Muse](${urls.muse}/): Muse invite codes
 - [Pickle](${urls.pickle}/): Pickle invite codes
 - [Vooy](${urls.vooy}/): Vooy invite codes
 - [Instinct](${urls.instinct}/): Instinct invite links
+- [Bird](${urls.bird}/): Naver Bird invite links
 
 ## Languages
 

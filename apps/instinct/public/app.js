@@ -16,6 +16,7 @@ const RELAY_LINKS = [
   ['Pickle', 'https://pickle-code-relay.thishw.com/', 'ko'],
   ['Vooy', 'https://vooy-code-relay.thishw.com/', 'ko'],
   ['Instinct', 'https://instinct-code-relay.thishw.com/', 'ko'],
+  ['Bird', 'https://bird-code-relay.thishw.com/', 'ko'],
   ['Relay Hub', 'https://code-relay.thishw.com/', 'en'],
 ];
 let lang = 'ko';
@@ -266,6 +267,13 @@ async function loadPool(page) {
   } finally {
     list.removeAttribute('aria-busy');
   }
+}
+async function revealLink(id) {
+  const d = await api(`/api/codes/${id}/copy`, { method: 'POST', body: '{}' });
+  const full = (d.link || d.code).link;
+  const a = document.querySelector(`[data-link-for="${id}"]`);
+  if (a) { a.textContent = full; a.href = full; a.dataset.revealed = '1'; }
+  return full;
 }
 function bindPoolButtons() {
   document.querySelectorAll('[data-report]').forEach((b) => b.addEventListener('click', async () => {

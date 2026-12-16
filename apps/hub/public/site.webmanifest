@@ -1,7 +1,7 @@
 {
   "name": "Relay Hub",
   "short_name": "Relay Hub",
-  "description": "One hub for four invite relays — Muse, Pickle, Vooy and Instinct.",
+  "description": "One hub for five invite relays — Muse, Pickle, Vooy, Instinct and Bird.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate favicon sets (SVG + PNG + ICO + manifest + OG image) for the 4 relay apps + hub.
+"""Generate favicon sets (SVG + PNG + ICO + manifest + OG image) for the 5 relay apps + hub.
 Designs are original re-draws inspired by each service's look — no official
 artwork is copied. PIL + DejaVu fonts only."""
 import os, json, math
@@ -101,15 +101,34 @@ def draw_instinct(d, s):
     d.line([cx, s * 0.62, cx + s * 0.14, s * 0.80], fill='#191F28', width=w)
     d.line([s * 0.30, s * 0.94, s * 0.70, s * 0.94], fill='#5A9E6F', width=max(3, s // 24))
 
-DRAW = {'muse': draw_muse, 'pickle': draw_pickle, 'vooy': draw_vooy, 'instinct': draw_instinct, 'hub': draw_hub}
-BG = {'muse': '#FFF8EC', 'pickle': '#FBFBF7', 'vooy': '#FFFFFF', 'instinct': '#FFFFFF', 'hub': '#F2F4F6'}
-THEME = {'muse': '#3182F6', 'pickle': '#1C6B3A', 'vooy': '#14B8A6', 'instinct': '#191F28', 'hub': '#3182F6'}
+def draw_bird(d, s):
+    """Geometric bird in Naver green — original motif, not official artwork."""
+    d.ellipse([s*0.04, s*0.04, s*0.96, s*0.96], fill='#03C75A')
+    # tail
+    d.polygon([(s*0.26, s*0.66), (s*0.12, s*0.80), (s*0.30, s*0.76)], fill='#FFFFFF')
+    # body (tilted ellipse via polygon approximation is overkill; plain ellipse)
+    d.ellipse([s*0.24, s*0.44, s*0.72, s*0.80], fill='#FFFFFF')
+    # head
+    d.ellipse([s*0.52, s*0.24, s*0.80, s*0.52], fill='#FFFFFF')
+    # beak
+    d.polygon([(s*0.76, s*0.34), (s*0.92, s*0.42), (s*0.76, s*0.48)], fill='#FFB020')
+    # eye
+    r = max(1.5, s*0.028)
+    cx, cy = s*0.68, s*0.37
+    d.ellipse([cx-r, cy-r, cx+r, cy+r], fill='#191F28')
+    # wing
+    d.ellipse([s*0.34, s*0.52, s*0.60, s*0.70], fill='#B9EACB')
+
+DRAW = {'muse': draw_muse, 'pickle': draw_pickle, 'vooy': draw_vooy, 'instinct': draw_instinct, 'bird': draw_bird, 'hub': draw_hub}
+BG = {'muse': '#FFF8EC', 'pickle': '#FBFBF7', 'vooy': '#FFFFFF', 'instinct': '#FFFFFF', 'bird': '#FFFFFF', 'hub': '#F2F4F6'}
+THEME = {'muse': '#3182F6', 'pickle': '#1C6B3A', 'vooy': '#14B8A6', 'instinct': '#191F28', 'bird': '#03C75A', 'hub': '#3182F6'}
 NAME = {
     'muse': ('Muse Code Relay', 'Muse Relay', 'Muse invite code pool — draw a random Muse invite code.'),
     'pickle': ('Pickle Code Relay', 'Pickle Relay', 'Pickle invite code pool — draw a random Pickle invite code.'),
     'vooy': ('Vooy Code Relay', 'Vooy Relay', 'Vooy invite code pool — draw a random Vooy invite code.'),
     'instinct': ('Instinct Invite Relay', 'Instinct Relay', 'Instinct invite link pool — draw a random Instinct invite link.'),
-    'hub': ('Relay Hub', 'Relay Hub', 'One hub for four invite relays — Muse, Pickle, Vooy and Instinct.'),
+    'bird': ('Bird Code Relay', 'Bird Relay', 'Naver Bird invite link pool — draw a random Bird invite link.'),
+    'hub': ('Relay Hub', 'Relay Hub', 'One hub for five invite relays — Muse, Pickle, Vooy, Instinct and Bird.'),
 }
 
 SVG = {
@@ -117,6 +136,7 @@ SVG = {
 'pickle': '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#FBFBF7"/><ellipse cx="32" cy="32" rx="26" ry="22" fill="none" stroke="#191F28" stroke-width="4" transform="rotate(18 32 32)"/><g fill="#58B368"><circle cx="24" cy="24" r="9"/><circle cx="40" cy="24" r="9"/><circle cx="24" cy="40" r="9"/><circle cx="40" cy="40" r="9"/><circle cx="32" cy="32" r="11"/></g><ellipse cx="26" cy="31" rx="2.6" ry="6" fill="#191F28"/><ellipse cx="38" cy="31" rx="2.6" ry="6" fill="#191F28"/><circle cx="25" cy="27" r="1.1" fill="#fff"/><circle cx="37" cy="27" r="1.1" fill="#fff"/></svg>''',
 'vooy': '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#FFFFFF"/><circle cx="32" cy="32" r="28" fill="#14B8A6"/><text x="32" y="41" font-family="sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">vooy</text></svg>''',
 'hub': '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#F2F4F6"/><circle cx="20" cy="20" r="8" fill="#3182F6"/><circle cx="44" cy="20" r="8" fill="#58B368"/><circle cx="20" cy="44" r="8" fill="#14B8A6"/><circle cx="44" cy="44" r="8" fill="#191F28"/><circle cx="32" cy="32" r="5" fill="#FFFFFF"/></svg>''',
+'bird': '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#FFFFFF"/><circle cx="32" cy="32" r="28" fill="#03C75A"/><path d="M17 42 L8 51 L19 49 Z" fill="#FFFFFF"/><ellipse cx="30" cy="40" rx="15" ry="11" fill="#FFFFFF" transform="rotate(-18 30 40)"/><circle cx="42" cy="24" r="9" fill="#FFFFFF"/><path d="M49 22 L59 26 L49 30 Z" fill="#FFB020"/><circle cx="44" cy="23" r="2" fill="#191F28"/><path d="M20 36 Q28 29 36 35 Q28 41 20 36 Z" fill="#03C75A" opacity="0.5"/></svg>''',
 'instinct': '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#FFFFFF"/><circle cx="32" cy="30" r="25" fill="none" stroke="#191F28" stroke-width="3.5"/><circle cx="32" cy="20" r="4" fill="#191F28"/><line x1="32" y1="25" x2="32" y2="40" stroke="#191F28" stroke-width="3.5" stroke-linecap="round"/><line x1="22" y1="31" x2="42" y2="31" stroke="#191F28" stroke-width="3.5" stroke-linecap="round"/><line x1="32" y1="40" x2="24" y2="51" stroke="#191F28" stroke-width="3.5" stroke-linecap="round"/><line x1="32" y1="40" x2="40" y2="51" stroke="#191F28" stroke-width="3.5" stroke-linecap="round"/><line x1="20" y1="58" x2="44" y2="58" stroke="#5A9E6F" stroke-width="3" stroke-linecap="round"/></svg>''',
 }
 
@@ -185,7 +205,7 @@ def make(app):
     # manifest
     manifest = {
         'name': name, 'short_name': short,
-        'description': desc, 'lang': 'ko', 'dir': 'ltr',
+        'description': desc, 'lang': 'en' if app in ('muse', 'hub') else 'ko', 'dir': 'ltr',
         'start_url': '/', 'display': 'standalone',
         'background_color': BG[app], 'theme_color': THEME[app],
         'icons': [
@@ -197,5 +217,5 @@ def make(app):
     open(os.path.join(pub, 'site.webmanifest'), 'w').write(json.dumps(manifest, indent=2, ensure_ascii=False))
     print(app, 'icons done:', sorted(os.listdir(pub)))
 
-for app in ('muse', 'pickle', 'vooy', 'instinct', 'hub'):
+for app in ('muse', 'pickle', 'vooy', 'instinct', 'bird', 'hub'):
     make(app)
