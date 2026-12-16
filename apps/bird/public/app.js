@@ -33,10 +33,14 @@ const formTs = Date.now(); // form-render time, sent with add/report (min fill t
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// Geometric bird mark in Naver green — an original simple motif, not
-// official artwork (header + carousel + empty-pool state).
-const MARK_SVG = '<svg viewBox="0 0 48 48" role="img" aria-label="Bird Code Relay"><circle cx="24" cy="24" r="22" fill="#03c75a"/><ellipse cx="22" cy="29" rx="11" ry="8.5" fill="#ffffff" transform="rotate(-18 22 29)"/><circle cx="31" cy="19" r="6.5" fill="#ffffff"/><path d="M36.5 17.5 L43 20 L36.5 22.5 Z" fill="#ffb020"/><circle cx="32.5" cy="18" r="1.6" fill="#191f28"/><path d="M15 27 Q21 21 27 26 Q21 31 15 27 Z" fill="#03c75a" opacity="0.55"/><path d="M12 33 L6 38 L14 37 Z" fill="#ffffff"/></svg>';
-
+// Wing-shaped jelly blob mark in lavender-to-mint gradient, redrawn to
+// match the official Bird character's colours and silhouette (original
+// artwork, not the official file). Unique gradient ids per instance.
+let markUid = 0;
+function markSvg() {
+  const u = ++markUid;
+  return `<svg viewBox="0 0 120 90" role="img" aria-label="Bird Code Relay"><defs><linearGradient id="bg${u}" x1="0" y1="0.35" x2="1" y2="0.45"><stop offset="0" stop-color="#b3a1f7"/><stop offset="0.32" stop-color="#d3c6fd"/><stop offset="0.55" stop-color="#bcd9fb"/><stop offset="0.8" stop-color="#7fe8d8"/><stop offset="1" stop-color="#2fe0bd"/></linearGradient><radialGradient id="bc${u}" cx="0.45" cy="0.62" r="0.55"><stop offset="0" stop-color="#5b3df0" stop-opacity="0.78"/><stop offset="0.45" stop-color="#2f6df6" stop-opacity="0.45"/><stop offset="0.75" stop-color="#38bdf8" stop-opacity="0.28"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient><radialGradient id="bh${u}"><stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient><clipPath id="bk${u}"><path d="M6 45 C14 26 38 12 64 9 C90 6 111 18 112 37 C113 58 97 75 75 79 C66 80.5 59 78 55 72.5 C53 79.5 48 84 42.5 83 C37 82 34 76 35.5 70 C30 73.5 22 73 19 67.5 C16 62 18 55.5 23 50.5 C16 49.5 10 47.5 6 45 Z"/></clipPath></defs><path d="M6 45 C14 26 38 12 64 9 C90 6 111 18 112 37 C113 58 97 75 75 79 C66 80.5 59 78 55 72.5 C53 79.5 48 84 42.5 83 C37 82 34 76 35.5 70 C30 73.5 22 73 19 67.5 C16 62 18 55.5 23 50.5 C16 49.5 10 47.5 6 45 Z" fill="url(#bg${u})"/><g clip-path="url(#bk${u})"><rect width="120" height="90" fill="url(#bc${u})"/><ellipse cx="58" cy="15" rx="38" ry="11" fill="url(#bh${u})" transform="rotate(-7 58 15)"/><ellipse cx="30" cy="34" rx="20" ry="14" fill="url(#bh${u})" opacity="0.55"/></g><path d="M6 45 C14 26 38 12 64 9 C90 6 111 18 112 37 C113 58 97 75 75 79 C66 80.5 59 78 55 72.5 C53 79.5 48 84 42.5 83 C37 82 34 76 35.5 70 C30 73.5 22 73 19 67.5 C16 62 18 55.5 23 50.5 C16 49.5 10 47.5 6 45 Z" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.6"/><ellipse cx="95" cy="33" rx="3.4" ry="7" fill="#101418" transform="rotate(10 95 33)"/><ellipse cx="105.5" cy="31" rx="3" ry="6.3" fill="#101418" transform="rotate(10 105.5 31)"/><circle cx="93.8" cy="29.8" r="1.1" fill="#ffffff" opacity="0.85"/><circle cx="104.4" cy="28" r="0.95" fill="#ffffff" opacity="0.85"/></svg>`;
+}
 // Issue #10: the page language is fixed by the server (?lang=, or the app
 // default at /). Browser language and any stored preference never
 // re-render the page in another language; they only get a banner link to
@@ -149,7 +153,7 @@ async function api(path, opts, _retried) {
 
 // ---- carousel: chat bubbles with the bird mark ----
 function chatHTML(chat) {
-  return `<div class="chat-wrap"><div class="chat-head"><span class="mark">${MARK_SVG}</span><span>Bird</span></div>` +
+  return `<div class="chat-wrap"><div class="chat-head"><span class="mark">${markSvg()}</span><span>Bird</span></div>` +
     chat.map(([side, text, kind]) => `<div class="bubble ${side}${kind === 'link' ? ' link-bubble' : ''}">${esc(text)}</div>`).join('') +
     `</div>`;
 }
@@ -405,7 +409,7 @@ $('carousel').addEventListener('touchend', (e) => {
 }, { passive: true });
 
 // ---- init ----
-$('logoMark').innerHTML = MARK_SVG;
+$('logoMark').innerHTML = markSvg();
 // Language links are server-rendered anchors (issue #14); only add the
 // mobile select here. Fallback anchors if the page was opened statically.
 if (!$('langs').querySelector('a[hreflang]')) {
