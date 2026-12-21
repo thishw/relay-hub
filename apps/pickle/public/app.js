@@ -210,8 +210,8 @@ function extractCode(v) {
 async function loadStats() {
   try {
     const s = await api('/api/stats');
-    $('stOpen').textContent = s.openCodes; $('stUses').textContent = s.remainingUses;
-    $('stShared').textContent = s.sharedCodes; $('stJoins').textContent = s.confirmedJoins;
+    $('stOpen').textContent = s.openCodes;
+    $('stShared').textContent = s.sharedCodes;
   } catch (e) { /* stats are best-effort */ }
 }
 function poolRow(c) {
@@ -260,7 +260,7 @@ async function loadPool(page) {
     const offset = (poolPage - 1) * PAGE_SIZE;
     const d = await api(`/api/pool?offset=${offset}&limit=${PAGE_SIZE}&sort=${poolSort}&seed=${poolSeed}`);
     poolTotal = d.total;
-    $('poolTotal').textContent = `${d.total} · ${t.statUses}`;
+    $('poolTotal').textContent = `${d.total} · ${t.statOpen}`;
     list.innerHTML = d.codes.length
       ? d.codes.map(poolRow).join('')
       : `<div class="empty-notice" role="status"><p class="empty-title">${esc(t.emptyTitle || t.emptyPool)}</p><p>${esc(t.emptyShare || '')}</p><p><a href="https://pickle.com" target="_blank" rel="noopener">${esc(t.emptyOfficial || '')}</a></p></div>`;
@@ -340,16 +340,6 @@ $('copyBtn').addEventListener('click', async () => {
   toast(t.copied);
 });
 $('joinBtn').addEventListener('click', () => { track('join_click', { location: 'drawn_box' }); window.open(current ? 'https://pickle.com/i/' + current.code : 'https://pickle.com', '_blank', 'noopener'); });
-$('confirmBtn').addEventListener('click', async () => {
-  if (!current || !confirm(t.confirmUse)) return;
-  try {
-    const d = await api('/api/confirm-used', { method: 'POST', body: JSON.stringify({ id: current.id, ...botFields() }) });
-    track('code_confirm', { exhausted: !!d.exhausted });
-    toast(d.exhausted ? t.exhaustedNow : t.confirmed);
-    mergeDrawn(d);
-    refreshStatsAndPool();
-  } catch (e) { toast(e.message); }
-});
 $('reportBtn').addEventListener('click', async () => {
   if (!current || !confirm(t.confirmReport)) return;
   try {

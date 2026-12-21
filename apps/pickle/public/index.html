@@ -78,7 +78,7 @@
           "name": "내 코드를 공유하면 어떻게 되나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "풀에 공개되며, 누군가 가입을 확인하면 남은 횟수가 1씩 줄어듭니다. 0이 되면 풀에서 빠집니다."
+            "text": "풀에 공개됩니다. 코드 옆 남은 횟수는 공유자가 밝힌 참고값이며, 코드를 보여준 것만으로 차감되지 않습니다. 남은 횟수는 매일 자정(한국 시간)에 처음 횟수로 초기화되고, 소진 신고가 3회 누적되면 풀에서 빠집니다."
           }
         },
         {
@@ -96,13 +96,7 @@
       "name": "Pickle Code Relay",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Web",
-      "isAccessibleForFree": true,
-      "inLanguage": ["ko", "en", "zh", "ja", "es"],
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      }
+      "inLanguage": ["ko", "en", "zh", "ja", "es"]
     },
     {
       "@type": "HowTo",
@@ -122,11 +116,6 @@
           "@type": "HowToStep",
           "name": "Finish phone verification",
           "text": "Complete phone verification with a Korean mobile number. Both you and the code owner get one full reset ticket for the daily usage limit."
-        },
-        {
-          "@type": "HowToStep",
-          "name": "Confirm you joined",
-          "text": "Press the confirm button so the code's remaining uses drop by 1."
         },
         {
           "@type": "HowToStep",
@@ -152,7 +141,7 @@
       <li><strong>Where do I enter the code?</strong> Open pickle.com/i/<code>, install the Pickle app and finish phone verification.</li>
       <li><strong>How long is a code?</strong> 8–12 alphanumeric characters. You can also paste the whole invite link.</li>
       <li><strong>What if a code does not work?</strong> Report it as exhausted and draw a new one. One or two reports deprioritise it; three remove it from the pool.</li>
-      <li><strong>What happens when I share my code?</strong> It becomes public in the pool. Each confirmed sign-up decreases its remaining uses by 1. At 0 it leaves the pool.</li>
+      <li><strong>What happens when I share my code?</strong> It becomes public in the pool. The uses left shown next to it is a reference value stated by the sharer, and merely showing the code deducts nothing. Uses reset daily at midnight Korea time, and it leaves the pool after three exhausted reports.</li>
     </ul>
   </div>
 </noscript>
@@ -185,9 +174,7 @@
     <p data-i18n="heroSub">Open the invite link, install the Pickle app and finish phone verification — you and the code owner both get one full reset ticket for the daily usage limit.</p>
     <div class="stats" id="stats">
       <div class="stat"><b id="stOpen">–</b><span data-i18n="statOpen">Open codes</span></div>
-      <div class="stat"><b id="stUses">–</b><span data-i18n="statUses">Uses left</span></div>
       <div class="stat"><b id="stShared">–</b><span data-i18n="statShared">Codes shared</span></div>
-      <div class="stat"><b id="stJoins">–</b><span data-i18n="statJoins">Confirmed joins</span></div>
     </div>
     <div id="drawArea" style="margin-top:14px">
       <button class="btn" id="drawBtn" data-i18n="drawBtn">Draw a random code</button>
@@ -200,7 +187,6 @@
         <button class="btn secondary" id="newCodeBtn" data-i18n="newCodeBtn">Get a new code</button>
       </div>
       <div class="btnrow">
-        <button class="btn secondary" id="confirmBtn" data-i18n="confirmBtn">I redeemed this code</button>
         <button class="btn secondary" id="joinBtn" data-i18n="joinBtn">Open invite link</button>
       </div>
       <div class="btnrow">
@@ -231,6 +217,7 @@
   <section class="card" id="poolCard">
     <h2 data-i18n="poolTitle">In the pool</h2>
     <p class="muted"><span id="poolTotal"></span></p>
+    <p class="muted" data-i18n="usesNote">The uses left shown next to a code is a reference value stated by the person who shared it. Drawing or copying a code does not deduct uses in this pool.</p>
     <div class="toolbar">
       <div class="sort-btns" role="group" aria-label="Sort">
         <button type="button" class="sort-btn active" data-sort="random" data-i18n="sortRandom">Random</button>
@@ -252,7 +239,7 @@
     <!-- Server-rendered (Korean) so crawlers without JS can read the FAQ.
          app.js re-renders this in the active language on load; the Korean
          text here is byte-identical to the JSON-LD FAQPage above. -->
-    <div id="faqList"><details><summary>양쪽이 받는 혜택은 무엇인가요?</summary><p>새 사용자가 앱을 설치하고 휴대폰 인증까지 마치면, 새 사용자와 코드 주인 모두 일일 사용량 전체 리셋 티켓 1장을 받습니다.</p></details><details><summary>코드는 어떻게 사용하나요?</summary><p>초대 링크(pickle.com/i/코드)를 열고 피클 앱을 설치한 뒤, 한국 휴대폰 번호로 가입·인증하세요.</p></details><details><summary>코드 형식이 어떻게 되나요?</summary><p>영문·숫자 8–12자 코드입니다. 대소문자를 구분하지 않습니다. 초대 링크 통째로 붙여넣어도 됩니다.</p></details><details><summary>코드가 안 되면 어떻게 하나요?</summary><p>소진 신고를 눌러 알려 주고 새 코드를 받으세요. 신고 1~2회는 후순위, 3회는 풀에서 제외됩니다.</p></details><details><summary>내 코드를 공유하면 어떻게 되나요?</summary><p>풀에 공개되며, 누군가 사용을 확인하면 남은 횟수가 1씩 줄어듭니다. 0이 되면 풀에서 빠집니다.</p></details><details><summary>남은 횟수는 초기화되나요?</summary><p>네. 남은 횟수는 매일 자정(한국 시간)에 처음 횟수로 초기화됩니다.</p></details></div>
+    <div id="faqList"><details><summary>양쪽이 받는 혜택은 무엇인가요?</summary><p>새 사용자가 앱을 설치하고 휴대폰 인증까지 마치면, 새 사용자와 코드 주인 모두 일일 사용량 전체 리셋 티켓 1장을 받습니다.</p></details><details><summary>코드는 어떻게 사용하나요?</summary><p>초대 링크(pickle.com/i/코드)를 열고 피클 앱을 설치한 뒤, 한국 휴대폰 번호로 가입·인증하세요.</p></details><details><summary>코드 형식이 어떻게 되나요?</summary><p>영문·숫자 8–12자 코드입니다. 대소문자를 구분하지 않습니다. 초대 링크 통째로 붙여넣어도 됩니다.</p></details><details><summary>코드가 안 되면 어떻게 하나요?</summary><p>소진 신고를 눌러 알려 주고 새 코드를 받으세요. 신고 1~2회는 후순위, 3회는 풀에서 제외됩니다.</p></details><details><summary>내 코드를 공유하면 어떻게 되나요?</summary><p>풀에 공개됩니다. 코드 옆 남은 횟수는 공유자가 밝힌 참고값이며, 코드를 보여준 것만으로 차감되지 않습니다. 남은 횟수는 매일 자정(한국 시간)에 처음 횟수로 초기화되고, 소진 신고가 3회 누적되면 풀에서 빠집니다.</p></details><details><summary>남은 횟수는 초기화되나요?</summary><p>네. 남은 횟수는 매일 자정(한국 시간)에 처음 횟수로 초기화됩니다.</p></details></div>
   </section>
 
   </main>
@@ -260,7 +247,7 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <p class="footer-about" data-i18n="footerAbout">This pool is a community list of Pickle invite codes shared by users. Anyone can open an invite link, install the app, finish phone verification, and get one full daily-usage reset ticket with the code owner.</p>
-    <p data-i18n="footer">Sharing referral codes you can use in Pickle. Codes you add are public. Rewards and conditions follow Pickle.</p>
+    <p data-i18n="footer">Sharing referral codes you can use in Pickle. Codes you add are public. Rewards and conditions follow Pickle. Fees and conditions follow each service’s policy.</p>
     <p class="footer-service"><a href="https://pickle.com" target="_blank" rel="noopener">pickle.com</a></p>
     <div class="footer-links"><span class="footer-links-label" data-i18n="footerRelays">More relays</span><!--FOOTER-LINKS--></div>
   </div>

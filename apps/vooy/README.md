@@ -21,11 +21,12 @@ none is claimed here.
    after sign-up is finished. Codes are 8–12 alphanumeric characters,
    hyphenated, e.g. `VY-XXXX-XXXX`; you can also paste the whole invite
    link (`link.vooy.com/invite?...`).
-3. **Confirm you signed up** — "I finished signing up" decrements the code's
-   remaining uses by 1. At 0 uses the code leaves the pool.
+3. **No sign-up confirmation** — showing a code never consumes it. The
+   uses shown next to a code are a reference value stated by the sharer,
+   not a guarantee. Draws rotate internally toward codes shown less often.
 4. **If a code doesn't work** — "This code is exhausted" reports it.
-   The 1st report deprioritises the code (warning badge, drawn last);
-   the 2nd report removes it from the pool. Right after a code is
+   The 1st–2nd reports deprioritise the code (warning badge, drawn last);
+   the 3rd report removes it from the pool. Right after a code is
    exhausted you can immediately draw a new one.
 5. **Leave your code** — add your own code with its remaining uses
    (default 30). Hyphens are added automatically as you type.
@@ -33,7 +34,7 @@ none is claimed here.
 
 The pool list is in a seed-stable random order, 10 at a time
 ("Load more +10"), with search and sort (random / most uses left / newest).
-Stats (open codes, remaining uses, codes shared, confirmed joins) are live.
+Stats (open codes, codes shared) are live.
 
 Languages: Korean, English, Spanish, Chinese, Japanese — auto-detected
 from the browser, overridable with `?lang=en` (or `ko`, `es`, `zh`, `ja`).
@@ -57,7 +58,7 @@ npm start
 | `PORT` | `3002` | Port to listen on. |
 | `DATA_DIR` | `./data` | Directory holding `db.json` (the pool). **Set this outside the code folder in production**, e.g. `DATA_DIR=/var/lib/code_relay/vooy`, so redeploying the code never wipes the pool. The directory is created on first start if missing. |
 | `BASE_URL` | _(unset)_ | Public URL of the deployment, e.g. `BASE_URL=https://relay.example.com`. Only when set does the server emit `<link rel="canonical">`, `og:url` and `hreflang` tags (5 languages via `?lang=`, `x-default` is Korean). Without it those tags are omitted — relative canonical/hreflang URLs are invalid — and `sitemap.xml` falls back to the request Host. Behind a reverse proxy, always set `BASE_URL` so sitemap and canonical URLs are the public ones. |
-| `GTM_ID` | _(unset)_ | Google Tag Manager container id, e.g. `GTM-XXXXXXX`. Only when set does the page load GTM (head snippet + `noscript` iframe) and the client push UI events to `window.dataLayer` (draw/copy/join/confirm/report/add/language — invite codes and links are never included). Unset means no tracking scripts at all. |
+| `GTM_ID` | _(unset)_ | Google Tag Manager container id, e.g. `GTM-XXXXXXX`. Only when set does the page load GTM (head snippet + `noscript` iframe) and the client push UI events to `window.dataLayer` (draw/copy/join/report/add/language — invite codes and links are never included). Unset means no tracking scripts at all. |
 
 ## SEO & AI search (GEO)
 
@@ -139,12 +140,12 @@ No other services are needed — no database server, no build step.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/api/stats` | `{ openCodes, remainingUses, sharedCodes, confirmedJoins }` |
+| `GET` | `/api/stats` | `{ openCodes, sharedCodes }` |
 | `GET` | `/api/pool?offset=&limit=&q=&sort=random\|uses\|newest&seed=` | Paginated open codes (default limit 10). `seed` keeps the random order stable across pages. |
 | `POST` | `/api/codes` | `{ code, usesLeft }` — add a code (8–12 alphanumeric chars, hyphenated, e.g. `VY-XXXX-XXXX`; uses default 30; a full `link.vooy.com/invite?...` link is also accepted). Re-adding refreshes it. |
-| `POST` | `/api/draw` | `{ excludeId? }` — one random open code, or `{ code: null }` when the pool is empty. |
-| `POST` | `/api/confirm-used` | `{ id }` — confirm the sign-up, decrement remaining uses; at 0 the code leaves the pool. |
-| `POST` | `/api/report-exhausted` | `{ id }` — 1st report deprioritises, 2nd removes. |
+| `POST` | `/api/draw` | `{ excludeId? }` — one open code, weighted toward codes shown less often (internal `drawnCount` rotation; `usesLeft` is never decremented by showing), or `{ code: null }` when the pool is empty. |
+| `POST` | `/api/codes/:id/copy` | Reveal one full code; records an internal draw for rotation, `usesLeft` unchanged. |
+| `POST` | `/api/report-exhausted` | `{ id }` — 1st–2nd reports deprioritise, 3rd removes. |
 | `GET` | `/api/codes/:code` | Check whether a code is still open (hyphens optional). |
 | `GET` | `/api/health` | `{ ok: true }` |
 
@@ -156,7 +157,7 @@ written atomically (temp file + rename). Shape:
 ```json
 {
   "codes": [
-    { "id": "...", "code": "VY-TEST-1234", "usesLeft": 30, "reports": 0, "exhausted": false, "createdAt": 1730000000000 }
+    { "id": "...", "code": "VY-TEST-1234", "usesLeft": 30, "reports": 0, "drawnCount": 0, "exhausted": false, "createdAt": 1730000000000 }
   ],
   "stats": { "sharedCodes": 0, "confirmedJoins": 0 }
 }

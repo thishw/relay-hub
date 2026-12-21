@@ -78,7 +78,7 @@
           "name": "내 코드를 공유하면 어떻게 되나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "풀에 공개되며, 누군가 사용을 확인하면 남은 횟수가 1씩 줄어듭니다. 0이 되면 풀에서 빠집니다."
+            "text": "풀에 공개됩니다. 코드 옆 남은 횟수는 공유자가 밝힌 참고값이며, 코드를 보여준 것만으로 차감되지 않습니다. 소진 신고가 3회 누적되면 풀에서 빠집니다."
           }
         },
         {
@@ -94,7 +94,7 @@
           "name": "내 코드가 쓰였는지 어떻게 아나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "가입 확인 횟수와 남은 횟수로 알 수 있습니다. 누군가 사용을 확인하면 남은 횟수가 1 줄어듭니다."
+            "text": "이 풀에서는 알 수 없습니다. 가입 확인 절차는 없으며, 코드가 소진되면 소진 신고 3회 누적으로 풀에서 빠집니다."
           }
         },
         {
@@ -128,13 +128,7 @@
       "name": "Muse Code Relay",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Web",
-      "isAccessibleForFree": true,
-      "inLanguage": ["ko", "en", "zh", "ja", "es"],
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      }
+      "inLanguage": ["ko", "en", "zh", "ja", "es"]
     },
     {
       "@type": "HowTo",
@@ -157,8 +151,8 @@
         },
         {
           "@type": "HowToStep",
-          "name": "Confirm you used it",
-          "text": "Press 'I redeemed this code' so the code's remaining uses drop by 1."
+          "name": "Check your tokens",
+          "text": "Once redeemed, you and the code owner both receive 1 billion Muse tokens. You can check this on the usage screen."
         },
         {
           "@type": "HowToStep",
@@ -184,9 +178,9 @@
       <li><strong>Where do I enter the code?</strong> Join at muse.ai/join, then enter it in Muse Settings → Redeem invite code.</li>
       <li><strong>How long is a code?</strong> A 6-character alphanumeric code. It is not case-sensitive.</li>
       <li><strong>What if a code does not work?</strong> Report it as exhausted and draw a new one. One or two reports deprioritise it; three remove it from the pool.</li>
-      <li><strong>What happens when I share my code?</strong> It becomes public in the pool. Each confirmed redemption decreases its remaining uses by 1. At 0 it leaves the pool.</li>
+      <li><strong>What happens when I share my code?</strong> It becomes public in the pool. The uses left shown next to it is a reference value stated by the sharer, and merely showing the code deducts nothing. It leaves the pool after three exhausted reports.</li>
       <li><strong>Can I use one code more than once?</strong> No. One code works for one account, and only within 48 hours of joining.</li>
-      <li><strong>How do I know if my code was used?</strong> Check the confirmed-join count and remaining uses: each confirmed redemption decreases the uses left by 1.</li>
+      <li><strong>How do I know if my code was used?</strong> This pool cannot tell. There is no join-confirmation step; an exhausted code leaves the pool after three exhausted reports.</li>
       <li><strong>What is this page?</strong> A page for sharing Meta's Muse invite codes. Codes are public, and rewards and deadlines follow Muse.</li>
       <li><strong>What if the pool is empty?</strong> Share your own code to start the relay, or check back later.</li>
       <li><strong>Can I delete my code?</strong> There is no delete button in the pool. If a code stops working, report it as exhausted so it leaves the pool.</li>
@@ -231,9 +225,7 @@
     <p data-i18n="heroSub">Both you and the code owner get 1 billion Muse tokens when you redeem a code in Settings → Redeem invite code within 48 hours of joining.</p>
     <div class="stats" id="stats">
       <div class="stat"><b id="stOpen">–</b><span data-i18n="statOpen">Open codes</span></div>
-      <div class="stat"><b id="stUses">–</b><span data-i18n="statUses">Uses left</span></div>
       <div class="stat"><b id="stShared">–</b><span data-i18n="statShared">Codes shared</span></div>
-      <div class="stat"><b id="stJoins">–</b><span data-i18n="statJoins">Confirmed joins</span></div>
     </div>
     <div id="drawArea" style="margin-top:14px">
       <button class="btn" id="drawBtn" data-i18n="drawBtn">Draw a random code</button>
@@ -246,7 +238,6 @@
         <button class="btn secondary" id="newCodeBtn" data-i18n="newCodeBtn">Get a new code</button>
       </div>
       <div class="btnrow">
-        <button class="btn secondary" id="confirmBtn" data-i18n="confirmBtn">I redeemed this code</button>
         <button class="btn secondary" id="joinBtn" data-i18n="joinBtn">Open muse.ai/join</button>
       </div>
       <div class="btnrow">
@@ -277,6 +268,7 @@
   <section class="card" id="poolCard">
     <h2 data-i18n="poolTitle">In the pool</h2>
     <p class="muted"><span id="poolTotal"></span></p>
+    <p class="muted" data-i18n="usesNote">The uses left shown next to a code is a reference value stated by the person who shared it. Drawing or copying a code does not deduct uses in this pool.</p>
     <div class="toolbar">
       <div class="sort-btns" role="group" aria-label="Sort">
         <button type="button" class="sort-btn active" data-sort="random" data-i18n="sortRandom">Random</button>
@@ -298,7 +290,7 @@
     <!-- Server-rendered (English) so crawlers without JS can read the FAQ.
          app.js re-renders this in the active language on load; the Korean
          text here is byte-identical to the JSON-LD FAQPage above. -->
-    <div id="faqList"><details><summary>What is the reward?</summary><p>If you redeem a code within 48 hours of joining, you and the code owner both get 1 billion Muse tokens.</p></details><details><summary>Where do I enter the code?</summary><p>Join at muse.ai/join, then enter it in Muse Settings → Redeem invite code.</p></details><details><summary>How long is a code?</summary><p>A 6-character alphanumeric code. It is not case-sensitive.</p></details><details><summary>What if a code does not work?</summary><p>Report it as exhausted and draw a new one. One or two reports deprioritise it; three remove it from the pool.</p></details><details><summary>What happens when I share my code?</summary><p>It becomes public in the pool. Each confirmed redemption decreases its remaining uses by 1. At 0 it leaves the pool.</p></details><details><summary>Can I use one code more than once?</summary><p>No. One code works for one account, and only within 48 hours of joining.</p></details><details><summary>How do I know if my code was used?</summary><p>Check the confirmed-join count and remaining uses: each confirmed redemption decreases the uses left by 1.</p></details><details><summary>What is this page?</summary><p>A page for sharing Meta's Muse invite codes. Codes are public, and rewards and deadlines follow Muse.</p></details><details><summary>What if the pool is empty?</summary><p>Share your own code to start the relay, or check back later.</p></details><details><summary>Can I delete my code?</summary><p>There is no delete button in the pool. If a code stops working, report it as exhausted so it leaves the pool.</p></details></div>
+    <div id="faqList"><details><summary>What is the reward?</summary><p>If you redeem a code within 48 hours of joining, you and the code owner both get 1 billion Muse tokens.</p></details><details><summary>Where do I enter the code?</summary><p>Join at muse.ai/join, then enter it in Muse Settings → Redeem invite code.</p></details><details><summary>How long is a code?</summary><p>A 6-character alphanumeric code. It is not case-sensitive.</p></details><details><summary>What if a code does not work?</summary><p>Report it as exhausted and draw a new one. One or two reports deprioritise it; three remove it from the pool.</p></details><details><summary>What happens when I share my code?</summary><p>It becomes public in the pool. The uses left shown next to it is a reference value stated by the sharer, and merely showing the code deducts nothing. It leaves the pool after three exhausted reports.</p></details><details><summary>Can I use one code more than once?</summary><p>No. One code works for one account, and only within 48 hours of joining.</p></details><details><summary>How do I know if my code was used?</summary><p>This pool cannot tell. There is no join-confirmation step; an exhausted code leaves the pool after three exhausted reports.</p></details><details><summary>What is this page?</summary><p>A page for sharing Meta's Muse invite codes. Codes are public, and rewards and deadlines follow Muse.</p></details><details><summary>What if the pool is empty?</summary><p>Share your own code to start the relay, or check back later.</p></details><details><summary>Can I delete my code?</summary><p>There is no delete button in the pool. If a code stops working, report it as exhausted so it leaves the pool.</p></details></div>
   </section>
 
   </main>
@@ -306,7 +298,7 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <p class="footer-about" data-i18n="footerAbout">This pool is a community list of Muse invite codes shared by users, so anyone can draw one, join, and earn 1 billion Muse tokens with the code owner.</p>
-    <p data-i18n="footer">A page for sharing Meta’s Muse invite codes. Codes you add are public. Rewards and the deadline follow Muse.</p>
+    <p data-i18n="footer">A page for sharing Meta’s Muse invite codes. Codes you add are public. Rewards and the deadline follow Muse. Fees and conditions follow each service’s policy.</p>
     <p class="footer-service"><a href="https://muse.ai/join" target="_blank" rel="noopener">muse.ai/join</a></p>
     <div class="footer-links"><span class="footer-links-label" data-i18n="footerRelays">More relays</span><!--FOOTER-LINKS--></div>
   </div>

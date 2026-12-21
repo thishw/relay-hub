@@ -9,8 +9,8 @@
 // Naver Bird invites are LINKS: https://bird.naver.com/invite/BIRD-XXXXXXXX
 // (8 uppercase alphanumeric chars). There is no code to type into the app;
 // the BIRD-XXXXXXXX part is accepted here as a shorthand for the link.
-// Each link admits exactly ONE person and expires 7 days after it was
-// created. The creation date is unknown here, so expiry is approximated
+// One link can be used by multiple people until it expires, about
+// 7 days after it was created; viewing/copying a link never uses it up. The creation date is unknown here, so expiry is approximated
 // as registration time + 7 days (expiresAt). Expired links are excluded
 // from the pool/stats/draw and lazily pruned.
 const express = require('express');
@@ -161,9 +161,7 @@ function ssrStatsPool(html, t, lang) {
     const open = openCodes(DB);
     const stats = {
       stOpen: open.length,
-      stUses: open.reduce((s, c) => s + c.usesLeft, 0),
       stShared: DB.stats.sharedCodes,
-      stJoins: DB.stats.confirmedJoins,
     };
     for (const [id, v] of Object.entries(stats)) {
       html = html.replace(`<b id="${id}">–</b>`, `<b id="${id}">${v}</b>`);
@@ -177,11 +175,11 @@ function ssrStatsPool(html, t, lang) {
       return hashStr('default' + a.id) - hashStr('default' + b.id);
     }).slice(0, 10).map(publicCode);
     const rows = firstPage.length
-      ? firstPage.map((c) => `<div class="pool-item"><div class="pool-row1"><a class="pool-link" href="#" target="_blank" rel="noopener" data-open-id="${escAttr(c.id)}" data-link-for="${escAttr(c.id)}">${escHtml(c.link)}</a>${c.deprioritised ? ` <span class="badge">${escHtml(t.reported)}</span>` : ''}${c.drawn ? ` <span class="badge drawn">${escHtml(t.drawnBadge)}</span>` : ''}<span class="uses">${escHtml(t.usesLeft(c.usesLeft))}</span></div><div class="pool-row2"><span class="meta">${escHtml(new Date(c.createdAt).toLocaleDateString(lang))}</span><span class="pool-actions"><button class="copy-btn" data-copy-id="${escAttr(c.id)}">${escHtml(t.copyBtn)}</button><button class="report-btn" data-report="${escAttr(c.id)}">${escHtml(t.reportBtn)}</button></span></div></div>`).join('')
+      ? firstPage.map((c) => `<div class="pool-item"><div class="pool-row1"><a class="pool-link" href="#" target="_blank" rel="noopener" data-open-id="${escAttr(c.id)}" data-link-for="${escAttr(c.id)}">${escHtml(c.link)}</a>${c.deprioritised ? ` <span class="badge">${escHtml(t.reported)}</span>` : ''}</div><div class="pool-row2"><span class="meta">${escHtml(new Date(c.createdAt).toLocaleDateString(lang))}</span><span class="pool-actions"><button class="copy-btn" data-copy-id="${escAttr(c.id)}">${escHtml(t.copyBtn)}</button><button class="report-btn" data-report="${escAttr(c.id)}">${escHtml(t.reportBtn)}</button></span></div></div>`).join('')
       : `<div class="empty-notice" role="status"><p class="empty-title">${escHtml(t.emptyTitle || t.emptyPool)}</p><p>${escHtml(t.emptyShare || '')}</p><p><a href="https://bird.naver.com" target="_blank" rel="noopener">${escHtml(t.emptyOfficial || '')}</a></p></div>`;
     html = html
       .replace('<span id="poolTotal"></span>',
-        `<span id="poolTotal">${open.length} · ${escHtml(t.statUses)}</span>`)
+        `<span id="poolTotal">${open.length} · ${escHtml(t.statOpen)}</span>`)
       .replace('<div id="poolList" style="margin-top:8px"></div>',
         `<div id="poolList" style="margin-top:8px" data-ssr="1">${rows}</div>`);
   } catch (e) { /* keep the static placeholders */ }
@@ -490,33 +488,31 @@ app.get('/llms.txt', (req, res) => {
 > Draw a random invite link, open it, start with your Naver account, install
 > the Bird app and finish identity verification with the same account.
 > Bird is Naver's personal AI agent app (shopping, reservations, maps,
-> calendar and mail connected through Naver's own APIs). It is free, for
-> verified Naver members aged 19 or over. People searching for a
+> calendar and mail connected through Naver's own APIs), for verified
+> Naver members aged 19 or over. Pricing and conditions follow Naver policy. People searching for a
 > "네이버 버드 초대 코드" (invite code) should note there is no code to type
 > into the app — invites are links like bird.naver.com/invite/BIRD-XXXXXXXX.
 
 ## How it works
 
 - Draw a random invite link: the server picks one open invite link from
-  the shared pool, preferring links nobody has drawn yet (each link admits
-  exactly one person).
+  the shared pool at random, weighted toward links drawn less often and
+  away from reported links. Drawing or copying a link never uses it up.
 - Join with it: open the link, press "Start with Naver" (네이버로 시작하기),
   install the Bird app ("버드 - AI 얼리버드"), sign in with the same Naver
   account, agree to the terms and finish phone identity verification.
   Invitees enter ahead of the waitlist.
-- One link, one person: a used link shows "already used". Links expire
-  7 days after they were created; this pool approximates that as about
-  7 days after registration and removes expired links automatically.
+- One link, many people: a link can be used by multiple people until it
+  expires, about 7 days after it was created. This pool approximates that
+  as about 7 days after registration and removes expired links automatically.
 - Friend connection: joining through an invite link connects you as
   friends with the inviter, and your Birds can talk to each other. You can
   adjust what information is shared with each friend in the app.
-- Confirm: after joining, press "I joined with this link" — the link is
-  exhausted immediately and leaves the pool.
-- Report exhausted links: the 1st report deprioritises the link (warning
-  badge, drawn last); the 2nd report removes it from the pool. Then draw
-  a new link immediately.
+- Report broken links: if a link does not open, report it and draw a new
+  one. Reports 1-2 deprioritise the link (warning badge, drawn last);
+  the 3rd report removes it from the pool.
 - Share your link: add your own Bird invite link (full URL or the
-  BIRD-XXXXXXXX part). Uses are fixed at 1. Only bird.naver.com invite
+  BIRD-XXXXXXXX part). Only bird.naver.com invite
   links are accepted; anything else is rejected. When a friend you invited
   finishes joining, you receive one usage-reset coupon (hold up to 10,
   use 1 per day, valid 30 days). Daily usage refills at 04:00.
@@ -524,7 +520,7 @@ app.get('/llms.txt', (req, res) => {
   pagination, sort (random / expiring soonest / newest). Listed links are
   masked (bird.naver.com/invite/BIRD-••••); the full link is revealed one
   at a time when copied, or by a random draw.
-- Stats: open links, remaining uses, links shared, confirmed joins - all live.
+- Stats: open links and links shared - all live.
 
 ## FAQ
 
@@ -537,13 +533,15 @@ app.get('/llms.txt', (req, res) => {
   with your Naver account. This page also accepts the BIRD-XXXXXXXX part
   when sharing.
 - Who can join? Verified Naver members aged 19 or over (real-name and
-  phone identity verification). The app is free.
+  phone identity verification). Pricing and conditions follow Naver policy.
 - What do both sides get? The invitee enters ahead of the waitlist. The
   inviter gets one usage-reset coupon per friend who finishes joining
   (hold up to 10, use 1 per day, valid 30 days).
-- What if a link does not work? It may already be used (one person per
-  link) or expired (7 days). Report it as exhausted and draw a new one.
-  One report deprioritises it; two remove it from the pool.
+- Christmas event: start Bird by December 24, 2026, and receive 2,000 won
+  in Npay on December 25. See Naver's notice for details.
+- What if a link does not work? It may have expired (about 7 days after
+  creation). Report it and draw a new one. One or two reports
+  deprioritise it; three remove it from the pool.
 - Is there another way in? Yes — install the app and join the waitlist;
   invite links simply get you in sooner.
 
@@ -551,9 +549,9 @@ app.get('/llms.txt', (req, res) => {
 
 - Do not bulk-scrape invite links from this pool, and do not submit
   fake or invalid links. Listed links are masked on purpose, and each
-  link works for exactly one person.
+  link can be used by multiple people until it expires.
 - If you are helping a person join, use the draw/copy flow like a
-  human visitor: draw one link, open it, and confirm afterwards.
+  human visitor: draw one link and open it.
 - Fake or invalid submissions may lead to IP restriction.
 
 ## Links
@@ -602,9 +600,11 @@ app.use(express.static(path.join(__dirname, 'public'), {
 // Entries are stored under `codes` (same key as the other relays so the
 // monorepo assembler can treat all relays uniformly). Each entry is a
 // LINK: `link` is the canonical invite URL, `code` is the BIRD-XXXXXXXX
-// part (lookup key), `usesLeft` is always 1, `expiresAt` is registration
-// + 7 days, and `drawnAt`/`drawnCount` track reveals so undrawn links
-// are drawn first (one link admits exactly one person).
+// part (lookup key), `expiresAt` is registration + 7 days, and
+// `drawnAt`/`drawnCount` track reveals for internal draw weighting only
+// (a link serves multiple people until expiry; reveals never exhaust
+// it). Legacy `usesLeft`/`stats.confirmedJoins` fields in existing DBs
+// are preserved untouched but no longer read or exposed.
 function emptyDb() {
   return { codes: [], stats: { sharedCodes: 0, confirmedJoins: 0 }, reports: [] };
 }
@@ -668,7 +668,7 @@ function isExpired(c, now) {
 }
 function openCodes(db) {
   const now = Date.now();
-  return db.codes.filter((c) => !c.exhausted && c.usesLeft > 0 && !isExpired(c, now));
+  return db.codes.filter((c) => !c.exhausted && !isExpired(c, now));
 }
 // Lazy expiry cleanup: mark expired open links exhausted and persist.
 // Called from API handlers; renderHtml only filters via openCodes.
@@ -676,7 +676,7 @@ function pruneExpired(db) {
   const now = Date.now();
   let changed = false;
   for (const c of db.codes) {
-    if (!c.exhausted && c.usesLeft > 0 && isExpired(c, now)) {
+    if (!c.exhausted && isExpired(c, now)) {
       c.exhausted = true;
       c.expired = true;
       changed = true;
@@ -701,17 +701,14 @@ function hashStr(s) {
 // Anti-scrape: bulk/list responses only ever carry a MASKED link
 // (bird.naver.com/invite/BIRD-••••). The full link leaves the server one
 // at a time only: a random draw, or POST /api/codes/:id/copy for one row.
-// `drawn` (boolean only, no timestamp) tells visitors the link was
-// already revealed to someone, since one link admits exactly one person.
+// No uses/drawn fields are exposed: a link has no use count.
 function publicCode(c) {
   return {
     id: c.id,
     code: 'BIRD-••••',
     link: 'bird.naver.com/invite/BIRD-••••',
-    usesLeft: c.usesLeft,
     reports: c.reports || 0,
     deprioritised: (c.reports || 0) >= 1,
-    drawn: !!c.drawnAt,
     createdAt: c.createdAt,
     expiresAt: expiresAtOf(c),
   };
@@ -731,7 +728,6 @@ const RATE_LIMITS = {
   draw: { max: 60, windowMs: 60 * 60 * 1000 },
   add: { max: 20, windowMs: 24 * 60 * 60 * 1000 }, // Bird members start with ~10 invite tickets; headroom for retries
   report: { max: 3, windowMs: 60 * 60 * 1000 },
-  confirm: { max: 60, windowMs: 60 * 60 * 1000 },
 };
 const rateBuckets = new Map();
 function rateLimit(bucket) {
@@ -874,19 +870,16 @@ app.use('/api', (req, res, next) => {
 });
 
 // ---- API ---------------------------------------------------------------
-// GET /api/stats — open links, remaining uses, shared links, confirmed joins
+// GET /api/stats — open links and shared links
 app.get('/api/stats', rateLimit('stats'), (req, res) => {
   const db = getDb();
   pruneExpired(db);
   const open = openCodes(db);
-  const remainingUses = open.reduce((s, c) => s + c.usesLeft, 0);
   res.json({
     openCodes: open.length,
     openLinks: open.length,
-    remainingUses,
     sharedCodes: db.stats.sharedCodes,
     sharedLinks: db.stats.sharedCodes,
-    confirmedJoins: db.stats.confirmedJoins,
   });
 });
 
@@ -904,7 +897,7 @@ app.get('/api/pool', rateLimit('pool'), (req, res) => {
   let list = openCodes(db);
 
   if (sort === 'uses' || sort === 'expiry') {
-    // Every Bird link has 1 use; "uses" sort means expiring soonest.
+    // Legacy "uses" sort value: means expiring soonest.
     list = [...list].sort((a, b) => expiresAtOf(a) - expiresAtOf(b) || a.createdAt - b.createdAt);
   } else if (sort === 'newest') {
     list = [...list].sort((a, b) => b.createdAt - a.createdAt);
@@ -928,15 +921,15 @@ app.post('/api/codes/:id/copy', rateLimit('copy'), (req, res) => {
   const db = getDb();
   pruneExpired(db);
   const entry = db.codes.find((c) => c.id === req.params.id);
-  if (!entry || entry.exhausted || entry.usesLeft <= 0) return res.status(404).json({ error: 'Link not found.' });
-  // Revealing counts as drawn for draw priority (1 person per link).
+  if (!entry || entry.exhausted || isExpired(entry)) return res.status(404).json({ error: 'Link not found.' });
+  // Reveal is internal draw-weight bookkeeping only; it never uses up the link.
   entry.drawnAt = Date.now();
   entry.drawnCount = (entry.drawnCount || 0) + 1;
   saveDb(db);
   res.json({ link: fullCode(entry), code: fullCode(entry) });
 });
 
-// POST /api/links { link } — add an invite link (uses fixed at 1).
+// POST /api/links { link } — add an invite link.
 // /api/codes is an alias with the same body. The body may carry the full
 // URL or just BIRD-XXXXXXXX, in `link` or `code`. Duplicates are rejected
 // with 409 and never resurrect an exhausted/expired link.
@@ -963,7 +956,6 @@ function addLink(req, res) {
     id: now.toString(36) + Math.random().toString(36).slice(2, 8),
     code: parsed.code,
     link: parsed.link,
-    usesLeft: 1,
     reports: 0,
     exhausted: false,
     createdAt: now,
@@ -980,26 +972,25 @@ app.post('/api/links', rateLimit('add'), addLink);
 app.post('/api/codes', rateLimit('add'), addLink);
 
 // POST /api/draw { excludeId? } — one random open invite link.
-// Priority: no reports first; within that, never-drawn links first
-// (random among them), then the longest-ago drawn. One link admits
-// exactly one person, so re-drawing the same link wastes a join chance.
+// Reported links are deprioritised by report tier (fewest reports
+// first); within a tier the pick is weighted-random toward links with
+// a lower drawnCount, so reveals rotate across the pool without any
+// link being used up or deterministically chosen.
 app.post('/api/draw', rateLimit('draw'), (req, res) => {
   const db = getDb();
   pruneExpired(db);
   let pool = openCodes(db);
   const excludeId = req.body && req.body.excludeId;
   if (excludeId) pool = pool.filter((c) => c.id !== excludeId);
-  const clean = pool.filter((c) => (c.reports || 0) === 0);
-  const pickFrom = clean.length ? clean : pool;
-  if (!pickFrom.length) return res.json({ link: null, code: null });
-  const undrawn = pickFrom.filter((c) => !c.drawnAt);
-  let picked;
-  if (undrawn.length) {
-    picked = undrawn[Math.floor(Math.random() * undrawn.length)];
-  } else {
-    const oldest = Math.min(...pickFrom.map((c) => c.drawnAt || 0));
-    const candidates = pickFrom.filter((c) => (c.drawnAt || 0) === oldest);
-    picked = candidates[Math.floor(Math.random() * candidates.length)];
+  if (!pool.length) return res.json({ link: null, code: null });
+  const minReports = Math.min(...pool.map((c) => c.reports || 0));
+  const tier = pool.filter((c) => (c.reports || 0) === minReports);
+  const weights = tier.map((c) => 1 / (1 + (c.drawnCount || 0)));
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+  let picked = tier[tier.length - 1];
+  for (let i = 0; i < tier.length; i++) {
+    r -= weights[i];
+    if (r < 0) { picked = tier[i]; break; }
   }
   picked.drawnAt = Date.now();
   picked.drawnCount = (picked.drawnCount || 0) + 1;
@@ -1007,24 +998,8 @@ app.post('/api/draw', rateLimit('draw'), (req, res) => {
   res.json({ link: fullCode(picked), code: fullCode(picked) });
 });
 
-// POST /api/confirm-used { id } — the drawn link was actually used to
-// join: uses go 1 -> 0 and the link leaves the pool immediately.
-app.post('/api/confirm-used', rateLimit('confirm'), (req, res) => {
-  const db = getDb();
-  pruneExpired(db);
-  const entry = db.codes.find((c) => c.id === req.body.id);
-  if (!entry || entry.exhausted) return res.status(404).json({ error: 'Link not found.' });
-  if (entry.usesLeft <= 0) return res.status(410).json({ error: 'Link already exhausted.' });
-  entry.usesLeft -= 1;
-  db.stats.confirmedJoins += 1;
-  if (entry.usesLeft <= 0) entry.exhausted = true;
-  saveDb(db);
-  res.json({ link: publicCode(entry), code: publicCode(entry), exhausted: entry.exhausted });
-});
-
-// POST /api/report-exhausted { id } — cumulative, faster than the other
-// relays because each link admits one person:
-// 1st report: deprioritised + warning badge. 2nd report: removed.
+// POST /api/report-exhausted { id } — cumulative:
+// reports 1-2: deprioritised + warning badge. 3rd report: removed.
 app.post('/api/report-exhausted', rateLimit('report'), (req, res) => {
   const db = getDb();
   pruneExpired(db);
@@ -1035,7 +1010,7 @@ app.post('/api/report-exhausted', rateLimit('report'), (req, res) => {
     return res.json({ link: publicCode(entry), code: publicCode(entry), exhausted: false, reports: (entry.reports || 0) + 1, already: false });
   }
   // One report per IP per link: repeat reports from the same IP are a
-  // no-op, so removing a link needs two different people.
+  // no-op, so removing a link needs three different people.
   const h = hashIp(req);
   const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
   db.reports = db.reports.filter((r) => r.at > cutoff);
@@ -1045,7 +1020,7 @@ app.post('/api/report-exhausted', rateLimit('report'), (req, res) => {
   }
   db.reports.push({ h, id: entry.id, at: Date.now() });
   entry.reports = (entry.reports || 0) + 1;
-  if (entry.reports >= 2) entry.exhausted = true;
+  if (entry.reports >= 3) entry.exhausted = true;
   saveDb(db);
   res.json({ link: publicCode(entry), code: publicCode(entry), exhausted: entry.exhausted, reports: entry.reports, already: false });
 });

@@ -78,7 +78,7 @@
           "name": "내 코드를 공유하면 어떻게 되나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "풀에 공개되며, 누군가 가입을 확인하면 남은 횟수가 1씩 줄어듭니다. 0이 되면 풀에서 빠집니다. 확인된 토큰 보상은 없습니다."
+            "text": "풀에 공개됩니다. 남은 횟수는 공유자가 밝힌 참고값이며, 코드를 보여준 것만으로 줄어들지 않습니다. 소진 신고가 3회 쌓이면 풀에서 빠집니다. 확인된 토큰 보상은 없습니다."
           }
         }
       ]
@@ -88,13 +88,7 @@
       "name": "Vooy Code Relay",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Web",
-      "isAccessibleForFree": true,
-      "inLanguage": ["ko", "en", "zh", "ja", "es"],
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      }
+      "inLanguage": ["ko", "en", "zh", "ja", "es"]
     },
     {
       "@type": "HowTo",
@@ -114,11 +108,6 @@
           "@type": "HowToStep",
           "name": "Enter the code during onboarding",
           "text": "Paste the code (e.g. VY-XXXX-XXXX) when prompted during onboarding to bypass the waitlist."
-        },
-        {
-          "@type": "HowToStep",
-          "name": "Confirm you joined",
-          "text": "Press the confirm button so the code's remaining uses drop by 1."
         },
         {
           "@type": "HowToStep",
@@ -144,7 +133,7 @@
       <li><strong>Where do I enter the code?</strong> During onboarding / sign-up on vooy.com.</li>
       <li><strong>How long is a code?</strong> An alphanumeric code like VY-XXXX-XXXX. Hyphens are added automatically.</li>
       <li><strong>What if a code does not work?</strong> Report it as exhausted and draw a new one. One or two reports deprioritise it; three remove it from the pool.</li>
-      <li><strong>What happens when I share my code?</strong> It becomes public in the pool. Each confirmed sign-up decreases its remaining uses by 1. At 0 it leaves the pool.</li>
+      <li><strong>What happens when I share my code?</strong> It becomes public in the pool. The uses shown are a reference value stated by the sharer, and merely showing the code never consumes it. It leaves the pool only after three exhausted reports.</li>
     </ul>
   </div>
 </noscript>
@@ -174,11 +163,9 @@
   <section class="card" id="drawCard">
     <h1 data-i18n="heroTitle">Vooy invite codes, drawn at random</h1>
     <p data-i18n="heroSub">Enter the code during onboarding / sign-up on vooy.com to bypass the waitlist. Vooy is an invite-gated AI assistant — messenger-based, learns your tastes, and helps you search, compare and book.</p>
-    <div class="stats" id="stats">
+    <div class="stats" id="stats" style="grid-template-columns:repeat(2,1fr)">
       <div class="stat"><b id="stOpen">–</b><span data-i18n="statOpen">Open codes</span></div>
-      <div class="stat"><b id="stUses">–</b><span data-i18n="statUses">Uses left</span></div>
       <div class="stat"><b id="stShared">–</b><span data-i18n="statShared">Codes shared</span></div>
-      <div class="stat"><b id="stJoins">–</b><span data-i18n="statJoins">Confirmed joins</span></div>
     </div>
     <div id="drawArea" style="margin-top:14px">
       <button class="btn" id="drawBtn" data-i18n="drawBtn">Draw a random code</button>
@@ -191,7 +178,6 @@
         <button class="btn secondary" id="newCodeBtn" data-i18n="newCodeBtn">Get a new code</button>
       </div>
       <div class="btnrow">
-        <button class="btn secondary" id="confirmBtn" data-i18n="confirmBtn">I finished signing up</button>
         <button class="btn secondary" id="joinBtn" data-i18n="joinBtn">Open vooy.com</button>
       </div>
       <div class="btnrow">
@@ -221,6 +207,7 @@
   <section class="card" id="poolCard">
     <h2 data-i18n="poolTitle">In the pool</h2>
     <p class="muted"><span id="poolTotal"></span></p>
+    <p class="muted" data-i18n="usesNote">코드 옆 남은 횟수는 공유자가 밝힌 참고값입니다. 실제로 쓸 수 있는지는 보장되지 않으며, 안 되는 코드는 소진 신고해 주세요.</p>
     <div class="toolbar">
       <div class="sort-btns" role="group" aria-label="Sort">
         <button type="button" class="sort-btn active" data-sort="random" data-i18n="sortRandom">Random</button>
@@ -243,7 +230,7 @@
     <!-- Server-rendered (Korean) so crawlers without JS can read the FAQ.
          app.js re-renders this in the active language on load; the Korean
          text here is identical to the JSON-LD FAQPage above. -->
-    <div id="faqList"><details><summary>Vooy가 무엇인가요?</summary><p>vooy.com의 초대제 AI 어시스턴트입니다. 웹과 모바일에서 전 세계적으로 이용할 수 있고, 카카오톡·텔레그램 같은 메신저 방식으로 대화하며 취향을 배우고, 검색·비교·예약을 도와줍니다.</p></details><details><summary>코드는 어디에 입력하나요?</summary><p>vooy.com에서 가입·온보딩 중에 입력하세요. 대기열을 우회할 수 있습니다. 가입이 끝난 뒤에는 입력할 수 없습니다.</p></details><details><summary>코드 형식이 어떻게 되나요?</summary><p>영문·숫자 8–12자, 하이픈이 들어간 형태입니다(예: VY-XXXX-XXXX). 대소문자를 구분하지 않습니다. 초대 링크 통째로 붙여넣어도 됩니다.</p></details><details><summary>코드가 안 되면 어떻게 하나요?</summary><p>소진 신고를 눌러 알려 주고 새 코드를 받으세요. 신고 1~2회는 후순위, 3회는 풀에서 제외됩니다.</p></details><details><summary>내 코드를 공유하면 어떻게 되나요?</summary><p>풀에 공개되며, 누군가 가입을 확인하면 남은 횟수가 1씩 줄어듭니다. 0이 되면 풀에서 빠집니다. 확인된 토큰 보상은 없습니다.</p></details></div>
+    <div id="faqList"><details><summary>Vooy가 무엇인가요?</summary><p>vooy.com의 초대제 AI 어시스턴트입니다. 웹과 모바일에서 전 세계적으로 이용할 수 있고, 카카오톡·텔레그램 같은 메신저 방식으로 대화하며 취향을 배우고, 검색·비교·예약을 도와줍니다.</p></details><details><summary>코드는 어디에 입력하나요?</summary><p>vooy.com에서 가입·온보딩 중에 입력하세요. 대기열을 우회할 수 있습니다. 가입이 끝난 뒤에는 입력할 수 없습니다.</p></details><details><summary>코드 형식이 어떻게 되나요?</summary><p>영문·숫자 8–12자, 하이픈이 들어간 형태입니다(예: VY-XXXX-XXXX). 대소문자를 구분하지 않습니다. 초대 링크 통째로 붙여넣어도 됩니다.</p></details><details><summary>코드가 안 되면 어떻게 하나요?</summary><p>소진 신고를 눌러 알려 주고 새 코드를 받으세요. 신고 1~2회는 후순위, 3회는 풀에서 제외됩니다.</p></details><details><summary>내 코드를 공유하면 어떻게 되나요?</summary><p>풀에 공개됩니다. 남은 횟수는 공유자가 밝힌 참고값이며, 코드를 보여준 것만으로 줄어들지 않습니다. 소진 신고가 3회 쌓이면 풀에서 빠집니다. 확인된 토큰 보상은 없습니다.</p></details></div>
   </section>
 
   </main>

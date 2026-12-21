@@ -1,8 +1,9 @@
 // Bird Code Relay — client. All pool state lives on the server (/api/*);
 // only the language choice and the pagination seed live in the browser.
 //
-// Naver Bird invites are LINKS (bird.naver.com/invite/BIRD-XXXXXXXX), one
-// person per link, valid 7 days from creation. Pool links are masked in
+// Naver Bird invites are LINKS (bird.naver.com/invite/BIRD-XXXXXXXX),
+// usable by multiple people until they expire, about 7 days after
+// creation. Drawing/copying a link never uses it up. Pool links are masked in
 // list responses; the full link is revealed one at a time (draw, or
 // copy/open on a pool row).
 const I18N = window.I18N;
@@ -212,12 +213,12 @@ function extractLink(v) {
 async function loadStats() {
   try {
     const s = await api('/api/stats');
-    $('stOpen').textContent = s.openLinks ?? s.openCodes; $('stUses').textContent = s.remainingUses;
-    $('stShared').textContent = s.sharedLinks ?? s.sharedCodes; $('stJoins').textContent = s.confirmedJoins;
+    $('stOpen').textContent = s.openLinks ?? s.openCodes;
+    $('stShared').textContent = s.sharedLinks ?? s.sharedCodes;
   } catch (e) { /* stats are best-effort */ }
 }
 function poolRow(c) {
-  return `<div class="pool-item"><div class="pool-row1"><a class="pool-link" href="#" target="_blank" rel="noopener" data-open-id="${c.id}" data-link-for="${c.id}">${esc(c.link)}</a>${c.deprioritised ? ` <span class="badge">${esc(t.reported)}</span>` : ''}${c.drawn ? ` <span class="badge drawn">${esc(t.drawnBadge)}</span>` : ''}<span class="uses">${esc(t.usesLeft(c.usesLeft))}</span></div><div class="pool-row2"><span class="meta">${new Date(c.createdAt).toLocaleDateString(lang)}</span><span class="pool-actions"><button class="copy-btn" data-copy-id="${c.id}">${esc(t.copyBtn)}</button><button class="report-btn" data-report="${c.id}">${esc(t.reportBtn)}</button></span></div></div>`;
+  return `<div class="pool-item"><div class="pool-row1"><a class="pool-link" href="#" target="_blank" rel="noopener" data-open-id="${c.id}" data-link-for="${c.id}">${esc(c.link)}</a>${c.deprioritised ? ` <span class="badge">${esc(t.reported)}</span>` : ''}</div><div class="pool-row2"><span class="meta">${new Date(c.createdAt).toLocaleDateString(lang)}</span><span class="pool-actions"><button class="copy-btn" data-copy-id="${c.id}">${esc(t.copyBtn)}</button><button class="report-btn" data-report="${c.id}">${esc(t.reportBtn)}</button></span></div></div>`;
 }
 function pageNumbers(page, pages) {
   // Compact: 1 … p-1 p p+1 … last
@@ -262,7 +263,7 @@ async function loadPool(page) {
     const offset = (poolPage - 1) * PAGE_SIZE;
     const d = await api(`/api/pool?offset=${offset}&limit=${PAGE_SIZE}&sort=${poolSort}&seed=${poolSeed}`);
     poolTotal = d.total;
-    $('poolTotal').textContent = `${d.total} · ${t.statUses}`;
+    $('poolTotal').textContent = `${d.total} · ${t.statOpen}`;
     list.innerHTML = d.codes.length
       ? d.codes.map(poolRow).join('')
       : `<div class="empty-notice" role="status"><p class="empty-title">${esc(t.emptyTitle || t.emptyPool)}</p><p>${esc(t.emptyShare || '')}</p><p><a href="https://bird.naver.com" target="_blank" rel="noopener">${esc(t.emptyOfficial || '')}</a></p></div>`;
@@ -330,7 +331,6 @@ function updateDrawnBox() {
   const a = $('drawnLink');
   a.textContent = current.link;
   a.href = current.link;
-  $('drawnUses').textContent = t.usesLeft(current.usesLeft);
   $('drawnWarn').innerHTML = current.deprioritised ? `<span class="warn-badge">${esc(t.reported)}</span>` : '';
 }
 async function drawLink(excludeId) {
@@ -349,7 +349,7 @@ function mergeDrawn(d) {
   const entry = d.link || d.code;
   if (d.exhausted) { current = null; }
   else if (current && entry) {
-    current = { ...current, usesLeft: entry.usesLeft, deprioritised: entry.deprioritised, reports: entry.reports };
+    current = { ...current, deprioritised: entry.deprioritised, reports: entry.reports };
   }
   updateDrawnBox();
 }
@@ -364,16 +364,6 @@ $('copyBtn').addEventListener('click', async () => {
   toast(t.copied);
 });
 $('joinBtn').addEventListener('click', () => { track('join_click', { location: 'drawn_box' }); window.open(current ? current.link : 'https://bird.naver.com', '_blank', 'noopener'); });
-$('confirmBtn').addEventListener('click', async () => {
-  if (!current || !confirm(t.confirmUse)) return;
-  try {
-    const d = await api('/api/confirm-used', { method: 'POST', body: JSON.stringify({ id: current.id }) });
-    track('link_confirm', { exhausted: !!d.exhausted });
-    toast(d.exhausted ? t.exhaustedNow : t.confirmed);
-    mergeDrawn(d);
-    refreshStatsAndPool();
-  } catch (e) { toast(e.message); }
-});
 $('reportBtn').addEventListener('click', async () => {
   if (!current || !confirm(t.confirmReport)) return;
   try {

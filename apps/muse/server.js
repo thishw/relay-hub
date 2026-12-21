@@ -153,9 +153,7 @@ function ssrStatsPool(html, t, lang) {
     const open = openCodes(DB);
     const stats = {
       stOpen: open.length,
-      stUses: open.reduce((s, c) => s + c.usesLeft, 0),
       stShared: DB.stats.sharedCodes,
-      stJoins: DB.stats.confirmedJoins,
     };
     for (const [id, v] of Object.entries(stats)) {
       html = html.replace(`<b id="${id}">–</b>`, `<b id="${id}">${v}</b>`);
@@ -173,7 +171,7 @@ function ssrStatsPool(html, t, lang) {
       : `<div class="empty-notice" role="status"><p class="empty-title">${escHtml(t.emptyTitle || t.emptyPool)}</p><p>${escHtml(t.emptyShare || '')}</p><p><a href="https://muse.ai/join" target="_blank" rel="noopener">${escHtml(t.emptyOfficial || '')}</a></p></div>`;
     html = html
       .replace('<span id="poolTotal"></span>',
-        `<span id="poolTotal">${open.length} · ${escHtml(t.statUses)}</span>`)
+        `<span id="poolTotal">${open.length} · ${escHtml(t.statOpen)}</span>`)
       .replace('<div id="poolList" style="margin-top:8px"></div>',
         `<div id="poolList" style="margin-top:8px" data-ssr="1">${rows}</div>`);
   } catch (e) { /* keep the static placeholders */ }
@@ -508,11 +506,11 @@ app.get('/llms.txt', (req, res) => {
 - Draw a random code: the server picks one random open 6-character alphanumeric code from the shared pool (never the one you already hold).
 - Redeem it: join at https://muse.ai/join, then in Muse go to Settings -> Redeem invite code, within 48 hours of joining.
 - Reward: 1 billion Muse tokens for you and for the code owner.
-- Confirm: after redeeming, press "I redeemed this code" - the code's remaining uses drop by 1. At 0 uses it leaves the pool.
 - Report exhausted codes: the 1st-2nd reports deprioritise the code (warning badge, drawn last); the 3rd report removes it from the pool. Then draw a new code immediately.
 - Share your code: add your own 6-character code with its remaining uses (default 30, max 30). Codes in the pool are public. Re-adding an existing code refreshes it.
 - Pool list: seed-stable random order, 10 per page with numbered pagination, sort (random / most uses left / newest). Listed codes are masked; the full code is revealed one at a time when copied.
-- Stats: open codes, remaining uses, codes shared, confirmed joins - all live.
+- Stats: open codes and codes shared - all live.
+- Remaining uses shown next to a code are a reference value stated by the sharer; drawing or copying a code deducts nothing here. A code leaves the pool only after three exhausted reports. Fees and conditions follow each service's policy.
 
 ## FAQ
 
@@ -520,7 +518,7 @@ app.get('/llms.txt', (req, res) => {
 - Where do I enter the code? Join at muse.ai/join, then enter it in Muse Settings -> Redeem invite code.
 - How long is a code? A 6-character alphanumeric code. It is not case-sensitive.
 - What if a code does not work? Report it as exhausted and draw a new one. One or two reports deprioritise it; three remove it from the pool.
-- What happens when I share my code? It becomes public in the pool. Each confirmed redemption decreases its remaining uses by 1. At 0 it leaves the pool.
+- What happens when I share my code? It becomes public in the pool. The uses left shown next to it is a reference value stated by the sharer, and merely showing the code deducts nothing. It leaves the pool after three exhausted reports.
 
 ## Links
 
@@ -626,7 +624,10 @@ function saveDb(db) {
 }
 
 function openCodes(db) {
-  return db.codes.filter((c) => !c.exhausted && c.usesLeft > 0);
+  // A code leaves the pool only after three exhausted reports
+  // (exhausted=true). usesLeft is the sharer-stated reference value and
+  // is never deducted for merely showing a code.
+  return db.codes.filter((c) => !c.exhausted);
 }
 
 // Deterministic pseudo-random order, stable for a given seed.
@@ -672,7 +673,6 @@ const RATE_LIMITS = {
   draw: { max: 60, windowMs: 60 * 60 * 1000 },
   add: { max: 5, windowMs: 24 * 60 * 60 * 1000 },
   report: { max: 3, windowMs: 60 * 60 * 1000 },
-  confirm: { max: 60, windowMs: 60 * 60 * 1000 },
 };
 const rateBuckets = new Map();
 function rateLimit(bucket) {
@@ -782,15 +782,15 @@ app.use('/api', (req, res, next) => {
 });
 
 // ---- API ---------------------------------------------------------------
-// GET /api/stats — open codes, remaining uses, shared codes, confirmed joins
+// GET /api/stats — open codes and shared codes.
+// (db.stats.confirmedJoins is kept in storage for history but no longer
+// exposed: there is no join-confirmation step any more.)
 app.get('/api/stats', rateLimit('stats'), (req, res) => {
   const db = getDb();
   const open = openCodes(db);
   res.json({
     openCodes: open.length,
-    remainingUses: open.reduce((s, c) => s + c.usesLeft, 0),
     sharedCodes: db.stats.sharedCodes,
-    confirmedJoins: db.stats.confirmedJoins,
   });
 });
 
@@ -827,7 +827,11 @@ app.get('/api/pool', rateLimit('pool'), (req, res) => {
 app.post('/api/codes/:id/copy', rateLimit('copy'), (req, res) => {
   const db = getDb();
   const entry = db.codes.find((c) => c.id === req.params.id);
-  if (!entry || entry.exhausted || entry.usesLeft <= 0) return res.status(404).json({ error: 'Code not found.' });
+  if (!entry || entry.exhausted) return res.status(404).json({ error: 'Code not found.' });
+  // Internal rotation only: record that this code was shown. usesLeft
+  // (the sharer-stated reference value) is never deducted here.
+  entry.drawnCount = (Number.isFinite(entry.drawnCount) ? entry.drawnCount : 0) + 1;
+  saveDb(db);
   res.json({ code: fullCode(entry) });
 });
 
@@ -853,6 +857,7 @@ app.post('/api/codes', rateLimit('add'), (req, res) => {
     existing.usesLeft = usesLeft;
     existing.exhausted = false;
     existing.reports = 0;
+    existing.drawnCount = 0;
     saveDb(db);
     return res.json({ code: publicCode(existing), restored: true });
   }
@@ -861,6 +866,7 @@ app.post('/api/codes', rateLimit('add'), (req, res) => {
     code: rawCode,
     usesLeft,
     reports: 0,
+    drawnCount: 0,
     exhausted: false,
     createdAt: Date.now(),
   };
@@ -880,22 +886,25 @@ app.post('/api/draw', rateLimit('draw'), (req, res) => {
   const clean = pool.filter((c) => (c.reports || 0) === 0);
   const pickFrom = clean.length ? clean : pool;
   if (!pickFrom.length) return res.json({ code: null });
-  const picked = pickFrom[Math.floor(Math.random() * pickFrom.length)];
-  res.json({ code: fullCode(picked) });
-});
-
-// POST /api/confirm-used { id } — the drawn code was actually redeemed:
-// decrement remaining uses; at 0 it leaves the pool.
-app.post('/api/confirm-used', rateLimit('confirm'), (req, res) => {
-  const db = getDb();
-  const entry = db.codes.find((c) => c.id === req.body.id);
-  if (!entry || entry.exhausted) return res.status(404).json({ error: 'Code not found.' });
-  if (entry.usesLeft <= 0) return res.status(410).json({ error: 'Code already exhausted.' });
-  entry.usesLeft -= 1;
-  db.stats.confirmedJoins += 1;
-  if (entry.usesLeft <= 0) entry.exhausted = true;
+  // Internal rotation: codes shown fewer times are weighted higher
+  // (weight 1 / (1 + drawnCount)); reported codes stay deprioritised
+  // via the clean-first pick above. Showing a code never deducts
+  // usesLeft.
+  let totalWeight = 0;
+  const weights = pickFrom.map((c) => {
+    const w = 1 / (1 + (Number.isFinite(c.drawnCount) ? c.drawnCount : 0));
+    totalWeight += w;
+    return w;
+  });
+  let r = Math.random() * totalWeight;
+  let picked = pickFrom[pickFrom.length - 1];
+  for (let i = 0; i < pickFrom.length; i++) {
+    r -= weights[i];
+    if (r <= 0) { picked = pickFrom[i]; break; }
+  }
+  picked.drawnCount = (Number.isFinite(picked.drawnCount) ? picked.drawnCount : 0) + 1;
   saveDb(db);
-  res.json({ code: publicCode(entry), exhausted: entry.exhausted });
+  res.json({ code: fullCode(picked) });
 });
 
 // POST /api/report-exhausted { id } — cumulative:

@@ -4,7 +4,7 @@ Community pool for Instinct invite **links**. Draw a random link, open
 it, enter your phone number and confirm with the 6-digit sign-in code
 texted to you — and leave your own link for the next person. Instinct is
 a personal AI assistant you text or call (iMessage / WhatsApp / email);
-there is no app to install, and it is free for now.
+there is no app to install. Fees and conditions follow the policy of each service.
 
 This page shares invite links you can use in Instinct. Links
 added here are public.
@@ -22,11 +22,13 @@ added here are public.
 2. **Join with it** — open the link
    (`app.instinct.com/invite?t=…`), enter your phone number, and confirm
    with the 6-digit sign-in code texted to you. No app to install.
-3. **Confirm you joined** — "I joined with this link" decrements the
-   link's remaining uses by 1. At 0 uses the link leaves the pool.
+3. **No sign-up confirmation** — showing a link never consumes it, even
+   a single-use one. The uses shown next to a link are a reference value
+   stated by the sharer, not a guarantee. Draws rotate internally toward
+   links shown less often.
 4. **If a link doesn't work** — "This link is exhausted" reports it.
-   The 1st report deprioritises the link (warning badge, drawn last);
-   the 2nd report removes it from the pool. Right after a link is
+   The 1st–2nd reports deprioritise the link (warning badge, drawn last);
+   the 3rd report removes it from the pool. Right after a link is
    exhausted you can immediately draw a new one.
 5. **Leave your link** — add your own Instinct invite link with its
    remaining uses (default 1). Only links on Instinct hosts
@@ -42,7 +44,7 @@ added here are public.
 
 The pool list is in a seed-stable random order, 10 at a time
 ("Load more +10"), with search and sort (random / most uses left / newest).
-Stats (open links, remaining uses, links shared, confirmed joins) are live.
+Stats (open links, links shared) are live.
 
 Languages: Korean, English, Spanish, Chinese, Japanese — auto-detected
 from the browser, overridable with `?lang=en` (or `ko`, `es`, `zh`, `ja`).
@@ -66,7 +68,7 @@ npm start
 | `PORT` | `3003` | Port to listen on. |
 | `DATA_DIR` | `./data` | Directory holding `db.json` (the pool). **Set this outside the code folder in production**, e.g. `DATA_DIR=/var/lib/code_relay/instinct`, so redeploying the code never wipes the pool. The directory is created on first start if missing. |
 | `BASE_URL` | _(unset)_ | Public URL of the deployment, e.g. `BASE_URL=https://relay.example.com`. Only when set does the server emit `<link rel="canonical">`, `og:url` and `hreflang` tags (5 languages via `?lang=`, `x-default` is Korean). Without it those tags are omitted — relative canonical/hreflang URLs are invalid — and `sitemap.xml` falls back to the request Host. Behind a reverse proxy, always set `BASE_URL` so sitemap and canonical URLs are the public ones. |
-| `GTM_ID` | _(unset)_ | Google Tag Manager container id, e.g. `GTM-XXXXXXX`. Only when set does the page load GTM (head snippet + `noscript` iframe) and the client push UI events to `window.dataLayer` (draw/copy/join/confirm/report/add/language — invite codes and links are never included). Unset means no tracking scripts at all. |
+| `GTM_ID` | _(unset)_ | Google Tag Manager container id, e.g. `GTM-XXXXXXX`. Only when set does the page load GTM (head snippet + `noscript` iframe) and the client push UI events to `window.dataLayer` (draw/copy/join/report/add/language — invite codes and links are never included). Unset means no tracking scripts at all. |
 
 ## SEO & AI search (GEO)
 
@@ -156,13 +158,13 @@ both `codes` and `links` arrays (same page). **`/api/links` is primary;
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/api/stats` | `{ openCodes, openLinks, remainingUses, sharedCodes, sharedLinks, confirmedJoins }` |
+| `GET` | `/api/stats` | `{ openCodes, openLinks, sharedCodes, sharedLinks }` |
 | `GET` | `/api/pool?offset=&limit=&q=&sort=random\|uses\|newest&seed=` | Paginated open links (default limit 10). `seed` keeps the random order stable across pages. `q` matches the token or the link. |
 | `POST` | `/api/links` | `{ link, usesLeft }` — add an invite link (full `app.instinct.com/invite?t=…` URL required, uses default 1, max 10; non-Instinct links rejected with 400). Re-adding refreshes it. |
 | `POST` | `/api/codes` | Alias of `POST /api/links` (same body). |
-| `POST` | `/api/draw` | `{ excludeId? }` — one random open link as `{ link, code }` (same object), or `{ link: null, code: null }` when the pool is empty. |
-| `POST` | `/api/confirm-used` | `{ id }` — confirm the join, decrement remaining uses; at 0 the link leaves the pool. |
-| `POST` | `/api/report-exhausted` | `{ id }` — 1st report deprioritises, 2nd removes. |
+| `POST` | `/api/draw` | `{ excludeId? }` — one open link, weighted toward links shown less often (internal `drawnCount` rotation; `usesLeft` is never decremented by showing), as `{ link, code }` (same object), or `{ link: null, code: null }` when the pool is empty. |
+| `POST` | `/api/codes/:id/copy` | Reveal one full link; records an internal draw for rotation, `usesLeft` unchanged. |
+| `POST` | `/api/report-exhausted` | `{ id }` — 1st–2nd reports deprioritise, 3rd removes. |
 | `GET` | `/api/links/:id` | Check whether a link is still open, by entry id or `t` token. |
 | `GET` | `/api/codes/:code` | Alias of the status lookup, by `t` token. |
 | `GET` | `/api/health` | `{ ok: true }` |
@@ -175,7 +177,7 @@ written atomically (temp file + rename). Shape:
 ```json
 {
   "codes": [
-    { "id": "...", "code": "nhomkroim4nneooj5i7kgib6uu", "link": "https://app.instinct.com/invite?t=nhomkroim4nneooj5i7kgib6uu", "usesLeft": 1, "reports": 0, "exhausted": false, "createdAt": 1730000000000 }
+    { "id": "...", "code": "nhomkroim4nneooj5i7kgib6uu", "link": "https://app.instinct.com/invite?t=nhomkroim4nneooj5i7kgib6uu", "usesLeft": 1, "reports": 0, "drawnCount": 0, "exhausted": false, "createdAt": 1730000000000 }
   ],
   "stats": { "sharedCodes": 0, "confirmedJoins": 0 }
 }

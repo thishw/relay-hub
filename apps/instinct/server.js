@@ -162,9 +162,7 @@ function ssrStatsPool(html, t, lang) {
     const open = openCodes(DB);
     const stats = {
       stOpen: open.length,
-      stUses: open.reduce((s, c) => s + c.usesLeft, 0),
       stShared: DB.stats.sharedCodes,
-      stJoins: DB.stats.confirmedJoins,
     };
     for (const [id, v] of Object.entries(stats)) {
       html = html.replace(`<b id="${id}">–</b>`, `<b id="${id}">${v}</b>`);
@@ -182,7 +180,7 @@ function ssrStatsPool(html, t, lang) {
       : `<div class="empty-notice" role="status"><p class="empty-title">${escHtml(t.emptyTitle || t.emptyPool)}</p><p>${escHtml(t.emptyShare || '')}</p><p><a href="https://instinct.com" target="_blank" rel="noopener">${escHtml(t.emptyOfficial || '')}</a></p></div>`;
     html = html
       .replace('<span id="poolTotal"></span>',
-        `<span id="poolTotal">${open.length} · ${escHtml(t.statUses)}</span>`)
+        `<span id="poolTotal">${open.length} · ${escHtml(t.statOpen)}</span>`)
       .replace('<div id="poolList" style="margin-top:8px"></div>',
         `<div id="poolList" style="margin-top:8px" data-ssr="1">${rows}</div>`);
   } catch (e) { /* keep the static placeholders */ }
@@ -491,7 +489,7 @@ app.get('/llms.txt', (req, res) => {
 > Draw a random invite link, open it, enter your phone number and confirm
 > with the 6-digit sign-in code texted to you. Instinct is a personal AI
 > assistant you text or call (iMessage / WhatsApp / email) — no app to
-> install. Free for now.
+> install. Fees and conditions follow each service's own policy.
 
 ## How it works
 
@@ -500,8 +498,10 @@ app.get('/llms.txt', (req, res) => {
 - Join with it: open the link (app.instinct.com/invite?t=...), enter your
   phone number, and confirm with the 6-digit sign-in code texted to you.
   There is NO invite code — invites are private links only.
-- Confirm: after joining, press "I joined with this link" - the link's
-  remaining uses drop by 1. At 0 uses it leaves the pool.
+- No sign-up confirmation: showing a link never consumes it, even a
+  single-use one. A link leaves the pool only after 3 exhausted reports.
+  The uses shown next to a link are a reference value stated by the
+  sharer, not a guarantee.
 - Report exhausted links: the 1st-2nd reports deprioritise the link (warning
   badge, drawn last); the 3rd report removes it from the pool. Then draw
   a new link immediately.
@@ -514,12 +514,12 @@ app.get('/llms.txt', (req, res) => {
   pagination, sort (random / most uses left / newest). Listed links are
   masked (app.instinct.com/invite?t=ab••••); the full link is revealed
   one at a time when copied, or by a random draw.
-- Stats: open links, remaining uses, links shared, confirmed joins - all live.
+- Stats: open links and links shared - all live.
 
 ## FAQ
 
 - What is Instinct? A personal AI assistant you text or call via
-  iMessage, WhatsApp or email. No app to install. Free for now.
+  iMessage, WhatsApp or email. No app to install. Fees and conditions follow each service's own policy.
 - Is there an invite code? No. Invites are private links only
   (app.instinct.com/invite?t=...). There is no code to type in.
 - What is the 6-digit code texted to me? A one-time sign-in code for your
@@ -537,7 +537,7 @@ app.get('/llms.txt', (req, res) => {
 - Do not bulk-scrape invite links from this pool, and do not submit
   fake or invalid links. Listed links are masked on purpose.
 - If you are helping a person join, use the draw/copy flow like a
-  human visitor: draw one link, open it, and confirm afterwards.
+  human visitor: draw one link and open it.
 - Fake or invalid submissions may lead to IP restriction.
 
 ## Links
@@ -649,6 +649,30 @@ function openCodes(db) {
 // Deterministic pseudo-random order, stable for a given seed.
 // hash(seed + id) -> sort key. Client keeps one seed per session so the
 // numbered pagination never repeats or skips a link.
+// Internal rotation: every draw/copy reveal bumps drawnCount (never
+// usesLeft — showing an entry must not consume it; an entry leaves the
+// pool only after 3 exhausted reports). Draws are weighted toward
+// entries shown less often, so the pool rotates instead of hammering
+// the same few entries. drawnCount is internal only (not in publicCode).
+function recordDrawn(db, entry) {
+  entry.drawnCount = (entry.drawnCount || 0) + 1;
+  saveDb(db);
+}
+function weightedPick(list) {
+  let total = 0;
+  const weights = list.map((c) => {
+    const w = 1 / (1 + (c.drawnCount || 0));
+    total += w;
+    return w;
+  });
+  let r = Math.random() * total;
+  for (let i = 0; i < list.length; i++) {
+    r -= weights[i];
+    if (r < 0) return list[i];
+  }
+  return list[list.length - 1];
+}
+
 function hashStr(s) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) {
@@ -695,7 +719,6 @@ const RATE_LIMITS = {
   draw: { max: 60, windowMs: 60 * 60 * 1000 },
   add: { max: 5, windowMs: 24 * 60 * 60 * 1000 },
   report: { max: 3, windowMs: 60 * 60 * 1000 },
-  confirm: { max: 60, windowMs: 60 * 60 * 1000 },
 };
 const rateBuckets = new Map();
 function rateLimit(bucket) {
@@ -834,18 +857,16 @@ app.use('/api', (req, res, next) => {
 });
 
 // ---- API ---------------------------------------------------------------
-// GET /api/stats — open links, remaining uses, shared links, confirmed joins
+// GET /api/stats — open links and shared links (confirmedJoins is
+// preserved in the DB but no longer exposed; sign-up confirmation was removed)
 app.get('/api/stats', rateLimit('stats'), (req, res) => {
   const db = getDb();
   const open = openCodes(db);
-  const remainingUses = open.reduce((s, c) => s + c.usesLeft, 0);
   res.json({
     openCodes: open.length,
     openLinks: open.length,
-    remainingUses,
     sharedCodes: db.stats.sharedCodes,
     sharedLinks: db.stats.sharedCodes,
-    confirmedJoins: db.stats.confirmedJoins,
   });
 });
 
@@ -885,6 +906,7 @@ app.post('/api/codes/:id/copy', rateLimit('copy'), (req, res) => {
   const db = getDb();
   const entry = db.codes.find((c) => c.id === req.params.id);
   if (!entry || entry.exhausted || entry.usesLeft <= 0) return res.status(404).json({ error: 'Link not found.' });
+  recordDrawn(db, entry); // reveal rotates internally; usesLeft unchanged
   res.json({ link: fullCode(entry), code: fullCode(entry) });
 });
 
@@ -917,6 +939,7 @@ function addLink(req, res) {
     existing.usesLeft = usesLeft;
     existing.exhausted = false;
     existing.reports = 0;
+    existing.drawnCount = 0;
     saveDb(db);
     return res.json({ link: publicCode(existing), code: publicCode(existing), restored: true });
   }
@@ -926,6 +949,7 @@ function addLink(req, res) {
     link: parsed.link,
     usesLeft,
     reports: 0,
+    drawnCount: 0,
     exhausted: false,
     createdAt: Date.now(),
   };
@@ -947,23 +971,11 @@ app.post('/api/draw', rateLimit('draw'), (req, res) => {
   const clean = pool.filter((c) => (c.reports || 0) === 0);
   const pickFrom = clean.length ? clean : pool;
   if (!pickFrom.length) return res.json({ link: null, code: null });
-  const picked = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+  const picked = weightedPick(pickFrom);
+  recordDrawn(db, picked); // rotation only; usesLeft unchanged
   res.json({ link: fullCode(picked), code: fullCode(picked) });
 });
 
-// POST /api/confirm-used { id } — the drawn link was actually used to join:
-// decrement remaining uses; at 0 it leaves the pool.
-app.post('/api/confirm-used', rateLimit('confirm'), (req, res) => {
-  const db = getDb();
-  const entry = db.codes.find((c) => c.id === req.body.id);
-  if (!entry || entry.exhausted) return res.status(404).json({ error: 'Link not found.' });
-  if (entry.usesLeft <= 0) return res.status(410).json({ error: 'Link already exhausted.' });
-  entry.usesLeft -= 1;
-  db.stats.confirmedJoins += 1;
-  if (entry.usesLeft <= 0) entry.exhausted = true;
-  saveDb(db);
-  res.json({ link: publicCode(entry), code: publicCode(entry), exhausted: entry.exhausted });
-});
 
 // POST /api/report-exhausted { id } — cumulative:
 // 1-2 reports: deprioritised + warning badge. 3rd report: removed from pool.
