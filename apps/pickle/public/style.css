@@ -219,6 +219,12 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .empty-notice { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 18px; text-align: center; }
 .empty-notice .empty-title { font-size: 16px; font-weight: 800; color: var(--text); margin: 0 0 6px; }
 .empty-notice p { margin: 6px 0; }
-@media (max-width: 560px) { .carousel { aspect-ratio: 16 / 10; } }
+/* mobile: reserve carousel height with min-height (aspect-ratio clipped slide CTA/dots) */
+@media (max-width: 560px) {
+  .carousel { min-height: 535px; }
+  html[lang="es"] .carousel { min-height: 565px; }
+  html[lang="ja"] .carousel { min-height: 510px; }
+  html[lang="zh"] .carousel { min-height: 490px; }
+}
 .slide picture { display: block; }
 @media (min-width: 561px) { .slide picture { flex: 0 0 44%; max-width: 44%; } .slide picture .hero-img { max-width: 100%; } }

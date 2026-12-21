@@ -86,6 +86,4 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .empty-notice { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 18px; text-align: center; }
 .empty-notice .empty-title { font-size: 16px; font-weight: 800; color: var(--text); margin: 0 0 6px; }
 .empty-notice p { margin: 6px 0; }
-@media (max-width: 560px) { .carousel { aspect-ratio: 16 / 10; } }
-.slide picture { display: block; }
-@media (min-width: 561px) { .slide picture { flex: 0 0 44%; max-width: 44%; } .slide picture .hero-img { max-width: 100%; } }
+/* hub has no carousel; dead carousel rules removed */
