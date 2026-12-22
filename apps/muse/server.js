@@ -224,6 +224,8 @@ function hubLangUrl(lang) {
 
 function renderHtml(req, html, lang) {
   const t = I18N[lang];
+  const privacyUrl = `${HUB_URL}/privacy${lang === 'en' ? '' : '?lang=' + lang}`;
+  html = html.replaceAll('{{PRIVACY_URL}}', privacyUrl);
   const base = siteBase(req);
   // Keyword-first title + live-count description for search (SEO).
   // The pool changes constantly, so the description carries the live
