@@ -27,13 +27,13 @@ added here are public.
    stated by the sharer, not a guarantee. Draws rotate internally toward
    links shown less often.
 4. **If a link doesn't work** — "This link is exhausted" reports it.
-   The 1st–2nd reports deprioritise the link (warning badge, drawn last);
+   The 1st–2nd reports deprioritise the link (warning badge, draw weight ×1/4 then ×1/16);
    the 3rd report removes it from the pool. Right after a link is
    exhausted you can immediately draw a new one.
 5. **Leave your link** — add your own Instinct invite link with its
    remaining uses (default 1). Only links on Instinct hosts
    (`app.instinct.com/invite?t=…`) are accepted; links from any other
-   site are rejected with 400. Re-adding an existing link refreshes it.
+   site are rejected with 400. Resubmission keeps the draw count and creation date. After 30 days without a report, it clears the report count and reopens the entry. Until then, open entries can update remaining uses and removed entries return 409.
 
    Each member gets about five invite links. If yours can be used more
    than once, enter the remaining uses when you add it.
@@ -160,7 +160,7 @@ both `codes` and `links` arrays (same page). **`/api/links` is primary;
 |---|---|---|
 | `GET` | `/api/stats` | `{ openCodes, openLinks, sharedCodes, sharedLinks }` |
 | `GET` | `/api/pool?offset=&limit=&q=&sort=random\|uses\|newest&seed=` | Paginated open links (default limit 10). `seed` keeps the random order stable across pages. `q` matches the token or the link. |
-| `POST` | `/api/links` | `{ link, usesLeft }` — add an invite link (full `app.instinct.com/invite?t=…` URL required, uses default 1, max 10; non-Instinct links rejected with 400). Re-adding refreshes it. |
+| `POST` | `/api/links` | `{ link, usesLeft }` — add an invite link (full `app.instinct.com/invite?t=…` URL required, uses default 1, max 10; non-Instinct links rejected with 400). Resubmission keeps the draw count and creation date. After 30 days without a report, it clears the report count and reopens the entry. Until then, open entries can update remaining uses and removed entries return 409. |
 | `POST` | `/api/codes` | Alias of `POST /api/links` (same body). |
 | `POST` | `/api/draw` | `{ excludeId? }` — one open link, weighted toward links shown less often (internal `drawnCount` rotation; `usesLeft` is never decremented by showing), as `{ link, code }` (same object), or `{ link: null, code: null }` when the pool is empty. |
 | `POST` | `/api/codes/:id/copy` | Reveal one full link; records an internal draw for rotation, `usesLeft` unchanged. |
