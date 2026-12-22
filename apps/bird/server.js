@@ -514,7 +514,7 @@ app.get('/llms.txt', (req, res) => {
   friends with the inviter, and your Birds can talk to each other. You can
   adjust what information is shared with each friend in the app.
 - Report broken links: if a link does not open, report it and draw a new
-  one. Reports 1-2 deprioritise the link (warning badge, drawn last);
+  one. Reports 1-2 deprioritise the link (warning badge, draw weight ×1/4 then ×1/16);
   the 3rd report removes it from the pool.
 - Share your link: add your own Bird invite link (full URL or the
   BIRD-XXXXXXXX part). Only bird.naver.com invite
@@ -1000,11 +1000,23 @@ function addLink(req, res) {
 app.post('/api/links', rateLimit('add'), addLink);
 app.post('/api/codes', rateLimit('add'), addLink);
 
+function weightedPick(list) {
+  let total = 0;
+  const weights = list.map((c) => {
+    const reportWeight = c.reports >= 2 ? 1 / 16 : c.reports === 1 ? 1 / 4 : 1;
+    const w = reportWeight / (1 + (Number.isFinite(c.drawnCount) ? c.drawnCount : 0));
+    total += w;
+    return w;
+  });
+  let r = Math.random() * total;
+  for (let i = 0; i < list.length; i++) {
+    r -= weights[i];
+    if (r < 0) return list[i];
+  }
+  return list[list.length - 1];
+}
+
 // POST /api/draw { excludeId? } — one random open invite link.
-// Reported links are deprioritised by report tier (fewest reports
-// first); within a tier the pick is weighted-random toward links with
-// a lower drawnCount, so reveals rotate across the pool without any
-// link being used up or deterministically chosen.
 app.post('/api/draw', rateLimit('draw'), (req, res) => {
   const db = getDb();
   pruneExpired(db);
@@ -1013,15 +1025,7 @@ app.post('/api/draw', rateLimit('draw'), (req, res) => {
   const excludeId = req.body && req.body.excludeId;
   if (excludeId) pool = pool.filter((c) => c.id !== excludeId);
   if (!pool.length) return res.json({ link: null, code: null, hasOpen });
-  const minReports = Math.min(...pool.map((c) => c.reports || 0));
-  const tier = pool.filter((c) => (c.reports || 0) === minReports);
-  const weights = tier.map((c) => 1 / (1 + (c.drawnCount || 0)));
-  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
-  let picked = tier[tier.length - 1];
-  for (let i = 0; i < tier.length; i++) {
-    r -= weights[i];
-    if (r < 0) { picked = tier[i]; break; }
-  }
+  const picked = weightedPick(pool);
   picked.drawnAt = Date.now();
   picked.drawnCount = (picked.drawnCount || 0) + 1;
   scheduleDrawSave();

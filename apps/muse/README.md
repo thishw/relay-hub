@@ -20,11 +20,11 @@ here are public. Rewards and the deadline follow Muse.
    Draws rotate internally by how often each code has been shown
    (`drawnCount`, never exposed).
 4. **If a code doesn't work** — "This code is exhausted" reports it.
-   The 1st–2nd reports deprioritise the code (warning badge, drawn last);
+   The 1st–2nd reports deprioritise the code (warning badge, draw weight ×1/4 then ×1/16);
    the 3rd report removes it from the pool. Right after a code is
    exhausted you can immediately draw a new one.
 5. **Leave your code** — add your own code with its remaining uses
-   (default 30). Existing entries keep their history. Only open entries can update remaining uses.
+   (default 30). Resubmission keeps the draw count and creation date. After 30 days without a report, it clears the report count and reopens the entry. Until then, open entries can update remaining uses and removed entries return 409.
 
 The pool list is in a seed-stable random order, 10 at a time
 ("Load more +10"), with search and sort (random / most uses left / newest).
@@ -136,7 +136,7 @@ No other services are needed — no database server, no build step.
 |---|---|---|
 | `GET` | `/api/stats` | `{ openCodes, sharedCodes }` |
 | `GET` | `/api/pool?offset=&limit=&q=&sort=random\|uses\|newest&seed=` | Paginated open codes (default limit 10). `seed` keeps the random order stable across pages. |
-| `POST` | `/api/codes` | `{ code, usesLeft }` — add a code (6 alphanumeric chars, uses default 30, max 30). Existing entries keep their history. Only open entries can update remaining uses. |
+| `POST` | `/api/codes` | `{ code, usesLeft }` — add a code (6 alphanumeric chars, uses default 30, max 30). Resubmission keeps the draw count and creation date. After 30 days without a report, it clears the report count and reopens the entry. Until then, open entries can update remaining uses and removed entries return 409. |
 | `POST` | `/api/draw` | `{ excludeId? }` — one random open code, or `{ code: null }` when the pool is empty. |
 | `POST` | `/api/report-exhausted` | `{ id }` — 1st–2nd reports deprioritise, 3rd removes. |
 | `GET` | `/api/codes/:code` | Check whether a code is still open. |

@@ -27,7 +27,7 @@ here are public (shown masked in the list).
    the waitlist. Joining connects you as friends with the inviter;
    sharing scope is adjustable in the app.
 3. **If a link doesn't work** — report it. Reports 1-2 deprioritise
-   it (warning badge, drawn last); the 3rd removes it. Draw a new one
+   it (warning badge, draw weight ×1/4 then ×1/16); the 3rd removes it. Draw a new one
    right away.
 4. **Share your link** — add your own invite link (full URL or
    `BIRD-XXXXXXXX`). Duplicates are rejected and

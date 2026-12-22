@@ -511,8 +511,8 @@ app.get('/llms.txt', (req, res) => {
 - Draw a random code: the server picks one random open 6-character alphanumeric code from the shared pool (never the one you already hold).
 - Redeem it: join at https://muse.ai/join, then in Muse go to Settings -> Redeem invite code, within 48 hours of joining.
 - Reward: 1 billion Muse tokens for you and for the code owner.
-- Report exhausted codes: the 1st-2nd reports deprioritise the code (warning badge, drawn last); the 3rd report removes it from the pool. Then draw a new code immediately.
-- Share your code: add your own 6-character code with its remaining uses (default 30, max 30). Codes in the pool are public. Existing entries keep their history. Only open entries can update remaining uses.
+- Report exhausted codes: the 1st-2nd reports deprioritise the code (warning badge, draw weight ×1/4 then ×1/16); the 3rd report removes it from the pool. Then draw a new code immediately.
+- Share your code: add your own 6-character code with its remaining uses (default 30, max 30). Codes in the pool are public. Resubmission keeps the draw count and creation date. After 30 days without a report, it clears the report count and reopens the entry. Until then, open entries can update remaining uses and removed entries return 409.
 - Pool list: seed-stable random order, 10 per page with numbered pagination, sort (random / most uses left / newest). Listed codes are masked; the full code is revealed one at a time when copied.
 - Stats: open codes and codes shared - all live.
 - Remaining uses shown next to a code are a reference value stated by the sharer; drawing or copying a code deducts nothing here. A code leaves the pool only after three exhausted reports. Fees and conditions follow each service's policy.
@@ -882,10 +882,17 @@ app.post('/api/codes', rateLimit('add'), (req, res) => {
   const db = getDb();
   const existing = db.codes.find((c) => c.code === rawCode);
   if (existing) {
+    const cutoff = Date.now() - REPORT_WINDOW_MS;
+    const recent = db.reports.some((r) => r.id === existing.id && r.at > cutoff);
+    const restored = existing.exhausted && !recent;
+    if (!recent) {
+      existing.reports = 0;
+      existing.exhausted = false;
+    }
     if (existing.exhausted) return res.status(409).json({ error: 'excluded_code' });
     existing.usesLeft = usesLeft;
     saveDb(db);
-    return res.json({ code: publicCode(existing), duplicate: true, restored: false });
+    return res.json({ code: publicCode(existing), duplicate: true, restored });
   }
   const entry = {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
@@ -902,6 +909,24 @@ app.post('/api/codes', rateLimit('add'), (req, res) => {
   res.status(201).json({ code: publicCode(entry), restored: false });
 });
 
+const REPORT_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+
+function weightedPick(list) {
+  let total = 0;
+  const weights = list.map((c) => {
+    const reportWeight = c.reports >= 2 ? 1 / 16 : c.reports === 1 ? 1 / 4 : 1;
+    const w = reportWeight / (1 + (Number.isFinite(c.drawnCount) ? c.drawnCount : 0));
+    total += w;
+    return w;
+  });
+  let r = Math.random() * total;
+  for (let i = 0; i < list.length; i++) {
+    r -= weights[i];
+    if (r < 0) return list[i];
+  }
+  return list[list.length - 1];
+}
+
 // POST /api/draw { excludeId? } — one random open code
 app.post('/api/draw', rateLimit('draw'), (req, res) => {
   const db = getDb();
@@ -909,26 +934,8 @@ app.post('/api/draw', rateLimit('draw'), (req, res) => {
   const hasOpen = pool.length > 0;
   const excludeId = req.body && req.body.excludeId;
   if (excludeId) pool = pool.filter((c) => c.id !== excludeId);
-  // Prefer codes with no reports; only fall back to reported ones if needed.
-  const clean = pool.filter((c) => (c.reports || 0) === 0);
-  const pickFrom = clean.length ? clean : pool;
-  if (!pickFrom.length) return res.json({ code: null, hasOpen });
-  // Internal rotation: codes shown fewer times are weighted higher
-  // (weight 1 / (1 + drawnCount)); reported codes stay deprioritised
-  // via the clean-first pick above. Showing a code never deducts
-  // usesLeft.
-  let totalWeight = 0;
-  const weights = pickFrom.map((c) => {
-    const w = 1 / (1 + (Number.isFinite(c.drawnCount) ? c.drawnCount : 0));
-    totalWeight += w;
-    return w;
-  });
-  let r = Math.random() * totalWeight;
-  let picked = pickFrom[pickFrom.length - 1];
-  for (let i = 0; i < pickFrom.length; i++) {
-    r -= weights[i];
-    if (r <= 0) { picked = pickFrom[i]; break; }
-  }
+  if (!pool.length) return res.json({ code: null, hasOpen });
+  const picked = weightedPick(pool);
   picked.drawnCount = (Number.isFinite(picked.drawnCount) ? picked.drawnCount : 0) + 1;
   scheduleDrawSave();
   res.json({ code: fullCode(picked) });
@@ -946,7 +953,7 @@ app.post('/api/report-exhausted', rateLimit('report'), (req, res) => {
   // One report per IP per code: repeat reports from the same IP are a
   // no-op, so removing a code needs three different people.
   const h = hashIp(req);
-  const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  const cutoff = Date.now() - REPORT_WINDOW_MS;
   db.reports = db.reports.filter((r) => r.at > cutoff);
   if (db.reports.some((r) => r.h === h && r.id === entry.id)) {
     saveDb(db);
