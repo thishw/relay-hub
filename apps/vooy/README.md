@@ -25,12 +25,12 @@ none is claimed here.
    uses shown next to a code are a reference value stated by the sharer,
    not a guarantee. Draws rotate internally toward codes shown less often.
 4. **If a code doesn't work** — "This code is exhausted" reports it.
-   The 1st–2nd reports deprioritise the code (warning badge, drawn last);
+   The 1st–2nd reports deprioritise the code (warning badge, draw weight ×1/4 then ×1/16);
    the 3rd report removes it from the pool. Right after a code is
    exhausted you can immediately draw a new one.
 5. **Leave your code** — add your own code with its remaining uses
    (default 30). Hyphens are added automatically as you type.
-   Re-adding an existing code refreshes it.
+   Resubmission keeps the draw count and creation date. After 30 days without a report, it clears the report count and reopens the entry. Until then, open entries can update remaining uses and removed entries return 409.
 
 The pool list is in a seed-stable random order, 10 at a time
 ("Load more +10"), with search and sort (random / most uses left / newest).
@@ -142,7 +142,7 @@ No other services are needed — no database server, no build step.
 |---|---|---|
 | `GET` | `/api/stats` | `{ openCodes, sharedCodes }` |
 | `GET` | `/api/pool?offset=&limit=&q=&sort=random\|uses\|newest&seed=` | Paginated open codes (default limit 10). `seed` keeps the random order stable across pages. |
-| `POST` | `/api/codes` | `{ code, usesLeft }` — add a code (8–12 alphanumeric chars, hyphenated, e.g. `VY-XXXX-XXXX`; uses default 30; a full `link.vooy.com/invite?...` link is also accepted). Re-adding refreshes it. |
+| `POST` | `/api/codes` | `{ code, usesLeft }` — add a code (8–12 alphanumeric chars, hyphenated, e.g. `VY-XXXX-XXXX`; uses default 30; a full `link.vooy.com/invite?...` link is also accepted). Resubmission keeps the draw count and creation date. After 30 days without a report, it clears the report count and reopens the entry. Until then, open entries can update remaining uses and removed entries return 409. |
 | `POST` | `/api/draw` | `{ excludeId? }` — one open code, weighted toward codes shown less often (internal `drawnCount` rotation; `usesLeft` is never decremented by showing), or `{ code: null }` when the pool is empty. |
 | `POST` | `/api/codes/:id/copy` | Reveal one full code; records an internal draw for rotation, `usesLeft` unchanged. |
 | `POST` | `/api/report-exhausted` | `{ id }` — 1st–2nd reports deprioritise, 3rd removes. |

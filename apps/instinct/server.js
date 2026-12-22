@@ -510,13 +510,12 @@ app.get('/llms.txt', (req, res) => {
   The uses shown next to a link are a reference value stated by the
   sharer, not a guarantee.
 - Report exhausted links: the 1st-2nd reports deprioritise the link (warning
-  badge, drawn last); the 3rd report removes it from the pool. Then draw
+  badge, draw weight ×1/4 then ×1/16); the 3rd report removes it from the pool. Then draw
   a new link immediately.
 - Share your link: add your own Instinct invite link with its remaining
   uses (default 1). Only links on Instinct hosts
   (app.instinct.com/invite?t=...) are accepted; anything else is rejected.
-  Links in the pool are public (shown masked in the list). Re-adding an
-  existing link refreshes it.
+  Links in the pool are public (shown masked in the list). Resubmission keeps the draw count and creation date. After 30 days without a report, it clears the report count and reopens the entry. Until then, open entries can update remaining uses and removed entries return 409.
 - Pool list: seed-stable random order, 10 per page with numbered
   pagination, sort (random / most uses left / newest). Listed links are
   masked (app.instinct.com/invite?t=ab••••); the full link is revealed
@@ -689,10 +688,13 @@ function recordDrawn(entry) {
   entry.drawnCount = (entry.drawnCount || 0) + 1;
   scheduleDrawSave();
 }
+const REPORT_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+
 function weightedPick(list) {
   let total = 0;
   const weights = list.map((c) => {
-    const w = 1 / (1 + (c.drawnCount || 0));
+    const reportWeight = c.reports >= 2 ? 1 / 16 : c.reports === 1 ? 1 / 4 : 1;
+    const w = reportWeight / (1 + (Number.isFinite(c.drawnCount) ? c.drawnCount : 0));
     total += w;
     return w;
   });
@@ -965,14 +967,17 @@ function addLink(req, res) {
   const db = getDb();
   const existing = db.codes.find((c) => c.code === parsed.token);
   if (existing) {
-    // Re-adding a link refreshes it: restores uses, clears exhaustion/reports.
-    existing.link = parsed.link;
+    const cutoff = Date.now() - REPORT_WINDOW_MS;
+    const recent = db.reports.some((r) => r.id === existing.id && r.at > cutoff);
+    const restored = existing.exhausted && !recent;
+    if (!recent) {
+      existing.reports = 0;
+      existing.exhausted = false;
+    }
+    if (existing.exhausted) return res.status(409).json({ error: 'excluded_link' });
     existing.usesLeft = usesLeft;
-    existing.exhausted = false;
-    existing.reports = 0;
-    existing.drawnCount = 0;
     saveDb(db);
-    return res.json({ link: publicCode(existing), code: publicCode(existing), restored: true });
+    return res.json({ link: publicCode(existing), code: publicCode(existing), duplicate: true, restored });
   }
   const entry = {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
@@ -999,11 +1004,8 @@ app.post('/api/draw', rateLimit('draw'), (req, res) => {
   const hasOpen = pool.length > 0;
   const excludeId = req.body && req.body.excludeId;
   if (excludeId) pool = pool.filter((c) => c.id !== excludeId);
-  // Prefer links with no reports; only fall back to reported ones if needed.
-  const clean = pool.filter((c) => (c.reports || 0) === 0);
-  const pickFrom = clean.length ? clean : pool;
-  if (!pickFrom.length) return res.json({ link: null, code: null, hasOpen });
-  const picked = weightedPick(pickFrom);
+  if (!pool.length) return res.json({ link: null, code: null, hasOpen });
+  const picked = weightedPick(pool);
   recordDrawn(picked); // rotation only; usesLeft unchanged
   res.json({ link: fullCode(picked), code: fullCode(picked) });
 });
@@ -1022,7 +1024,7 @@ app.post('/api/report-exhausted', rateLimit('report'), (req, res) => {
   // One report per IP per link: repeat reports from the same IP are a
   // no-op, so removing a link needs three different people.
   const h = hashIp(req);
-  const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  const cutoff = Date.now() - REPORT_WINDOW_MS;
   db.reports = db.reports.filter((r) => r.at > cutoff);
   if (db.reports.some((r) => r.h === h && r.id === entry.id)) {
     saveDb(db);

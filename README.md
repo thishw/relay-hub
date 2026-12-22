@@ -5,6 +5,13 @@ Node + Express server with a shared server-side pool (JSON-file store).
 Draw a random invite, redeem it, confirm you used it, report exhausted
 ones, and leave your own code/link for the next person.
 
+All open invites remain eligible for draws. Each gets a weight of
+`1 / (1 + drawnCount)`, multiplied by 1/4 after one report or 1/16 after
+two or more. Three reports remove an invite. After 30 days without a
+report, resubmitting an invite clears its reports and reopens it while
+keeping its draw count and creation date. Bird rejects duplicates.
+Pickle still reopens entries at midnight Korea time and keeps their reports.
+
 > Pages for sharing invite codes and links for Muse, Pickle, Vooy,
 > Instinct and Naver Bird. Codes/links added here are public. Rewards and deadlines
 > follow each service's own policy.

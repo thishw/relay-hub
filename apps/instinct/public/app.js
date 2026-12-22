@@ -155,6 +155,7 @@ async function api(path, opts, _retried) {
   if (!res.ok) {
     const err = new Error(
       data.error === 'rate_limited' ? t.rateLimited
+      : data.error === 'excluded_link' ? t.excluded
       : (data.error || t.serverError));
     err.code = data.error;
     throw err;
@@ -291,12 +292,28 @@ async function loadPool(page) {
     list.removeAttribute('aria-busy');
   }
 }
-async function revealLink(id) {
+async function revealLink(id, showFull = true) {
   const d = await api(`/api/codes/${id}/copy`, { method: 'POST', body: '{}' });
   const full = (d.link || d.code).link;
   const a = document.querySelector(`[data-link-for="${id}"]`);
-  if (a) { a.textContent = full; a.href = full; a.dataset.revealed = '1'; }
+  if (a) {
+    if (showFull) a.textContent = full;
+    a.href = full;
+    a.dataset.revealed = "1";
+  }
   return full;
+}
+function showPoolJoin(button, url) {
+  const row = button.closest('.pool-item');
+  if (row.querySelector('.pool-join')) return;
+  const join = document.createElement('a');
+  join.className = 'btn secondary pool-join';
+  join.href = url;
+  join.target = '_blank';
+  join.rel = 'noopener';
+  join.textContent = t.joinBtn;
+  join.addEventListener('click', () => track('join_click', { location: 'pool' }));
+  row.append(join);
 }
 function bindPoolButtons() {
   document.querySelectorAll('[data-report]').forEach((b) => b.addEventListener('click', async () => {
@@ -310,16 +327,20 @@ function bindPoolButtons() {
   }));
   document.querySelectorAll('[data-copy-id]').forEach((b) => b.addEventListener('click', async () => {
     try {
-      const full = await revealLink(b.dataset.copyId);
+      const full = await revealLink(b.dataset.copyId, false);
       track('link_copy', { location: 'pool' });
       await copyText(full);
+      showPoolJoin(b, full);
       toast(t.copied);
     } catch (e) { toast(e.message); }
   }));
   // Masked link click: reveal, then open (as before). Once revealed the
   // anchor carries the full href and opens normally.
   document.querySelectorAll('[data-open-id]').forEach((a) => a.addEventListener('click', async (e) => {
-    if (a.dataset.revealed) return;
+    if (a.dataset.revealed) {
+      track('join_click', { location: 'pool' });
+      return;
+    }
     e.preventDefault();
     const win = window.open('about:blank', '_blank');
     try {
@@ -379,7 +400,7 @@ $('drawBtn').addEventListener('click', () => empty ? showForm() : drawLink());
 $('newCodeBtn').addEventListener('click', () => drawLink(current && current.id));
 $('copyBtn').addEventListener('click', async () => {
   if (!current) return;
-  track('link_copy');
+  track('link_copy', { location: 'drawn_box' });
   await copyText(current.link);
   toast(t.copied);
 });
@@ -400,10 +421,20 @@ $('addForm').addEventListener('submit', async (e) => {
   if (!link) { toast(t.invalidLink); return; }
   try {
     const d = await api('/api/links', { method: 'POST', body: JSON.stringify({ link, usesLeft: +$('newUses').value || 1, website: $('hpField').value, formTs }) });
-    track('link_add', { restored: !!d.restored });
+    if (d.duplicate) {
+      track('link_submit', { result: 'duplicate' });
+      toast(t.alreadyShared);
+      refreshStatsAndPool();
+      return;
+    }
+    if (!d.link) return;
+    track('link_add', { result: 'ok', restored: false });
     toast(t.added); $('newCode').value = '';
     refreshStatsAndPool();
-  } catch (err) { toast(err.message); }
+  } catch (err) {
+    if (err.code === 'excluded_link') track('link_submit', { result: 'excluded' });
+    toast(err.message);
+  }
 });
 $('poolSort').addEventListener('change', (e) => { poolSort = e.target.value; loadPool(1); });
 reducedMotion.addEventListener('change', () => goSlide(slideIdx));

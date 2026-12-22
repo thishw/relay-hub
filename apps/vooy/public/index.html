@@ -196,7 +196,7 @@
   <section class="card" id="addCard">
     <h2 data-i18n="addTitle">Share your code</h2>
     <p data-i18n="addSub">A new code has 30 uses left. If some are already used, enter the remaining uses. You can paste the whole invite link — hyphens are added automatically.</p>
-    <form id="addForm">
+    <form id="addForm" method="post">
       <div class="field-row">
         <div class="field"><label for="newCode" data-i18n="codeLabel">Invite code (e.g. VY-XXXX-XXXX) or invite link</label><input id="newCode" maxlength="60" placeholder="VY-XXXX-XXXX" autocomplete="off" required></div>
         <div class="field"><label for="newUses" data-i18n="usesLabel">Uses left</label><input id="newUses" type="number" min="1" max="100" value="30"></div>
