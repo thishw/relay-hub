@@ -66,7 +66,7 @@ npm start
 | `BASE_URL` | `https://bird-code-relay.thishw.com` | Public URL for canonical/hreflang/sitemap/OG. |
 | `GTM_ID` | _(unset)_ | GTM container id; unset means no tracking scripts. Events use the shared `user_interaction` schema with `site_key=code_relay_bird`; invite links are never included. |
 | `IP_HASH_SECRET` | _(file)_ | Report-dedupe hash secret; falls back to `DATA_DIR/ip-hash.secret` (0600). |
-| `NAVER_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` / `GOOGLE_SITE_VERIFICATION` | _(unset)_ | Search-console verification meta values. |
+| `NAVER_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` / `GOOGLE_SITE_VERIFICATION` | Naver, Bing: built in; Google: _(unset)_ | Search-console verification meta values; env overrides the default. |
 | `DAUM_WEBMASTER_ROBOTS_LINE` | _(unset)_ | Exact first line of robots.txt when set. |
 | `RELEASE_COMMITTED_AT` | _(unset)_ | Sitemap `lastmod` (deployed commit time); omitted when unset/invalid. |
 
