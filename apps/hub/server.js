@@ -135,10 +135,14 @@ const OG_VERSION = (() => {
 })();
 
 
-function seoTags(req, lang) {
+function pageUrl(route, lang) {
+  return lang === DEFAULT_LANG ? route : `${route}?lang=${lang}`;
+}
+
+function seoTags(req, lang, route = '/') {
   const base = siteBase(req);
-  const canonical = base + (lang === DEFAULT_LANG ? '/' : `/?lang=${lang}`);
-  const langHref = (l) => (l === DEFAULT_LANG ? `${base}/` : `${base}/?lang=${l}`);
+  const langHref = (l) => base + pageUrl(route, l);
+  const canonical = langHref(lang);
   const tags = [
     `<link rel="canonical" href="${escAttr(canonical)}">`,
     `<meta property="og:url" content="${escAttr(canonical)}">`,
@@ -148,7 +152,7 @@ function seoTags(req, lang) {
   for (const l of SEO_LANGS) {
     tags.push(`<link rel="alternate" hreflang="${l}" href="${escAttr(langHref(l))}">`);
   }
-  tags.push(`<link rel="alternate" hreflang="x-default" href="${escAttr(base + '/')}">`);
+  tags.push(`<link rel="alternate" hreflang="x-default" href="${escAttr(base + route)}">`);
   for (const [name, value] of Object.entries(VERIFICATION)) {
     tags.push(`<meta name="${escAttr(name)}" content="${escAttr(value)}">`);
   }
@@ -162,10 +166,10 @@ function seoTags(req, lang) {
 // after first paint and shifted <main> (CLS 0.08). app.js only wires its
 // change event. The default language lives at /.
 const LANG_LINKS = [['en', 'EN'], ['ko', '한국어'], ['zh', '中文'], ['ja', '日本語'], ['es', 'ES']];
-function langLinksHtml(lang) {
+function langLinksHtml(lang, route = '/') {
   const ordered = [...LANG_LINKS].sort((a, b) => (a[0] === DEFAULT_LANG ? -1 : b[0] === DEFAULT_LANG ? 1 : 0));
   const links = ordered.map(([l, label]) => {
-    const href = l === DEFAULT_LANG ? '/' : `/?lang=${l}`;
+    const href = pageUrl(route, l);
     const active = l === lang ? ' class="active" aria-current="true"' : '';
     return `<a href="${href}" hreflang="${l}" lang="${l}" data-lang="${l}"${active}>${label}</a>`;
   }).join('');
@@ -187,6 +191,8 @@ function hubLangUrl(lang) {
 
 function renderHtml(req, html, lang) {
   const t = I18N[lang];
+  const privacyUrl = pageUrl('/privacy', lang);
+  html = html.replaceAll('{{PRIVACY_URL}}', privacyUrl);
   const base = siteBase(req);
   // Keyword-first title + keyword-rich description for search (SEO);
   // falls back to the hero copy if the seo keys are ever missing.
@@ -302,6 +308,48 @@ app.get('/', (req, res) => {
   res.type('html').send(html);
 });
 
+const PRIVACY = require('./privacy');
+app.get('/privacy', (req, res) => {
+  const lang = SEO_LANGS.includes(req.query.lang) ? req.query.lang : DEFAULT_LANG;
+  if (req.query.lang === DEFAULT_LANG) return res.redirect(301, '/privacy');
+  const t = PRIVACY[lang];
+  const title = I18N[lang].privacy;
+  const home = pageUrl('/', lang);
+  res.type('html').send(`<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title} · Relay Hub</title>
+<meta name="description" content="${escAttr(t.scope)}">
+${seoTags(req, lang, '/privacy')}
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=${ASSET_VERSION}">
+${GTM_ID ? GTM_HEAD : ''}
+</head>
+<body>
+${GTM_ID ? GTM_BODY : ''}
+<div class="wrap">
+  <header class="top"><a class="logo" href="${home}">Relay Hub</a>${langLinksHtml(lang, '/privacy')}</header>
+  <main>
+    <section class="card hero"><h1>${title}</h1><p>${t.scope}</p><small>${t.date}</small></section>
+    <section class="card"><h2>${t.publicTitle}</h2><p>${t.invites}</p></section>
+    <section class="card"><h2>${t.ipTitle}</h2><p>${t.ip}</p><p>${t.reports}</p></section>
+    <section class="card">
+      <h2>${t.browserTitle}</h2><p>${t.browser}</p><p>${t.google}</p>
+      <a href="https://tools.google.com/dlpage/gaoptout?hl=${lang}">${t.optout}</a>
+      <p>${t.external}</p>
+    </section>
+    <section class="card" id="removal">
+      <h2>${t.contact}</h2><p>${t.request}</p>
+      <a href="https://t.me/hw_insight">${t.channel}</a>
+    </section>
+  </main>
+</div>
+<footer class="site-footer"><div class="footer-inner"><a href="${home}">Relay Hub</a></div></footer>
+</body></html>`);
+});
+
 app.get('/robots.txt', (req, res) => {
   res.type('text/plain').send([...(DAUM_ROBOTS_LINE ? [DAUM_ROBOTS_LINE, ''] : []),
     'User-agent: *', 'Allow: /', '',
@@ -317,22 +365,19 @@ app.get('/robots.txt', (req, res) => {
 
 app.get('/sitemap.xml', (req, res) => {
   const base = siteBase(req);
-  // Default language lives at / (?lang=<default> 301s there), so its
-  // hreflang href is / and it gets no separate <loc> entry.
-  const langHref = (l) => (l === DEFAULT_LANG ? `${base}/` : `${base}/?lang=${l}`);
-  const alternates = SEO_LANGS.map(
-    (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${escXml(langHref(l))}" />`
-  ).join('\n') + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${escXml(`${base}/`)}" />`;
-  const urlEntry = (loc, priority) =>
-    '  <url>\n' +
-    `    <loc>${escXml(loc)}</loc>\n` +
-    (RELEASE_COMMITTED_AT ? `    <lastmod>${RELEASE_COMMITTED_AT}</lastmod>\n` : '') +
-    `    <priority>${priority}</priority>\n` +
-    `${alternates}\n` +
-    '  </url>\n';
-  const entries = [urlEntry(`${base}/`, '1.0')];
-  for (const l of SEO_LANGS) {
-    if (l !== DEFAULT_LANG) entries.push(urlEntry(`${base}/?lang=${l}`, '0.9'));
+  const entries = [];
+  for (const route of ['/', '/privacy']) {
+    const href = (l) => escXml(base + pageUrl(route, l));
+    const alternates = [...SEO_LANGS, 'x-default'].map((l) =>
+      `    <xhtml:link rel="alternate" hreflang="${l}" href="${href(l === 'x-default' ? DEFAULT_LANG : l)}" />`
+    ).join('\n');
+    for (const l of SEO_LANGS) {
+      const priority = route === '/privacy' ? '0.5' : l === DEFAULT_LANG ? '1.0' : '0.9';
+      entries.push('  <url>\n' +
+        `    <loc>${href(l)}</loc>\n` +
+        (RELEASE_COMMITTED_AT ? `    <lastmod>${RELEASE_COMMITTED_AT}</lastmod>\n` : '') +
+        `    <priority>${priority}</priority>\n${alternates}\n  </url>\n`);
+    }
   }
   const xml =
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -350,6 +395,8 @@ app.get('/llms.txt', (req, res) => {
 > One landing page for five community invite relays: Muse, Pickle, Vooy, Instinct and Bird.
 > Each relay is a page for sharing that service's invite codes or links. Draw one at random,
 > redeem it on the real service, and share your own with the next person.
+
+- [Privacy notice and removal requests](${base}/privacy)
 
 ## Relays
 

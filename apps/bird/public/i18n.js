@@ -3,6 +3,8 @@
 (function (root) {
   const I18N = {
   ko: {
+    privacy: '개인정보 안내', removalNote: '등록한 초대는 직접 삭제할 수 없습니다.', removalLink: '삭제 요청 방법',
+
     tagline: '네이버 버드 초대 링크를 공유합니다',
     heroTitle: '네이버 버드 초대 링크를 랜덤으로 받으세요',
     seoTitle: '네이버 버드 초대 링크 공유 — 대기 없이 바로 시작 | Bird Code Relay',
@@ -91,6 +93,8 @@
     },
   },
   en: {
+    privacy: 'Privacy notice', removalNote: 'You cannot delete an invite yourself.', removalLink: 'How to request removal',
+
     tagline: 'Sharing invite links you can use in Naver Bird',
     heroTitle: 'Naver Bird invite links, drawn at random',
     seoTitle: 'Naver Bird Invite Link Sharing — Start Without Waiting | Bird Code Relay',
@@ -179,6 +183,8 @@
     },
   },
   es: {
+    privacy: 'Aviso de privacidad', removalNote: 'No puedes borrar una invitación por tu cuenta.', removalLink: 'Cómo solicitar la eliminación',
+
     tagline: 'Compartimos enlaces de invitación para Naver Bird',
     heroTitle: 'Enlaces de invitación de Naver Bird al azar',
     seoTitle: 'Enlaces de invitación de Naver Bird — entra sin esperar | Bird Code Relay',
@@ -267,6 +273,8 @@
     },
   },
   zh: {
+    privacy: '隐私说明', removalNote: '你无法自行删除已提交的邀请。', removalLink: '如何申请删除',
+
     tagline: '分享可在 Naver Bird 使用的邀请链接',
     heroTitle: '随机领取 Naver Bird 邀请链接',
     seoTitle: 'Naver Bird 邀请链接分享 — 无需等待直接开始 | Bird Code Relay',
@@ -355,6 +363,8 @@
     },
   },
   ja: {
+    privacy: 'プライバシーについて', removalNote: '登録した招待はご自身で削除できません。', removalLink: '削除の依頼方法',
+
     tagline: 'Naver Birdで使える招待リンクを共有します',
     heroTitle: 'Naver Birdの招待リンクをランダムで受け取る',
     seoTitle: 'Naver Bird招待リンク共有 — 待たずにすぐ開始 | Bird Code Relay',
