@@ -163,7 +163,7 @@
   <section class="card" id="drawCard">
     <h1 data-i18n="heroTitle">Vooy invite codes, drawn at random</h1>
     <p data-i18n="heroSub">Enter the code during onboarding / sign-up on vooy.com to bypass the waitlist. Vooy is an invite-gated AI assistant — messenger-based, learns your tastes, and helps you search, compare and book.</p>
-    <div class="stats" id="stats" style="grid-template-columns:repeat(2,1fr)">
+    <div class="stats" id="stats">
       <div class="stat"><b id="stOpen">–</b><span data-i18n="statOpen">Open codes</span></div>
       <div class="stat"><b id="stShared">–</b><span data-i18n="statShared">Codes shared</span></div>
     </div>
@@ -243,7 +243,7 @@
     <div class="footer-links"><span class="footer-links-label" data-i18n="footerRelays">More relays</span><!--FOOTER-LINKS--></div>
   </div>
 </footer>
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="/i18n.js"></script>
 <script src="/app.js"></script>
 </body>

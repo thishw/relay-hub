@@ -357,7 +357,7 @@ app.get('/llms.txt', (req, res) => {
 - [Pickle](${urls.pickle}/): 8-12-char code / invite link; both sides get one full reset ticket for the daily usage limit, after app install and Korean phone verification.
 - [Vooy](${urls.vooy}/): VY-XXXX-XXXX code; enter during onboarding to bypass the waitlist.
 - [Instinct](${urls.instinct}/): invite links only (no codes); usually 1 use.
-- [Bird](${urls.bird}/): Naver Bird invite links; 1 person per link, 7-day expiry; invitee skips the waitlist, inviter gets a usage-reset coupon.
+- [Bird](${urls.bird}/): Naver Bird invite links; multiple people per link until expiry, about 7 days after creation; invitee skips the waitlist, inviter gets a usage-reset coupon.
 
 ## Links
 
