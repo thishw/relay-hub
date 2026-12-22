@@ -192,15 +192,29 @@ def make(app):
             lines.append(cur)
         return lines
     TX, TW = 480, 650
-    tf = fit_font(name, TW, 64)
-    od.text((TX, 190), name, font=tf, fill='#191F28')
-    df = font(32, bold=False)
-    lines = wrap(desc, df, TW)
-    y = 290
-    for ln in lines:
-        od.text((TX, y), ln, font=df, fill='#4E5968')
-        y += 44
-    od.text((TX, y + 22), 'Random draw · 10 at a time · 5 languages', font=font(28, bold=False), fill='#8B95A1')
+    if app == 'hub':
+        # Preserve the horizontal five-service wordmark on the share card.
+        od.rectangle((0, 0, 1200, 630), fill='#FFFFFF')
+        for i, color in enumerate(('#2066D4', '#39A760', '#008F88', '#454545', THEME['bird'])):
+            x = 100 + i * 76
+            od.ellipse((x - 23, 302, x + 23, 348), fill=color)
+        for label, y, size, color in (
+            (name, 342, 136, '#393939'),
+            ('Muse · Pickle · Vooy · Instinct · Bird', 416, 48, '#393939'),
+            ('Share invite codes and links', 512, 34, '#2066D4'),
+        ):
+            od.text((TX, y), label, anchor='ls', font=fit_font(label, TW, size), fill=color)
+        od.line((TX, 456, TX + 70, 456), fill='#2066D4', width=4)
+    else:
+        tf = fit_font(name, TW, 64)
+        od.text((TX, 190), name, font=tf, fill='#191F28')
+        df = font(32, bold=False)
+        lines = wrap(desc, df, TW)
+        y = 290
+        for ln in lines:
+            od.text((TX, y), ln, font=df, fill='#4E5968')
+            y += 44
+        od.text((TX, y + 22), 'Random draw · 10 at a time · 5 languages', font=font(28, bold=False), fill='#8B95A1')
     og.save(os.path.join(pub, 'og-image.png'))
     # manifest
     manifest = {
