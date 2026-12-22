@@ -217,6 +217,14 @@ function guideHtml(g, lang) {
     + `<p>${escHtml(g.linksIntro)}</p><ul class="guide-links">${links}</ul>`;
 }
 
+// Server rows carry the date (stable for crawlers and caches); app.js turns
+// entries under 24 hours old into a relative time.
+function timeHtml(value, lang) {
+  const d = new Date(value ?? NaN);
+  if (Number.isNaN(d.getTime())) return '';
+  return `<time datetime="${d.toISOString()}">${escHtml(d.toLocaleDateString(lang))}</time>`;
+}
+
 // Server-rendered stats + first pool page (issue #8): crawlers that do
 // not run JS see the live numbers and the masked pool in the HTML
 // itself, and Google's renderer no longer finds an error message
@@ -244,7 +252,7 @@ function ssrStatsPool(html, t, lang) {
       return hashStr('default' + a.id) - hashStr('default' + b.id);
     }).slice(0, 10).map(publicCode);
     const rows = firstPage.length
-      ? firstPage.map((c) => `<div class="pool-item"><div class="pool-row1"><code data-code-for="${escAttr(c.id)}">${escHtml(c.code)}</code>${c.deprioritised ? ` <span class="badge">${escHtml(t.reported)}</span>` : ''}<span class="uses">${escHtml(t.usesLeft(c.usesLeft))}</span></div><div class="pool-row2"><span class="meta">${escHtml(new Date(c.createdAt).toLocaleDateString(lang))}</span><span class="pool-actions"><button class="copy-btn" data-copy-id="${escAttr(c.id)}">${escHtml(t.copyBtn)}</button><button class="report-btn" data-report="${escAttr(c.id)}">${escHtml(t.reportBtn)}</button></span></div></div>`).join('')
+      ? firstPage.map((c) => `<div class="pool-item"><div class="pool-row1"><code data-code-for="${escAttr(c.id)}">${escHtml(c.code)}</code>${c.deprioritised ? ` <span class="badge">${escHtml(t.reported)}</span>` : ''}<span class="uses">${escHtml(t.usesLeft(c.usesLeft))}</span></div><div class="pool-row2"><span class="meta">${timeHtml(c.createdAt, lang)}</span><span class="pool-actions"><button class="copy-btn" data-copy-id="${escAttr(c.id)}">${escHtml(t.copyBtn)}</button><button class="report-btn" data-report="${escAttr(c.id)}">${escHtml(t.reportBtn)}</button></span></div></div>`).join('')
       : `<div class="empty-notice" role="status"><p class="empty-title">${escHtml(t.emptyTitle || t.emptyPool)}</p><p>${escHtml(t.emptyShare || '')}</p><p><a href="https://pickle.com" target="_blank" rel="noopener">${escHtml(t.emptyOfficial || '')}</a></p></div>`;
     html = html
       .replace('<span id="poolTotal"></span>',

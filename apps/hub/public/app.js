@@ -80,6 +80,55 @@ function showLangBanner() {
   const header = document.querySelector('header.top');
   if (header) header.after(banner);
 }
+function toast(msg) {
+  const el = $('toast'); el.textContent = msg; el.hidden = false;
+  clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 3200);
+}
+// ---- share this page ----
+// Shares this language's canonical URL only: no tracking parameters and
+// never an invite. No analytics event (the GTM container is shared).
+function pageShareUrl() {
+  const canonical = document.querySelector('link[rel="canonical"]');
+  return canonical ? canonical.href : location.origin + location.pathname;
+}
+async function copyPageUrl(url) {
+  try { await navigator.clipboard.writeText(url); return true; } catch (e) { /* blocked or unavailable */ }
+  const ta = document.createElement('textarea');
+  ta.value = url;
+  ta.readOnly = true;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { /* unsupported */ }
+  ta.remove();
+  return ok;
+}
+async function sharePage(button) {
+  const url = pageShareUrl();
+  const note = button.parentElement.querySelector('.share-page-url');
+  note.hidden = true;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: document.title, url });
+      return;
+    } catch (e) {
+      // AbortError: the visitor closed the sheet. InvalidStateError: a sheet
+      // is already open. Neither is a failure; anything else falls back.
+      if (e.name === 'AbortError' || e.name === 'InvalidStateError') return;
+    }
+  }
+  const copied = await copyPageUrl(url);
+  button.focus({ preventScroll: true });
+  if (copied) {
+    toast(I18N[currentLang].sharePageCopied);
+    return;
+  }
+  note.textContent = url;
+  note.hidden = false;
+  toast(I18N[currentLang].sharePageFailed);
+}
 function setLang(l) {
   currentLang = l;
   const t = I18N[l];
@@ -111,6 +160,7 @@ $('langSelect').addEventListener('change', (e) => {
   goLang(e.target.value);
 });
 $('langs').classList.add('select-ready');
+document.querySelectorAll('[data-share-page]').forEach((b) => b.addEventListener('click', () => sharePage(b)));
 setLang(pageLang());
 showLangBanner();
 // Keep the active relay tab visible in the scrollable top bar.

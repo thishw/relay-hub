@@ -242,3 +242,10 @@ body:lang(ko) { word-break: keep-all; }
 .slide picture { display: block; }
 @media (min-width: 561px) { .slide picture { flex: 0 0 44%; max-width: 44%; } .slide picture .hero-img { max-width: 100%; } }
 .pool-join { margin-top: 10px; text-align: center; }
+
+/* Share this page: a quiet text button, below the draw and add actions. */
+.share-page { text-align: center; margin-top: 8px; }
+.share-page-btn { border: 0; background: none; color: var(--text2); text-decoration: underline; cursor: pointer; font-family: inherit; font-size: 13px; min-height: 44px; padding: 10px 8px; }
+.site-footer .share-page { text-align: left; }
+.site-footer .share-page-btn { padding-left: 0; }
+.share-page-url { font-size: 13px; overflow-wrap: anywhere; word-break: break-all; -webkit-user-select: all; user-select: all; }
