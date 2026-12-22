@@ -1,7 +1,7 @@
 # Vooy Code Relay
 
 Community pool for Vooy invite codes. Draw a random code, enter it
-during onboarding / sign-up on vooy.com to bypass the waitlist, and
+when signing up in the Vooy app for iOS or Android, and
 leave your own code for the next person.
 
 Vooy is an invite-gated AI assistant at vooy.com — global web &
@@ -16,9 +16,8 @@ none is claimed here.
 
 1. **Draw a random code** — the server picks one random open code from the
    shared pool (never the one you already hold).
-2. **Redeem it** — go to https://vooy.com and enter the code **during
-   onboarding / sign-up** to bypass the waitlist. It cannot be entered
-   after sign-up is finished. Codes are 8–12 alphanumeric characters,
+2. **Redeem it** — enter the code when signing up in the Vooy app
+   for iOS or Android. Codes are 8–12 alphanumeric characters,
    hyphenated, e.g. `VY-XXXX-XXXX`; you can also paste the whole invite
    link (`link.vooy.com/invite?...`).
 3. **No sign-up confirmation** — showing a code never consumes it. The
@@ -80,7 +79,7 @@ The page is built to be found by search engines and AI crawlers:
 - **`/sitemap.xml`** — the single page URL plus its five language
   variants (`?lang=`), with `lastmod` of the request day.
 - **`/llms.txt`** — plain-text service summary for AI crawlers: how it
-  works (draw → redeem during onboarding on vooy.com → leave your
+  works (draw → redeem during sign-up in the app → leave your
   code), FAQ summary, links, languages.
 - **Semantic HTML** — one `<h1>`, heading order `h1` → `h2`, carousel
   titles are styled paragraphs (not headings), inline-SVG logo has

@@ -1,4 +1,4 @@
-// Instinct Code Relay — client. All pool state lives on the server (/api/*);
+// Instinct Invite Relay — client. All pool state lives on the server (/api/*);
 // only the language choice and the pagination seed live in the browser.
 //
 // This is a LINK relay: there is no invite code. Every entry is a full
@@ -51,7 +51,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 // Stick figure in a circle — the only mark used (header + empty-pool state).
 // No animal/blob character anywhere in this app.
-const MARK_SVG = '<svg viewBox="0 0 48 48" role="img" aria-label="Instinct Code Relay"><circle cx="24" cy="24" r="22" fill="#e8f3ff" stroke="#3182f6" stroke-width="2"/><circle cx="24" cy="15" r="4.5" fill="none" stroke="#191f28" stroke-width="2.2"/><path d="M24 21 v9 M24 24.5 L17.5 29 M24 24.5 L30.5 29 M24 30 L18.5 39 M24 30 L29.5 39" fill="none" stroke="#191f28" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const MARK_SVG = '<svg viewBox="0 0 48 48" role="img" aria-label="Instinct Invite Relay"><circle cx="24" cy="24" r="22" fill="#e8f3ff" stroke="#3182f6" stroke-width="2"/><circle cx="24" cy="15" r="4.5" fill="none" stroke="#191f28" stroke-width="2.2"/><path d="M24 21 v9 M24 24.5 L17.5 29 M24 24.5 L30.5 29 M24 30 L18.5 39 M24 30 L29.5 39" fill="none" stroke="#191f28" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 // Issue #10: the page language is fixed by the server (?lang=, or the app
 // default at /). Browser language and any stored preference never

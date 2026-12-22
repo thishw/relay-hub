@@ -1,10 +1,10 @@
-# Instinct Code Relay
+# Instinct Invite Relay
 
 Community pool for Instinct invite **links**. Draw a random link, open
 it, enter your phone number and confirm with the 6-digit sign-in code
 texted to you — and leave your own link for the next person. Instinct is
-a personal AI assistant you text or call (iMessage / WhatsApp / email);
-there is no app to install. Fees and conditions follow the policy of each service.
+a personal AI assistant available by text, phone, RCS, Signal and Telegram,
+or via the iOS and Android apps. Fees and conditions follow the policy of each service.
 
 This page shares invite links you can use in Instinct. Links
 added here are public.
@@ -21,9 +21,8 @@ added here are public.
    from the shared pool (never the one you already hold).
 2. **Join with it** — open the link
    (`app.instinct.com/invite?t=…`), enter your phone number, and confirm
-   with the 6-digit sign-in code texted to you. No app to install.
-3. **No sign-up confirmation** — showing a link never consumes it, even
-   a single-use one. The uses shown next to a link are a reference value
+   with the 6-digit sign-in code texted to you.
+3. **No sign-up confirmation** — showing a link never consumes it. The uses shown next to a link are a reference value
    stated by the sharer, not a guarantee. Draws rotate internally toward
    links shown less often.
 4. **If a link doesn't work** — "This link is exhausted" reports it.
@@ -31,16 +30,11 @@ added here are public.
    the 3rd report removes it from the pool. Right after a link is
    exhausted you can immediately draw a new one.
 5. **Leave your link** — add your own Instinct invite link with its
-   remaining uses (default 1). Only links on Instinct hosts
+   remaining uses (pool default 1). Only links on Instinct hosts
    (`app.instinct.com/invite?t=…`) are accepted; links from any other
    site are rejected with 400. Resubmission keeps the draw count and creation date. After 30 days without a report, it clears the report count and reopens the entry. Until then, open entries can update remaining uses and removed entries return 409.
 
-   Each member gets about five invite links. If yours can be used more
-   than once, enter the remaining uses when you add it.
-
-   No invite link? Join the waitlist at
-   [instinct.com](https://instinct.com) or
-   [app.instinct.com](https://app.instinct.com) with your phone number.
+   Check [instinct.com](https://instinct.com) for current sign-up options.
 
 The pool list is in a seed-stable random order, 10 at a time
 ("Load more +10"), with search and sort (random / most uses left / newest).
@@ -92,7 +86,7 @@ The page is built to be found by search engines and AI crawlers:
 - **`/llms.txt`** — plain-text service summary for AI crawlers: how it
   works (draw → open link → phone number + 6-digit sign-in code → leave
   your link), FAQ summary (incl. the 6-digit-code warning and the
-  waitlist alternative), links, languages.
+  supported apps), links, languages.
 - **Semantic HTML** — one `<h1>`, heading order `h1` → `h2`, carousel
   titles are styled paragraphs (not headings), the stick-figure mark has
   `role="img"` + `aria-label`, carousel has an `aria-label`.

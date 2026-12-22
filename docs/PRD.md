@@ -50,7 +50,7 @@ their service.
 ### 1.1 Muse (flagship)
 - **Goal:** the fastest trustworthy way for a new user to get a working
   Muse invite code, and for a code owner to get their 1B-token reward.
-- **Success:** a visitor can draw → redeem within 48h → confirm, with
+- **Success:** a visitor can draw → redeem in Muse Settings within 48h of joining → confirm, with
   no dead ends; exhausted codes leave the pool quickly; the pool never
   shows a code that is known-dead as if it were live.
 - **Non-goals:** no accounts, no payments, no code selling, no tracking
@@ -64,28 +64,28 @@ their service.
   the daily usage limit for both sides, **after** the new user installs
   the app and finishes phone verification with a Korean mobile number.
   No 48-hour rule.
-- **Daily reset (Pickle only):** remaining uses reset periodically; the
-  exact period is unconfirmed, so the server assumes a daily reset at
+- **Daily reset (Pickle only):** Pickle resets daily app usage at 04:00 KST.
+  This pool separately restores the submitted remaining uses at
   midnight Korea time (Asia/Seoul), `RESET_PERIOD=daily` (only `daily`
   is supported). Each code stores `maxUses` (new codes: the entered
-  uses; pre-existing codes: 30, the Pickle default). On start and on
+  uses; pre-existing codes: 30, the pool default). On start and on
   every `/api/*` request except `/api/health`, if today (KST) differs
   from the stored `lastResetDay`, all codes are restored to `maxUses`
   and `exhausted` is cleared; reports are kept. Explained in the FAQ
-  (6 items).
+  (9 items).
 
 ### 1.3 Vooy
 - Same relay shape, adapted: codes look like `VY-XXXX-XXXX`, entered
-  **during onboarding** on vooy.com to bypass the waitlist. No token
+  **during sign-up in the Vooy iOS or Android app**. No token
   reward is confirmed — the page must never claim one.
 
 ### 1.4 Instinct
 - Same relay shape, adapted to **links, not codes**: Instinct has no
   invite codes. The pool holds private invite links
-  (`app.instinct.com/invite?t=…`, default 1 use). The 6-digit SMS
+  (`app.instinct.com/invite?t=…`, pool default 1 use). The 6-digit SMS
   sign-in code is **never** a shareable invite code and must never be
-  collected or displayed. The waitlist at instinct.com is the
-  alternative route and must be shown.
+  collected or displayed. Instinct supports text, calls, RCS, Signal,
+  Telegram and iOS or Android apps. Refer to instinct.com for current sign-up options.
 
 ## 2. User flows
 
@@ -134,7 +134,7 @@ clearing reports. Bird rejects duplicate links.
 | F8 | Pool list, 10 + Load more +10 | Seed-stable random order; search; sort |
 | F9 | Live stats | Open, remaining uses, shared, confirmed joins |
 | F10 | Hero carousel, 3 steps | Auto-advance, swipe, dots, prev/next, per-step CTA |
-| F11 | FAQ | Muse 10, Pickle 6, Vooy 5, Instinct 6; server-rendered + JSON-LD |
+| F11 | FAQ | Muse 12, Pickle 9, Vooy 5, Instinct 8; server-rendered + JSON-LD |
 | F12 | Languages ko/en/zh/ja/es | Browser auto-detect, `?lang=` deep link, persisted choice |
 | F13 | Favicon set + manifest | favicon.ico, 16/32 PNG, apple-touch 180, android 192/512, SVG favicon, site.webmanifest, theme-color |
 | F14 | SEO / GEO | Title, meta description, OG + Twitter large card with og:image, canonical, robots meta, hreflang ×5 + x-default, JSON-LD (WebSite/WebApplication/HowTo/FAQPage), robots.txt, sitemap.xml, llms.txt, noscript static body |
@@ -194,7 +194,7 @@ clearing reports. Bird rejects duplicate links.
 - [ ] Title, description, OG/Twitter large card with `og:image`,
       canonical, robots meta, hreflang ×5 + x-default are present.
 - [ ] JSON-LD parses: WebSite, WebApplication, HowTo (5 steps),
-      FAQPage with **10** questions, byte-identical to the noscript FAQ.
+      FAQPage with **12** questions, byte-identical to the noscript FAQ.
 - [ ] With JavaScript off, the page shows a static summary + the FAQ.
 - [ ] Draw → confirm-used decrements uses by 1; at 0 the code leaves
       the pool; confirmed-joins increments.
@@ -210,7 +210,7 @@ clearing reports. Bird rejects duplicate links.
 
 ### 5.2 Pickle / Vooy / Instinct
 - Same checklist as §5.1, with the service-specific adaptations of
-  §1.2–§1.4, and FAQ counts 6 / 5 / 6 respectively. Instinct must
+  §1.2–§1.4, and FAQ counts 9 / 5 / 8 respectively. Instinct must
   additionally reject non-Instinct links with 400 and never show an
   input for a 6-digit SMS code.
 
