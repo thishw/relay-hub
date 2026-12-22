@@ -36,8 +36,8 @@ app.set('trust proxy', 1);
 app.use(express.json({ limit: '16kb' }));
 
 // ---- daily reset (Pickle only) -------------------------------------------
-// Pickle invite codes reset their remaining uses periodically. The exact
-// period is unconfirmed; default is a daily reset at midnight Korea time
+// Pickle resets daily app usage at 04:00 KST. This pool separately
+// restores the submitted remaining uses at midnight Korea time
 // (Asia/Seoul), overridable with RESET_PERIOD=daily (only 'daily' is
 // supported; any other value logs a warning and behaves as daily).
 const RESET_PERIOD = (process.env.RESET_PERIOD || 'daily').trim().toLowerCase();
@@ -52,7 +52,7 @@ function todayKST() {
   }).format(new Date());
 }
 
-// Legacy codes have no maxUses: their original allowance is the Pickle
+// Legacy codes have no maxUses: their original allowance is the pool
 // default of 30 — never the current (possibly partly used) usesLeft, or a
 // reset would freeze them at the used-up count.
 function ensureMaxUses(db) {
@@ -583,7 +583,7 @@ app.get('/llms.txt', (req, res) => {
 > Sharing referral codes you can use in Pickle.
 > Draw a random code, open the invite link, install the Pickle app and finish
 > phone verification — and both you and the code owner get one full reset
-> ticket for the daily usage limit.
+> ticket for the daily usage limit. Check the app’s invite screen for rewards and terms.
 
 ## How it works
 
@@ -591,20 +591,15 @@ app.get('/llms.txt', (req, res) => {
 - Redeem it: open https://pickle.com/i/<CODE>, install the Pickle app, and finish phone verification with a Korean mobile number.
 - Reward: one full reset ticket for the daily usage limit for you and for the code owner, once the new user finishes phone verification.
 - Report exhausted codes: the 1st-2nd reports deprioritise the code (warning badge, draw weight ×1/4 then ×1/16); the 3rd report removes it from the pool. Then draw a new code immediately.
-- Share your code: add your own 8-12 character code with its remaining uses (default 30, max 30), or paste the whole invite link (pickle.com/i/<CODE>). Codes in the pool are public. Resubmission keeps the draw count and creation date. After 30 days without a report, it clears the report count and reopens the entry. Until then, open entries can update remaining uses and removed entries return 409.
-- Daily reset: remaining uses reset to the original count every day at midnight Korea time.
+- Share your code: add your own 8-12 character code with its remaining uses (pool default 30, max 30), or paste the whole invite link (pickle.com/i/<CODE>). Codes in the pool are public. Resubmission keeps the draw count and creation date. After 30 days without a report, it clears the report count and reopens the entry. Until then, open entries can update remaining uses and removed entries return 409.
+- This pool restores the submitted count at midnight KST. Pickle resets daily usage at 4 a.m. KST.
 - Pool list: seed-stable random order, 10 per page with numbered pagination, sort (random / most uses left / newest). Listed codes are masked; the full code is revealed one at a time when copied.
 - Stats: open codes and codes shared - all live.
 - Remaining uses shown next to a code are a reference value stated by the sharer; drawing or copying a code deducts nothing here. A code leaves the pool only after three exhausted reports. Fees and conditions follow each service's policy.
 
 ## FAQ
 
-- What is the reward? If the new user installs the app and finishes phone verification, you and the code owner both get one full reset ticket for the daily usage limit.
-- Where do I enter the code? Open the invite link (pickle.com/i/<CODE>), install the Pickle app, and sign up with a Korean mobile number.
-- How long is a code? An 8-12 character alphanumeric code. It is not case-sensitive. You can also paste the whole invite link.
-- What if a code does not work? Report it as exhausted and draw a new one. One or two reports deprioritise it; three remove it from the pool.
-- What happens when I share my code? It becomes public in the pool. The uses left shown next to it is a reference value stated by the sharer, and merely showing the code deducts nothing. Uses reset daily at midnight Korea time, and it leaves the pool after three exhausted reports.
-- Do remaining uses reset? Yes. Remaining uses reset to the original count every day at midnight Korea time.
+${I18N.en.faq.map(([q, a, url]) => `- ${q} ${a}${url ? ' ' + url : ''}`).join('\n')}
 
 ## Links
 
@@ -931,7 +926,7 @@ app.post('/api/codes/:id/copy', rateLimit('copy'), (req, res) => {
 });
 
 // POST /api/codes { code, usesLeft, website (honeypot), formTs }
-// — add a code (default 30 uses). Honeypot + minimum fill time: bots get
+// — add a code (pool default 30 uses). Honeypot + minimum fill time: bots get
 // a fake success and nothing is saved.
 // `code` may also be a full invite link (pickle.com/i/<CODE>); the code is extracted.
 app.post('/api/codes', rateLimit('add'), (req, res) => {

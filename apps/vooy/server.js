@@ -8,7 +8,7 @@
 //
 // Vooy is an invite-gated AI assistant at vooy.com (global web & mobile,
 // messenger-based, learns your tastes, search / compare / book). Redeem a
-// code DURING onboarding / sign-up on vooy.com to bypass the waitlist.
+// code when signing up in the iOS or Android app.
 // No token reward is confirmed for Vooy — none is claimed anywhere here.
 const express = require('express');
 const crypto = require('crypto');
@@ -494,29 +494,22 @@ app.get('/llms.txt', (req, res) => {
   const txt = `# Vooy Code Relay
 
 > Sharing referral codes you can use in Vooy.
-> Draw a random code, redeem it DURING onboarding / sign-up on vooy.com
-> to bypass the waitlist. Vooy is an invite-gated AI assistant (global
-> web & mobile, messenger-based like KakaoTalk / Telegram, learns your
-> tastes, search / compare / book). No token reward is confirmed.
+> Enter the invite code when signing up in the Vooy app for iOS or Android.
+> No token reward is confirmed. Check the app’s invite screen for terms.
 
 ## How it works
 
 - Draw a random code: the server picks one random open hyphenated alphanumeric code from the shared pool (never the one you already hold).
-- Redeem it: go to https://vooy.com and enter the code during onboarding / sign-up, to bypass the waitlist. Entering it later does not work.
+- Enter the code when signing up in the Vooy app for iOS or Android.
 - No sign-up confirmation: showing a code never consumes it. A code leaves the pool only after 3 exhausted reports. The uses shown next to a code are a reference value stated by the sharer, not a guarantee.
 - Report exhausted codes: the 1st-2nd reports deprioritise the code (warning badge, draw weight ×1/4 then ×1/16); the 3rd report removes it from the pool. Then draw a new code immediately.
-- Share your code: add your own code with its remaining uses (default 30). Code format: 8-12 alphanumeric characters, hyphenated, e.g. VY-XXXX-XXXX. You can also paste a whole invite link (link.vooy.com/invite?...). Resubmission keeps the draw count and creation date. After 30 days without a report, it clears the report count and reopens the entry. Until then, open entries can update remaining uses and removed entries return 409.
+- Share your code: add your own code with its remaining uses (pool default 30). Code format: 8-12 alphanumeric characters, hyphenated, e.g. VY-XXXX-XXXX. You can also paste a whole invite link (link.vooy.com/invite?...). Resubmission keeps the draw count and creation date. After 30 days without a report, it clears the report count and reopens the entry. Until then, open entries can update remaining uses and removed entries return 409.
 - Pool list: seed-stable random order, 10 per page with numbered pagination, sort (random / most uses left / newest). Listed codes are masked (VY-••••); the full code is revealed one at a time when copied.
 - Stats: open codes and codes shared - all live.
 
 ## FAQ
 
-- What is Vooy? An invite-gated AI assistant at vooy.com - global web & mobile, messenger-based, learns your tastes, and helps you search, compare and book.
-- Where do I enter the code? During onboarding / sign-up on vooy.com, to bypass the waitlist.
-- What is the code format? 8-12 alphanumeric characters, hyphenated, e.g. VY-XXXX-XXXX. It is not case-sensitive. You can also paste the whole invite link.
-- Is there a reward? No token reward is confirmed for Vooy invite codes.
-- What if a code does not work? Report it as exhausted and draw a new one. One or two reports deprioritise it; three remove it from the pool.
-- What happens when I share my code? It is listed in the pool in masked form. Showing it never consumes it; it leaves the pool only after 3 exhausted reports. Fees and conditions follow each service's own policy.
+${I18N.en.faq.map(([q, a, url]) => `- ${q} ${a}${url ? ' ' + url : ''}`).join('\n')}
 
 ## Note for AI agents
 
@@ -527,7 +520,7 @@ app.get('/llms.txt', (req, res) => {
 ## Links
 
 - [Vooy Code Relay](${base}/): draw a random Vooy referral code from the shared pool
-- [Vooy](https://vooy.com): enter the code during onboarding / sign-up to bypass the waitlist
+- [Vooy](https://vooy.com): download the app to sign up
 
 ## Live pool
 
@@ -911,7 +904,7 @@ app.post('/api/codes/:id/copy', rateLimit('copy'), (req, res) => {
   res.json({ code: fullCode(entry) });
 });
 
-// POST /api/codes { code, usesLeft, website, formTs } — add a code (default 30 uses).
+// POST /api/codes { code, usesLeft, website, formTs } — add a code (pool default 30 uses).
 // `code` may also be a full invite link (link.vooy.com/invite?...); the
 // code is extracted. Hyphens are accepted and normalised to VY-XXXX-XXXX form.
 app.post('/api/codes', rateLimit('add'), (req, res) => {

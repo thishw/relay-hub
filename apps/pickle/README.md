@@ -30,13 +30,12 @@ here are public. Rewards and conditions follow Pickle.
 
 ## Daily reset
 
-Pickle invite codes reset their remaining uses periodically. The exact
-period is unconfirmed; this server assumes a **daily reset at midnight
-Korea time (Asia/Seoul)**.
+Pickle resets daily app usage at 04:00 KST. This pool separately restores
+the submitted remaining uses at midnight KST.
 
 - Each code stores `maxUses` (its original allowance). New codes get
   `maxUses` = the entered remaining uses (default 30). Codes added before
-  this logic get `maxUses` = 30 (the Pickle default), never their current
+  this logic get `maxUses` = 30 (the pool default), never their current
   partly-used count.
 - On server start and on every `/api/*` request (except `/api/health`),
   if today (KST) differs from the stored `lastResetDay`, every code's

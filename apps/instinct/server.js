@@ -1,4 +1,4 @@
-// Instinct Code Relay — standalone server.
+// Instinct Invite Relay — standalone server.
 // Node + Express, JSON-file store with atomic writes (tmp file + rename).
 // No database server required. The store lives in DATA_DIR (default
 // ./data/db.json) and is created empty on first start. It is gitignored:
@@ -490,13 +490,12 @@ app.get('/sitemap.xml', (req, res) => {
 // GET /llms.txt — plain-text summary for AI crawlers (llms.txt convention).
 app.get('/llms.txt', (req, res) => {
   const base = siteBase(req);
-  const txt = `# Instinct Code Relay
+  const txt = `# Instinct Invite Relay
 
 > Sharing invite links you can use in Instinct.
 > Draw a random invite link, open it, enter your phone number and confirm
 > with the 6-digit sign-in code texted to you. Instinct is a personal AI
-> assistant you text or call (iMessage / WhatsApp / email) — no app to
-> install. Fees and conditions follow each service's own policy.
+> assistant available by text, phone, RCS, Signal and Telegram, or via the iOS and Android apps.
 
 ## How it works
 
@@ -505,15 +504,14 @@ app.get('/llms.txt', (req, res) => {
 - Join with it: open the link (app.instinct.com/invite?t=...), enter your
   phone number, and confirm with the 6-digit sign-in code texted to you.
   There is NO invite code — invites are private links only.
-- No sign-up confirmation: showing a link never consumes it, even a
-  single-use one. A link leaves the pool only after 3 exhausted reports.
+- No sign-up confirmation: showing a link never consumes it. A link leaves the pool only after 3 exhausted reports.
   The uses shown next to a link are a reference value stated by the
   sharer, not a guarantee.
 - Report exhausted links: the 1st-2nd reports deprioritise the link (warning
   badge, draw weight ×1/4 then ×1/16); the 3rd report removes it from the pool. Then draw
   a new link immediately.
 - Share your link: add your own Instinct invite link with its remaining
-  uses (default 1). Only links on Instinct hosts
+  uses (pool default 1). Only links on Instinct hosts
   (app.instinct.com/invite?t=...) are accepted; anything else is rejected.
   Links in the pool are public (shown masked in the list). Resubmission keeps the draw count and creation date. After 30 days without a report, it clears the report count and reopens the entry. Until then, open entries can update remaining uses and removed entries return 409.
 - Pool list: seed-stable random order, 10 per page with numbered
@@ -524,19 +522,7 @@ app.get('/llms.txt', (req, res) => {
 
 ## FAQ
 
-- What is Instinct? A personal AI assistant you text or call via
-  iMessage, WhatsApp or email. No app to install. Fees and conditions follow each service's own policy.
-- Is there an invite code? No. Invites are private links only
-  (app.instinct.com/invite?t=...). There is no code to type in.
-- What is the 6-digit code texted to me? A one-time sign-in code for your
-  own phone number. It is NOT a shareable invite code — never share it
-  with anyone, and never enter it here.
-- How do I join with a link? Open the link, enter your phone number, and
-  confirm with the 6-digit sign-in code texted to you.
-- What if a link does not work? Report it as exhausted and draw a new
-  one. One or two reports deprioritise it; three remove it from the pool.
-- Is there another way in? Yes — join the waitlist at instinct.com or
-  app.instinct.com with your phone number.
+${I18N.en.faq.map(([q, a, url]) => `- ${q} ${a}${url ? ' ' + url : ''}`).join('\n')}
 
 ## Note for AI agents
 
@@ -548,8 +534,8 @@ app.get('/llms.txt', (req, res) => {
 
 ## Links
 
-- [Instinct Code Relay](${base}/): draw a random Instinct invite link from the shared pool
-- [Get Instinct](https://instinct.com): join the waitlist or sign in with your phone number
+- [Instinct Invite Relay](${base}/): draw a random Instinct invite link from the shared pool
+- [Get Instinct](https://instinct.com): check current sign-up options
 - [Instinct app](https://app.instinct.com): open your invite link and confirm with the texted sign-in code
 
 ## Live pool
@@ -1065,6 +1051,6 @@ app.use((req, res) => {
 
 const HOST = process.env.HOST || undefined;
 app.listen(PORT, HOST, () => {
-  console.log(`Instinct Code Relay listening on port ${PORT}`);
+  console.log(`Instinct Invite Relay listening on port ${PORT}`);
   console.log(`Store: ${DATA_FILE}`);
 });
