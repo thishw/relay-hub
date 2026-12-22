@@ -423,7 +423,7 @@ app.get('/', (req, res) => {
   if (GTM_ID) html = html.replace('<head>', `<head>\n${GTM_HEAD}`).replace('<body>', `<body>\n${GTM_BODY}`);
 
   html = renderHtml(req, html, lang);
-  res.set('Cache-Control', 'no-cache').type('html').send(html);
+  res.type('html').send(html);
 });
 
 // GET /robots.txt — public pages open to search and AI crawlers; /api/
@@ -562,7 +562,7 @@ linking to the preferred language version.
 - [日本語](${base}/?lang=ja)
 - [Español](${base}/?lang=es)
 `;
-  res.set('Cache-Control', 'no-cache').type('text/plain').send(txt);
+  res.type('text/plain').send(txt);
 });
 
 app.use(express.static(path.join(__dirname, 'public'), {
