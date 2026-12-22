@@ -8,6 +8,7 @@
     privacy: '개인정보 안내',
 
     shareMine: '내 링크 공유하기', shareAfter: '가입 후 내 링크 공유하기', noOther: '지금은 다른 링크가 없습니다.',
+    sharePage: '친구에게 이 페이지 보내기', sharePageCopied: '페이지 주소를 복사했습니다.', sharePageFailed: '주소를 복사하지 못했습니다. 아래 주소를 직접 복사해 주세요.',
     tagline: '네이버 버드 초대 링크를 공유합니다',
     heroTitle: '네이버 버드 초대 링크를 랜덤으로 받으세요',
     seoTitle: '네이버 버드 초대 링크 공유 — 더 빨리 입장 | Bird Code Relay',
@@ -101,6 +102,7 @@
     privacy: 'Privacy notice',
 
     shareMine: 'Share my link', shareAfter: 'Share my link after joining', noOther: 'There’s no other link right now.',
+    sharePage: 'Send this page to a friend', sharePageCopied: 'Page link copied.', sharePageFailed: 'Couldn’t copy the link. Copy the address below.',
     tagline: 'Sharing invite links you can use in Naver Bird',
     heroTitle: 'Naver Bird invite links, drawn at random',
     seoTitle: 'Naver Bird Invite Link Sharing — Get in sooner | Bird Code Relay',
@@ -194,6 +196,7 @@
     privacy: 'Aviso de privacidad',
 
     shareMine: 'Compartir mi enlace', shareAfter: 'Compartir mi enlace después de registrarme', noOther: 'Ahora mismo no hay otro enlace.',
+    sharePage: 'Enviar esta página a alguien', sharePageCopied: 'Enlace de la página copiado.', sharePageFailed: 'No se pudo copiar el enlace. Copia la dirección de abajo.',
     tagline: 'Compartimos enlaces de invitación para Naver Bird',
     heroTitle: 'Enlaces de invitación de Naver Bird al azar',
     seoTitle: 'Enlaces de invitación de Naver Bird — Accede antes | Bird Code Relay',
@@ -287,6 +290,7 @@
     privacy: '隐私说明',
 
     shareMine: '分享我的链接', shareAfter: '注册后分享我的链接', noOther: '目前没有其他链接。',
+    sharePage: '把本页发给朋友', sharePageCopied: '已复制本页链接。', sharePageFailed: '无法复制链接，请手动复制下方地址。',
     tagline: '分享可在 Naver Bird 使用的邀请链接',
     heroTitle: '随机领取 Naver Bird 邀请链接',
     seoTitle: 'Naver Bird 邀请链接分享 — 更早进入 | Bird Code Relay',
@@ -380,6 +384,7 @@
     privacy: 'プライバシーについて',
 
     shareMine: '自分のリンクを共有する', shareAfter: '登録後に自分のリンクを共有する', noOther: '現在、ほかのリンクはありません。',
+    sharePage: 'このページを友だちに送る', sharePageCopied: 'このページのリンクをコピーしました。', sharePageFailed: 'コピーできませんでした。下のアドレスをコピーしてください。',
     tagline: 'Naver Birdで使える招待リンクを共有します',
     heroTitle: 'Naver Birdの招待リンクをランダムで受け取る',
     seoTitle: 'Naver Bird招待リンク共有 — 早めに参加 | Bird Code Relay',
