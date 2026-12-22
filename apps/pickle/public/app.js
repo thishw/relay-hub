@@ -28,6 +28,21 @@ let slideTimer = null;
 const formTs = Date.now(); // bot speed-bump: min fill time
 
 const $ = (id) => document.getElementById(id);
+let empty = $('drawBtn').hasAttribute('data-empty');
+let touching = false;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function setEmpty(value) {
+  if (empty === value) return;
+  empty = value;
+  $('drawBtn').toggleAttribute('data-empty', empty);
+  $('drawBtn').textContent = empty ? (t.emptyTitle + ' · ' + t.shareMine) : t.drawBtn;
+  slideIdx = 0;
+  renderCarousel();
+}
+function showForm() {
+  $('newCode').focus();
+}
+
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Issue #10: the page language is fixed by the server (?lang=, or the app
@@ -101,6 +116,7 @@ function setLang(l) {
   document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (t[k]) el.textContent = t[k]; });
   document.querySelectorAll('#langs a').forEach((b) => b.classList.toggle('active', b.dataset.lang === l));
   const sel = $('langSelect'); if (sel) sel.value = l;
+  if (empty) $('drawBtn').textContent = t.emptyTitle + ' · ' + t.shareMine;
   renderCarousel(); renderFaq(); renderShortFacts(); renderGuide(); updateDrawnBox();
   loadPool(1);
 }
@@ -158,10 +174,11 @@ function renderCarousel() {
     const prio = i === 0 ? 'fetchpriority="high"' : 'loading="lazy"';
     return `<picture><source type="image/webp" srcset="/${base}-360.webp${v} 360w, /${base}-720.webp${v} 720w" sizes="${sizes}"><img class="hero-img" src="/${HERO_IMGS[i]}${v}" srcset="/${HERO_IMGS[i]}${v} 720w" sizes="${sizes}" alt="" width="720" height="450" decoding="async" ${prio}></picture>`;
   };
-  slides.innerHTML = t.slides.map((s, i) => `<div class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} / 3">${heroPic(i)}<div class="slide-text"><p class="slide-title">${esc(s.title)}</p><p>${esc(s.body)}</p><button class="btn car-cta" data-cta="${i}">${esc(s.cta)}</button></div></div>`).join('');
+  slides.innerHTML = t.slides.map((s, i) => `<div class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} / 3">${heroPic(i)}<div class="slide-text"><p class="slide-title">${esc(empty && i === 0 ? t.emptyTitle : s.title)}</p><p>${esc(empty && i === 0 ? t.emptyShare : s.body)}</p><button class="btn car-cta" data-cta="${i}">${esc(empty && i === 0 ? t.shareMine : s.cta)}</button></div></div>`).join('');
   $('dots').innerHTML = t.slides.map((_, i) => `<button data-dot="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
   slides.querySelectorAll('[data-cta]').forEach((b) => b.addEventListener('click', () => {
     const i = +b.dataset.cta;
+    if (i === 0 && empty) return showForm();
     if (i === 0) { $('drawCard').scrollIntoView({ behavior: 'smooth' }); drawCode(); }
     if (i === 1) { track('join_click', { location: 'carousel' }); window.open(current ? 'https://pickle.com/i/' + current.code : 'https://pickle.com', '_blank', 'noopener'); }
     if (i === 2) $('addCard').scrollIntoView({ behavior: 'smooth' });
@@ -174,7 +191,11 @@ function goSlide(i) {
   $('slides').style.transform = `translateX(-${slideIdx * 100}%)`;
   document.querySelectorAll('#dots button').forEach((b, j) => b.classList.toggle('active', j === slideIdx));
   clearInterval(slideTimer);
-  slideTimer = setInterval(() => goSlide(slideIdx + 1), 5000);
+  if (!empty && !reducedMotion.matches) {
+    slideTimer = setInterval(() => {
+      if (!touching && !$('carousel').matches(':hover, :focus-within, :active')) goSlide(slideIdx + 1);
+    }, 5000);
+  }
 }
 function renderShortFacts() {
   const el = $('shortFacts');
@@ -211,6 +232,7 @@ async function loadStats() {
   try {
     const s = await api('/api/stats');
     $('stOpen').textContent = s.openCodes;
+    setEmpty(s.openCodes === 0);
     $('stShared').textContent = s.sharedCodes;
   } catch (e) { /* stats are best-effort */ }
 }
@@ -259,6 +281,7 @@ async function loadPool(page) {
   try {
     const offset = (poolPage - 1) * PAGE_SIZE;
     const d = await api(`/api/pool?offset=${offset}&limit=${PAGE_SIZE}&sort=${poolSort}&seed=${poolSeed}`);
+    setEmpty(d.total === 0);
     poolTotal = d.total;
     $('poolTotal').textContent = `${d.total} · ${t.statOpen}`;
     list.innerHTML = d.codes.length
@@ -314,7 +337,7 @@ function updateDrawnBox() {
 async function drawCode(excludeId) {
   try {
     const d = await api('/api/draw', { method: 'POST', body: JSON.stringify({ excludeId: excludeId || (current && current.id) || null }) });
-    if (!d.code) { track('code_draw', { result: 'empty' }); toast(t.noCode); return; }
+    if (!d.code) { track('code_draw', { result: 'empty' }); setEmpty(!d.hasOpen); toast(d.hasOpen ? t.noOther : t.noCode); return; }
     track('code_draw', { result: 'ok' });
     current = d.code; updateDrawnBox();
     $('drawnBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -331,7 +354,11 @@ function mergeDrawn(d) {
 }
 
 // ---- events ----
-$('drawBtn').addEventListener('click', () => drawCode());
+$('shareAfterBtn').addEventListener('click', () => {
+  track('code_share_click', { location: 'drawn_box' });
+  showForm();
+});
+$('drawBtn').addEventListener('click', () => empty ? showForm() : drawCode());
 $('newCodeBtn').addEventListener('click', () => drawCode(current && current.id));
 $('copyBtn').addEventListener('click', async () => {
   if (!current) return;
@@ -362,12 +389,15 @@ $('addForm').addEventListener('submit', async (e) => {
   } catch (err) { toast(err.message); }
 });
 document.querySelectorAll('.sort-btn').forEach((b) => b.addEventListener('click', () => { poolSort = b.dataset.sort; document.querySelectorAll('.sort-btn').forEach((x) => x.classList.toggle('active', x === b)); loadPool(1); }));
+reducedMotion.addEventListener('change', () => goSlide(slideIdx));
 $('carPrev').addEventListener('click', () => goSlide(slideIdx - 1));
 $('carNext').addEventListener('click', () => goSlide(slideIdx + 1));
 // swipe
 let touchX = null;
-$('carousel').addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+$('carousel').addEventListener('touchstart', (e) => { touching = true; touchX = e.touches[0].clientX; }, { passive: true });
+$('carousel').addEventListener('touchcancel', () => { touching = false; });
 $('carousel').addEventListener('touchend', (e) => {
+  touching = false;
   if (touchX === null) return;
   const dx = e.changedTouches[0].clientX - touchX;
   if (Math.abs(dx) > 40) goSlide(slideIdx + (dx < 0 ? 1 : -1));
