@@ -110,6 +110,7 @@ $('langSelect').addEventListener('change', (e) => {
   track('language_change', { language: e.target.value });
   goLang(e.target.value);
 });
+$('langs').classList.add('select-ready');
 setLang(pageLang());
 showLangBanner();
 // Keep the active relay tab visible in the scrollable top bar.
