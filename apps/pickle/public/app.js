@@ -449,6 +449,7 @@ $('langSelect').addEventListener('change', (e) => {
   track('language_change', { language: e.target.value });
   goLang(e.target.value);
 });
+$('langs').classList.add('select-ready');
 // Bind the server-rendered pool rows first, so copy/report work
 // even if the first /api/pool refresh fails (issue #8); loadPool
 // rebinds the fresh rows it renders.
