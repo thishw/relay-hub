@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import http.client
 import importlib.util
 import os
 import tempfile
@@ -92,7 +93,7 @@ class TimeComparison(Offline):
             self.assertIn("lastmod", why)
 
     def test_unreadable_sitemap_is_not_current(self):
-        for effect in (urllib.error.URLError("down"), None):
+        for effect in (urllib.error.URLError("down"), http.client.IncompleteRead(b""), None):
             with mock.patch.object(ix, "fetch", side_effect=effect, return_value=b"<html>"):
                 urls, why = ix.check_host(BIRD, SINCE)
             self.assertEqual(urls, [])
@@ -134,7 +135,8 @@ class Notify(Offline):
         self.assertIn(f"::warning title=IndexNow::{MUSE}: skipped", self.log)
 
     def test_response_codes(self):
-        answers = ((200, 0), (202, 0), (403, 1), (422, 1), (429, 1), (urllib.error.URLError("x"), 1))
+        answers = ((200, 0), (202, 0), (403, 1), (422, 1), (429, 1),
+                   (urllib.error.URLError("x"), 1), (http.client.BadStatusLine("x"), 1))
         for answer, rc in answers:
             effect = {"side_effect": answer} if isinstance(answer, Exception) else {"return_value": answer}
             with mock.patch.object(ix, "fetch", return_value=sitemap(BIRD, self.NEW)), \

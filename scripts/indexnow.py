@@ -16,6 +16,7 @@ Exit status: 1 if a host was skipped or a submission was refused, otherwise 0.
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import subprocess
@@ -83,7 +84,7 @@ def check_host(host: str, since: datetime) -> tuple[list[str], str]:
             return [], "sitemap has no lastmod"
         if lastmod < since:
             return [], f"sitemap lastmod {lastmod.isoformat()} is older than the commit"
-    except (OSError, ET.ParseError, ValueError, TypeError) as e:
+    except (OSError, http.client.HTTPException, ET.ParseError, ValueError, TypeError) as e:
         return [], f"sitemap not readable ({type(e).__name__}: {e})"
     own = [u for u in dict.fromkeys(urls) if urllib.parse.urlparse(u).netloc == host]
     return (own, "") if own else ([], "sitemap lists no URL on this host")
@@ -131,7 +132,7 @@ def notify(apps: list[str], since: datetime, dry_run: bool) -> int:
                 continue
             try:
                 status = submit(host, urls)
-            except OSError as e:
+            except (OSError, http.client.HTTPException) as e:
                 status = f"no answer ({type(e).__name__}: {e})"
             ok = status in (200, 202)
             report(f"{host}: {len(urls)} URLs, HTTP {status}", ok)
