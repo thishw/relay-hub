@@ -158,5 +158,4 @@ jobs:
             page=$(curl -fsS "localhost:$PORT$route")
             grep -Fq "<html lang=\"$lang\">" <<< "$page"
             grep -Fq "rel=\"canonical\" href=\"https://example.test$route\"" <<< "$page"
-            grep -Fq 'id="removal"' <<< "$page"
           done

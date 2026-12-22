@@ -334,15 +334,12 @@ ${GTM_ID ? GTM_BODY : ''}
   <main>
     <section class="card hero"><h1>${title}</h1><p>${t.scope}</p><small>${t.date}</small></section>
     <section class="card"><h2>${t.publicTitle}</h2><p>${t.invites}</p></section>
+    <section class="card"><h2>${t.logTitle}</h2><p>${t.logs}</p></section>
     <section class="card"><h2>${t.ipTitle}</h2><p>${t.ip}</p><p>${t.reports}</p></section>
     <section class="card">
       <h2>${t.browserTitle}</h2><p>${t.browser}</p><p>${t.google}</p>
       <a href="https://tools.google.com/dlpage/gaoptout?hl=${lang}">${t.optout}</a>
       <p>${t.external}</p>
-    </section>
-    <section class="card" id="removal">
-      <h2>${t.contact}</h2><p>${t.request}</p>
-      <a href="https://t.me/hw_insight">${t.channel}</a>
     </section>
   </main>
 </div>
@@ -396,7 +393,7 @@ app.get('/llms.txt', (req, res) => {
 > Each relay is a page for sharing that service's invite codes or links. Draw one at random,
 > redeem it on the real service, and share your own with the next person.
 
-- [Privacy notice and removal requests](${base}/privacy)
+- [Privacy notice](${base}/privacy)
 
 ## Relays
 
