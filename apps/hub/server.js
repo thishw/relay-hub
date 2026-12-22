@@ -51,7 +51,7 @@ const RELEASE_COMMITTED_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}([+-]\d{2}:\d{
 const SITE_NAME = 'Relay Hub';
 // Search-name variants for the WebSite JSON-LD alternateName (issue #9):
 // the Korean search term on ko pages, the English one on en pages.
-const SITE_ALT_NAMES = { ko: ['초대코드 공유 허브', '뮤즈·피클·부이·인스팅트 초대코드'], en: 'Invite Code Sharing Hub' };
+const SITE_ALT_NAMES = { ko: ['초대코드 공유 허브', '뮤즈·피클·부이·인스팅트·버드 초대코드와 링크'], en: 'Invite Code Sharing Hub' };
 const OG_LOCALE = { ko: 'ko_KR', en: 'en_US', zh: 'zh_CN', ja: 'ja_JP', es: 'es_ES' };
 const HUB_URL = 'https://code-relay.thishw.com';
 
@@ -387,6 +387,7 @@ app.get('/sitemap.xml', (req, res) => {
 app.get('/llms.txt', (req, res) => {
   const base = siteBase(req);
   const urls = relayUrls();
+  const t = I18N[SEO_LANGS.includes(req.query.lang) ? req.query.lang : 'en'];
   res.type('text/plain').send(`# Relay Hub
 
 > One landing page for five community invite relays: Muse, Pickle, Vooy, Instinct and Bird.
@@ -397,11 +398,11 @@ app.get('/llms.txt', (req, res) => {
 
 ## Relays
 
-- [Muse](${urls.muse}/): 6-char code; both sides get 1 billion Muse tokens when redeemed within 48 hours of joining at muse.ai/join.
-- [Pickle](${urls.pickle}/): 8-12-char code / invite link; both sides get one full reset ticket for the daily usage limit, after app install and Korean phone verification.
-- [Vooy](${urls.vooy}/): VY-XXXX-XXXX code; enter during onboarding to bypass the waitlist.
-- [Instinct](${urls.instinct}/): invite links only (no codes); usually 1 use.
-- [Bird](${urls.bird}/): Naver Bird invite links; multiple people per link until expiry, about 7 days after creation; invitee skips the waitlist, inviter gets a usage-reset coupon.
+${t.cards.map(([name, key, kind, desc]) => '- [' + name + '](' + urls[key] + '/): ' + kind + '. ' + desc).join('\n')}
+
+## FAQ
+
+${t.faq.map(([q, a]) => '- ' + q + ' ' + a).join('\n')}
 
 ## Links
 
