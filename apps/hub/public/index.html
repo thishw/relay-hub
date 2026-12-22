@@ -82,9 +82,14 @@
     <p><a href="{{PRIVACY_URL}}" data-i18n="privacy">Privacy notice</a></p>
     <p class="footer-about" data-i18n="footerAbout">Relay Hub brings the Muse, Pickle, Vooy, Instinct and Bird invite relays together in one place. Draw an invite from any relay, redeem it on the real service, and share your own so the next person can join.</p>
     <p data-i18n="footer">Pages for sharing invite codes and links for Meta’s Muse, Pickle, Vooy, Instinct and Naver Bird. Invites you add are public. Rewards and conditions follow each service’s own policy.</p>
+    <div class="share-page">
+      <button type="button" class="share-page-btn" data-share-page data-i18n="sharePage">Send this page to a friend</button>
+      <p class="share-page-url" hidden></p>
+    </div>
     <div class="footer-links"><span class="footer-links-label" data-i18n="footerRelays">More relays</span><a data-relay="muse" href="{{MUSE_URL}}/">Muse</a><a data-relay="pickle" href="{{PICKLE_URL}}/">Pickle</a><a data-relay="vooy" href="{{VOOY_URL}}/">Vooy</a><a data-relay="instinct" href="{{INSTINCT_URL}}/">Instinct</a><a data-relay="bird" href="{{BIRD_URL}}/">Bird</a><a href="https://code-relay.thishw.com/" class="active">Relay Hub</a></div>
   </div>
 </footer>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="/i18n.js"></script>
 <script src="/app.js"></script>
 </body>

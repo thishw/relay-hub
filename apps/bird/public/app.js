@@ -247,8 +247,30 @@ async function loadStats() {
     $('stShared').textContent = s.sharedLinks ?? s.sharedCodes;
   } catch (e) { /* stats are best-effort */ }
 }
+// Entries under 24 hours old show a relative time, older ones the date.
+// A clock that runs a few minutes behind the server still reads as "now".
+const DAY_MS = 24 * 60 * 60 * 1000;
+function timeLabel(ms) {
+  const age = Date.now() - ms;
+  if (age >= DAY_MS || age < -5 * 60 * 1000) return new Date(ms).toLocaleDateString(lang);
+  const sec = Math.max(0, Math.floor(age / 1000));
+  if (sec < 60) return new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(0, 'second');
+  const rtf = new Intl.RelativeTimeFormat(lang);
+  return sec < 3600 ? rtf.format(-Math.floor(sec / 60), 'minute') : rtf.format(-Math.floor(sec / 3600), 'hour');
+}
+function timeHtml(value) {
+  const d = new Date(value ?? NaN);
+  if (Number.isNaN(d.getTime())) return '';
+  return `<time datetime="${d.toISOString()}">${esc(timeLabel(d.getTime()))}</time>`;
+}
+function refreshTimes() {
+  document.querySelectorAll('#poolList time[datetime]').forEach((el) => {
+    const ms = Date.parse(el.getAttribute('datetime'));
+    if (!Number.isNaN(ms)) el.textContent = timeLabel(ms);
+  });
+}
 function poolRow(c) {
-  return `<div class="pool-item"><div class="pool-row1"><a class="pool-link" href="#" target="_blank" rel="noopener" data-open-id="${c.id}" data-link-for="${c.id}">${esc(c.link)}</a>${c.deprioritised ? ` <span class="badge">${esc(t.reported)}</span>` : ''}</div><div class="pool-row2"><span class="meta">${new Date(c.createdAt).toLocaleDateString(lang)}</span><span class="pool-actions"><button class="copy-btn" data-copy-id="${c.id}">${esc(t.copyBtn)}</button><button class="report-btn" data-report="${c.id}">${esc(t.reportBtn)}</button></span></div></div>`;
+  return `<div class="pool-item"><div class="pool-row1"><a class="pool-link" href="#" target="_blank" rel="noopener" data-open-id="${c.id}" data-link-for="${c.id}">${esc(c.link)}</a>${c.deprioritised ? ` <span class="badge">${esc(t.reported)}</span>` : ''}</div><div class="pool-row2"><span class="meta">${timeHtml(c.createdAt)}</span><span class="pool-actions"><button class="copy-btn" data-copy-id="${c.id}">${esc(t.copyBtn)}</button><button class="report-btn" data-report="${c.id}">${esc(t.reportBtn)}</button></span></div></div>`;
 }
 function pageNumbers(page, pages) {
   // Compact: 1 … p-1 p p+1 … last
@@ -405,7 +427,54 @@ function mergeDrawn(d) {
   updateDrawnBox();
 }
 
+// ---- share this page ----
+// Shares this language's canonical URL only: no tracking parameters and
+// never an invite. No analytics event (the GTM container is shared).
+function pageShareUrl() {
+  const canonical = document.querySelector('link[rel="canonical"]');
+  return canonical ? canonical.href : location.origin + location.pathname;
+}
+async function copyPageUrl(url) {
+  try { await navigator.clipboard.writeText(url); return true; } catch (e) { /* blocked or unavailable */ }
+  const ta = document.createElement('textarea');
+  ta.value = url;
+  ta.readOnly = true;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { /* unsupported */ }
+  ta.remove();
+  return ok;
+}
+async function sharePage(button) {
+  const url = pageShareUrl();
+  const note = button.parentElement.querySelector('.share-page-url');
+  note.hidden = true;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: document.title, url });
+      return;
+    } catch (e) {
+      // AbortError: the visitor closed the sheet. InvalidStateError: a sheet
+      // is already open. Neither is a failure; anything else falls back.
+      if (e.name === 'AbortError' || e.name === 'InvalidStateError') return;
+    }
+  }
+  const copied = await copyPageUrl(url);
+  button.focus({ preventScroll: true });
+  if (copied) {
+    toast(t.sharePageCopied);
+    return;
+  }
+  note.textContent = url;
+  note.hidden = false;
+  toast(t.sharePageFailed);
+}
+
 // ---- events ----
+document.querySelectorAll('[data-share-page]').forEach((b) => b.addEventListener('click', () => sharePage(b)));
 $('shareAfterBtn').addEventListener('click', () => {
   track('link_share_click', { location: 'drawn_box' });
   showForm();
@@ -487,6 +556,8 @@ $('langs').classList.add('select-ready');
 // rebinds the fresh rows it renders.
 bindPoolButtons();
 setLang(pageLang());
+refreshTimes(); // server-rendered rows, before /api/pool answers
+setInterval(refreshTimes, 60000);
 showLangBanner();
 // Keep the active relay tab visible in the scrollable top bar.
 document.querySelector('.topbar .hubtabs a.active')?.scrollIntoView({ inline: 'center', block: 'nearest' });
