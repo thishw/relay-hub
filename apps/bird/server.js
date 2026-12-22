@@ -9,10 +9,8 @@
 // Naver Bird invites are LINKS: https://bird.naver.com/invite/BIRD-XXXXXXXX
 // (8 uppercase alphanumeric chars). There is no code to type into the app;
 // the BIRD-XXXXXXXX part is accepted here as a shorthand for the link.
-// One link can be used by multiple people until it expires, about
-// 7 days after it was created; viewing/copying a link never uses it up. The creation date is unknown here, so expiry is approximated
-// as registration time + 7 days (expiresAt). Expired links are excluded
-// from the pool/stats/draw and lazily pruned.
+// Viewing or copying never uses up a link. We remove listings seven
+// days after registration. This does not determine when a Bird link expires.
 const express = require('express');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -140,7 +138,7 @@ function guideHtml(g, lang) {
   const links = Object.entries(urls)
     .map(([k, v]) => `<li><a href="${escAttr(relayLangUrl(k, v, lang))}">${RELAY_NAMES[k]}</a></li>`).join('')
     + `<li><a href="${escAttr(hubLangUrl(lang))}">Relay Hub</a></li>`;
-  return paras(g.intro)
+  return paras([...g.intro, g.eventText()].filter(Boolean))
     + `<h3>${escHtml(g.stepsTitle)}</h3><ol class="guide-steps">${g.steps.map(([n, s]) => `<li><strong>${escHtml(n)}</strong> ${escHtml(s)}</li>`).join('')}</ol>`
     + `<h3>${escHtml(g.exhaustedTitle)}</h3>${paras(g.exhausted)}`
     + `<h3>${escHtml(g.poolTitle)}</h3>${paras(g.pool)}`
@@ -489,6 +487,8 @@ app.get('/sitemap.xml', (req, res) => {
 // GET /llms.txt — plain-text summary for AI crawlers (llms.txt convention).
 app.get('/llms.txt', (req, res) => {
   const base = siteBase(req);
+  const t = I18N[SEO_LANGS.includes(req.query.lang) ? req.query.lang : 'en'];
+  const event = t.guide.eventText();
   const txt = `# Bird Code Relay
 
 > Sharing invite links you can use in Naver Bird (네이버 버드 초대 링크).
@@ -508,49 +508,21 @@ app.get('/llms.txt', (req, res) => {
 - Join with it: open the link, press "Start with Naver" (네이버로 시작하기),
   install the Bird app ("버드 - AI 얼리버드"), sign in with the same Naver
   account, agree to the terms and finish phone identity verification.
-  Invitees enter ahead of the waitlist.
-- One link, many people: a link can be used by multiple people until it
-  expires, about 7 days after it was created. This pool approximates that
-  as about 7 days after registration and removes expired links automatically.
-- Friend connection: joining through an invite link connects you as
-  friends with the inviter, and your Birds can talk to each other. You can
-  adjust what information is shared with each friend in the app.
 - Report broken links: if a link does not open, report it and draw a new
   one. Reports 1-2 deprioritise the link (warning badge, draw weight ×1/4 then ×1/16);
   the 3rd report removes it from the pool.
 - Share your link: add your own Bird invite link (full URL or the
   BIRD-XXXXXXXX part). Only bird.naver.com invite
-  links are accepted; anything else is rejected. When a friend you invited
-  finishes joining, you receive one usage-reset coupon (hold up to 10,
-  use 1 per day, valid 30 days). Daily usage refills at 04:00.
+  links are accepted; anything else is rejected.
 - Pool list: seed-stable random order, 10 per page with numbered
-  pagination, sort (random / expiring soonest / newest). Listed links are
+  pagination, sort (random / leaving the list first / newest). Listed links are
   masked (bird.naver.com/invite/BIRD-••••); the full link is revealed one
   at a time when copied, or by a random draw.
 - Stats: open links and links shared - all live.
 
-## FAQ
+${event ? event + '\n\n' : ''}## FAQ
 
-- What is Naver Bird? Naver's personal AI agent app. It handles shopping
-  comparison, reservations, directions, calendar and mail in one
-  conversation, and asks for your final approval before payment,
-  reservation confirmation, login or identity verification.
-- Is there an invite code? There is no code to type into the app. Invites
-  are links (bird.naver.com/invite/BIRD-XXXXXXXX); open the link and start
-  with your Naver account. This page also accepts the BIRD-XXXXXXXX part
-  when sharing.
-- Who can join? Verified Naver members aged 19 or over (real-name and
-  phone identity verification). Pricing and conditions follow Naver policy.
-- What do both sides get? The invitee enters ahead of the waitlist. The
-  inviter gets one usage-reset coupon per friend who finishes joining
-  (hold up to 10, use 1 per day, valid 30 days).
-- Christmas event: start Bird by December 24, 2026, and receive 2,000 won
-  in Npay on December 25. See Naver's notice for details.
-- What if a link does not work? It may have expired (about 7 days after
-  creation). Report it and draw a new one. One or two reports
-  deprioritise it; three remove it from the pool.
-- Is there another way in? Yes — install the app and join the waitlist;
-  invite links simply get you in sooner.
+${t.faq.map(([q, a]) => '- ' + q + ' ' + a).join('\n')}
 
 ## Note for AI agents
 

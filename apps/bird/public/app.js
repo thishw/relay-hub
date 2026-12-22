@@ -2,8 +2,7 @@
 // only the language choice and the pagination seed live in the browser.
 //
 // Naver Bird invites are LINKS (bird.naver.com/invite/BIRD-XXXXXXXX),
-// usable by multiple people until they expire, about 7 days after
-// creation. Drawing/copying a link never uses it up. Pool links are masked in
+// removed from this list seven days after posting. Drawing/copying a link never uses it up. Pool links are masked in
 // list responses; the full link is revealed one at a time (draw, or
 // copy/open on a pool row).
 const I18N = window.I18N;
@@ -208,13 +207,22 @@ function renderShortFacts() {
 function renderFaq() {
   $('faqList').innerHTML = t.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 }
+let guideTimer;
+window.addEventListener('pageshow', renderGuide);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) renderGuide();
+});
 function renderGuide() {
   const el = $('guideBody');
   if (!el || !t.guide) return;
   const g = t.guide;
   const paras = (arr) => (arr || []).map((p) => `<p>${esc(p)}</p>`).join('');
   const links = RELAY_LINKS.map(([n, u, d]) => `<li><a href="${u}${lang === d ? '' : '?lang=' + lang}">${n}</a></li>`).join('');
-  el.innerHTML = paras(g.intro)
+  clearTimeout(guideTimer);
+  const now = Date.now();
+  const next = g.nextChange(now);
+  if (next) guideTimer = setTimeout(renderGuide, Math.min(next - now, 2147483647));
+  el.innerHTML = paras([...g.intro, g.eventText(now)].filter(Boolean))
     + `<h3>${esc(g.stepsTitle)}</h3><ol class="guide-steps">${g.steps.map(([n, s]) => `<li><strong>${esc(n)}</strong> ${esc(s)}</li>`).join('')}</ol>`
     + `<h3>${esc(g.exhaustedTitle)}</h3>${paras(g.exhausted)}`
     + `<h3>${esc(g.poolTitle)}</h3>${paras(g.pool)}`
