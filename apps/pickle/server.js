@@ -580,7 +580,7 @@ app.get('/llms.txt', (req, res) => {
   const base = siteBase(req);
   const txt = `# Pickle Code Relay
 
-> Sharing referral codes you can use in Pickle.
+> Share Pickle referral codes.
 > Draw a random code, open the invite link, install the Pickle app and finish
 > phone verification — and both you and the code owner get one full reset
 > ticket for the daily usage limit. Check the app’s invite screen for rewards and terms.
@@ -590,9 +590,8 @@ app.get('/llms.txt', (req, res) => {
 - Draw a random code: the server picks one random open 8-12 character alphanumeric code from the shared pool (never the one you already hold).
 - Redeem it: open https://pickle.com/i/<CODE>, install the Pickle app, and finish phone verification with a Korean mobile number.
 - Reward: one full reset ticket for the daily usage limit for you and for the code owner, once the new user finishes phone verification.
-- Report exhausted codes: the 1st-2nd reports deprioritise the code (warning badge, draw weight ×1/4 then ×1/16); the 3rd report removes it from the pool. Then draw a new code immediately.
+- Report exhausted codes: the first two reports each make the code less likely to be drawn (warning badge, draw weight ×1/4 then ×1/16); the 3rd report removes it from the pool. Then draw a new code immediately.
 - Share your code: add your own 8-12 character code with its remaining uses (pool default 30, max 30), or paste the whole invite link (pickle.com/i/<CODE>). Codes in the pool are public. Resubmission keeps the draw count and creation date. After 30 days without a report, it clears the report count and reopens the entry. Until then, open entries can update remaining uses and removed entries return 409.
-- This pool restores the submitted count at midnight KST. Pickle resets daily usage at 4 a.m. KST.
 - Pool list: seed-stable random order, 10 per page with numbered pagination, sort (random / most uses left / newest). Listed codes are masked; the full code is revealed one at a time when copied.
 - Stats: open codes and codes shared - all live.
 - Remaining uses shown next to a code are a reference value stated by the sharer; drawing or copying a code deducts nothing here. A code leaves the pool only after three exhausted reports. Fees and conditions follow each service's policy.

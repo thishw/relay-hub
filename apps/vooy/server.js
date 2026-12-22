@@ -493,8 +493,8 @@ app.get('/llms.txt', (req, res) => {
   const base = siteBase(req);
   const txt = `# Vooy Code Relay
 
-> Sharing referral codes you can use in Vooy.
-> Enter the invite code when signing up in the Vooy app for iOS or Android.
+> Share Vooy invite codes.
+> Sign up in the iOS or Android app. Web sign-up is unavailable.
 > No token reward is confirmed. Check the app’s invite screen for terms.
 
 ## How it works
@@ -502,7 +502,7 @@ app.get('/llms.txt', (req, res) => {
 - Draw a random code: the server picks one random open hyphenated alphanumeric code from the shared pool (never the one you already hold).
 - Enter the code when signing up in the Vooy app for iOS or Android.
 - No sign-up confirmation: showing a code never consumes it. A code leaves the pool only after 3 exhausted reports. The uses shown next to a code are a reference value stated by the sharer, not a guarantee.
-- Report exhausted codes: the 1st-2nd reports deprioritise the code (warning badge, draw weight ×1/4 then ×1/16); the 3rd report removes it from the pool. Then draw a new code immediately.
+- Report exhausted codes: the first two reports each make the code less likely to be drawn (warning badge, draw weight ×1/4 then ×1/16); the 3rd report removes it from the pool. Then draw a new code immediately.
 - Share your code: add your own code with its remaining uses (pool default 30). Code format: 8-12 alphanumeric characters, hyphenated, e.g. VY-XXXX-XXXX. You can also paste a whole invite link (link.vooy.com/invite?...). Resubmission keeps the draw count and creation date. After 30 days without a report, it clears the report count and reopens the entry. Until then, open entries can update remaining uses and removed entries return 409.
 - Pool list: seed-stable random order, 10 per page with numbered pagination, sort (random / most uses left / newest). Listed codes are masked (VY-••••); the full code is revealed one at a time when copied.
 - Stats: open codes and codes shared - all live.

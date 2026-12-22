@@ -492,7 +492,7 @@ app.get('/llms.txt', (req, res) => {
   const base = siteBase(req);
   const txt = `# Instinct Invite Relay
 
-> Sharing invite links you can use in Instinct.
+> Share Instinct invite links.
 > Draw a random invite link, open it, enter your phone number and confirm
 > with the 6-digit sign-in code texted to you. Instinct is a personal AI
 > assistant available by text, phone, RCS, Signal and Telegram, or via the iOS and Android apps.
@@ -507,7 +507,7 @@ app.get('/llms.txt', (req, res) => {
 - No sign-up confirmation: showing a link never consumes it. A link leaves the pool only after 3 exhausted reports.
   The uses shown next to a link are a reference value stated by the
   sharer, not a guarantee.
-- Report exhausted links: the 1st-2nd reports deprioritise the link (warning
+- Report exhausted links: the first two reports each make the link less likely to be drawn (warning
   badge, draw weight ×1/4 then ×1/16); the 3rd report removes it from the pool. Then draw
   a new link immediately.
 - Share your link: add your own Instinct invite link with its remaining
