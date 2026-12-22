@@ -149,3 +149,13 @@ jobs:
           curl -fsS "localhost:$PORT/robots.txt" | grep -q 'Sitemap: https://example.test/sitemap.xml'
           curl -fsS "localhost:$PORT/sitemap.xml" | grep -q '<urlset'
           curl -fsS "localhost:$PORT/llms.txt" | grep -q '^# '
+          curl -fsS "localhost:$PORT/" | grep -q 'href="/privacy"'
+          curl -fsS "localhost:$PORT/sitemap.xml" | grep -q '<loc>https://example.test/privacy</loc>'
+          curl -fsS "localhost:$PORT/llms.txt" | grep -q 'https://example.test/privacy'
+          for lang in en ko zh ja es; do
+            route=/privacy
+            if [ "$lang" != en ]; then route="/privacy?lang=$lang"; fi
+            page=$(curl -fsS "localhost:$PORT$route")
+            grep -Fq "<html lang=\"$lang\">" <<< "$page"
+            grep -Fq "rel=\"canonical\" href=\"https://example.test$route\"" <<< "$page"
+          done
