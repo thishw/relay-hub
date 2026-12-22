@@ -280,7 +280,7 @@ function renderHtml(req, html, lang) {
   html = ssrStatsPool(html, t, lang);
   if (Array.isArray(t.faq)) {
     html = html.replace(/<div id="faqList">[\s\S]*?<\/div>/,
-      `<div id="faqList">${t.faq.map(([q, a]) => `<details><summary>${escHtml(q)}</summary><p>${escHtml(a)}</p></details>`).join('')}</div>`);
+      `<div id="faqList">${t.faq.map(([q, a, url]) => `<details><summary>${escHtml(q)}</summary><p>${url ? `<a href="${escHtml(url)}">${escHtml(a)}</a>` : escHtml(a)}</p></details>`).join('')}</div>`);
   }
   if (t.guide) {
     html = html.replace(/<div id="guideBody">[\s\S]*?<\/div>/,
@@ -295,7 +295,7 @@ function renderHtml(req, html, lang) {
     let p = 0;
     n = n.replace(/<p>[^<]*<\/p>/g, (mm) => { p += 1; if (p === 1) return `<p>${escHtml(t.heroSub)}</p>`; if (p === 2 && t.noscriptJs) return `<p>${escHtml(t.noscriptJs)}</p>`; return mm; });
     if (Array.isArray(t.faq)) {
-      n = n.replace(/<ul>[\s\S]*?<\/ul>/, `<ul>${t.faq.map(([q, a]) => `<li><strong>${escHtml(q)}</strong> ${escHtml(a)}</li>`).join('')}</ul>`);
+      n = n.replace(/<ul>[\s\S]*?<\/ul>/, `<ul>${t.faq.map(([q, a, url]) => `<li><strong>${escHtml(q)}</strong> ${url ? `<a href="${escHtml(url)}">${escHtml(a)}</a>` : escHtml(a)}</li>`).join('')}</ul>`);
     }
     return `<noscript>${n}</noscript>`;
   });
@@ -505,27 +505,23 @@ app.get('/llms.txt', (req, res) => {
   const txt = `# Muse Code Relay
 
 > A page for sharing Meta's Muse invite codes.
-> Draw a random code, redeem it within 48 hours of joining at muse.ai/join,
+> Draw a random code, enter it in Muse Settings within 48 hours of joining,
 > and both you and the code owner get 1 billion Muse tokens.
 
 ## How it works
 
 - Draw a random code: the server picks one random open 6-character alphanumeric code from the shared pool (never the one you already hold).
 - Redeem it: join at https://muse.ai/join, then in Muse go to Settings -> Redeem invite code, within 48 hours of joining.
-- Reward: 1 billion Muse tokens for you and for the code owner.
-- Report exhausted codes: the 1st-2nd reports deprioritise the code (warning badge, draw weight ×1/4 then ×1/16); the 3rd report removes it from the pool. Then draw a new code immediately.
-- Share your code: add your own 6-character code with its remaining uses (default 30, max 30). Codes in the pool are public. Resubmission keeps the draw count and creation date. After 30 days without a report, it clears the report count and reopens the entry. Until then, open entries can update remaining uses and removed entries return 409.
+- Reward: 1 billion Muse tokens for you and for the code owner. Check the app’s invite screen for rewards and terms.
+- Report exhausted codes: the first two reports each make the code less likely to be drawn (warning badge, draw weight ×1/4 then ×1/16); the 3rd report removes it from the pool. Then draw a new code immediately.
+- Share your code: add your own 6-character code with its remaining uses (pool default 30, max 30). Codes in the pool are public. Resubmission keeps the draw count and creation date. After 30 days without a report, it clears the report count and reopens the entry. Until then, open entries can update remaining uses and removed entries return 409.
 - Pool list: seed-stable random order, 10 per page with numbered pagination, sort (random / most uses left / newest). Listed codes are masked; the full code is revealed one at a time when copied.
 - Stats: open codes and codes shared - all live.
 - Remaining uses shown next to a code are a reference value stated by the sharer; drawing or copying a code deducts nothing here. A code leaves the pool only after three exhausted reports. Fees and conditions follow each service's policy.
 
 ## FAQ
 
-- What is the reward? If you redeem a code within 48 hours of joining, you and the code owner both get 1 billion Muse tokens.
-- Where do I enter the code? Join at muse.ai/join, then enter it in Muse Settings -> Redeem invite code.
-- How long is a code? A 6-character alphanumeric code. It is not case-sensitive.
-- What if a code does not work? Report it as exhausted and draw a new one. One or two reports deprioritise it; three remove it from the pool.
-- What happens when I share my code? It becomes public in the pool. The uses left shown next to it is a reference value stated by the sharer, and merely showing the code deducts nothing. It leaves the pool after three exhausted reports.
+${I18N.en.faq.map(([q, a, url]) => `- ${q} ${a}${url ? ' ' + url : ''}`).join('\n')}
 
 ## Links
 
@@ -867,7 +863,7 @@ app.post('/api/codes/:id/copy', rateLimit('copy'), (req, res) => {
 });
 
 // POST /api/codes { code, usesLeft, website (honeypot), formTs }
-// — add a code (default 30 uses). Honeypot + minimum fill time: bots get
+// — add a code (pool default 30 uses). Honeypot + minimum fill time: bots get
 // a fake success and nothing is saved.
 app.post('/api/codes', rateLimit('add'), (req, res) => {
   if (looksLikeBot(req)) {
