@@ -205,7 +205,7 @@
   <section class="card" id="addCard">
     <h2 data-i18n="addTitle">Share your code</h2>
     <p data-i18n="addSub">A new code has 30 uses left. If some are already used, enter what the Pickle app still shows. You can paste the whole invite link.</p>
-    <form id="addForm">
+    <form id="addForm" method="post">
       <div class="field-row">
         <div class="field"><label for="newCode" data-i18n="codeLabel">Invite code (8–12 characters) or invite link</label><input id="newCode" maxlength="60" placeholder="HJ2PL9QPDJL5" autocomplete="off" required></div>
         <div class="field"><label for="newUses" data-i18n="usesLabel">Uses left</label><input id="newUses" type="number" min="1" max="30" value="30"></div>

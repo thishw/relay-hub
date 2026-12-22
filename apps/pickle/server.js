@@ -589,7 +589,7 @@ app.get('/llms.txt', (req, res) => {
 - Redeem it: open https://pickle.com/i/<CODE>, install the Pickle app, and finish phone verification with a Korean mobile number.
 - Reward: one full reset ticket for the daily usage limit for you and for the code owner, once the new user finishes phone verification.
 - Report exhausted codes: the 1st-2nd reports deprioritise the code (warning badge, drawn last); the 3rd report removes it from the pool. Then draw a new code immediately.
-- Share your code: add your own 8-12 character code with its remaining uses (default 30, max 30), or paste the whole invite link (pickle.com/i/<CODE>). Codes in the pool are public. Re-adding an existing code refreshes it.
+- Share your code: add your own 8-12 character code with its remaining uses (default 30, max 30), or paste the whole invite link (pickle.com/i/<CODE>). Codes in the pool are public. Existing entries keep their history. Only open entries can update remaining uses.
 - Daily reset: remaining uses reset to the original count every day at midnight Korea time.
 - Pool list: seed-stable random order, 10 per page with numbered pagination, sort (random / most uses left / newest). Listed codes are masked; the full code is revealed one at a time when copied.
 - Stats: open codes and codes shared - all live.
@@ -950,14 +950,10 @@ app.post('/api/codes', rateLimit('add'), (req, res) => {
   const db = getDb();
   const existing = db.codes.find((c) => c.code === rawCode);
   if (existing) {
-    // Re-adding a code refreshes it: restores uses, clears exhaustion/reports.
+    if (existing.exhausted) return res.status(409).json({ error: 'excluded_code' });
     existing.usesLeft = usesLeft;
-    existing.maxUses = usesLeft;
-    existing.exhausted = false;
-    existing.reports = 0;
-    existing.drawnCount = 0;
     saveDb(db);
-    return res.json({ code: publicCode(existing), restored: true });
+    return res.json({ code: publicCode(existing), duplicate: true, restored: false });
   }
   const entry = {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),

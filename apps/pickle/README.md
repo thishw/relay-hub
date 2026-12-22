@@ -22,11 +22,11 @@ here are public. Rewards and conditions follow Pickle.
    Draws rotate internally by how often each code has been shown
    (`drawnCount`, never exposed).
 4. **If a code doesn't work** — "This code is exhausted" reports it.
-   The 1st report deprioritises the code (warning badge, drawn last);
-   the 2nd report removes it from the pool. Right after a code is
+   The 1st–2nd reports deprioritise the code (warning badge, drawn last);
+   the 3rd report removes it from the pool. Right after a code is
    exhausted you can immediately draw a new one.
 5. **Leave your code** — add your own code with its remaining uses
-   (default 30). You can paste the whole invite link instead of just the code. Re-adding an existing code refreshes it.
+   (default 30). You can paste the whole invite link instead of just the code. Existing entries keep their history. Only open entries can update remaining uses.
 
 ## Daily reset
 
@@ -155,9 +155,9 @@ No other services are needed — no database server, no build step.
 |---|---|---|
 | `GET` | `/api/stats` | `{ openCodes, sharedCodes }` |
 | `GET` | `/api/pool?offset=&limit=&q=&sort=random\|uses\|newest&seed=` | Paginated open codes (default limit 10). `seed` keeps the random order stable across pages. |
-| `POST` | `/api/codes` | `{ code, usesLeft }` — add a code (8–12 alphanumeric chars, uses default 30, max 30; a full pickle.com/i/ link is also accepted). Re-adding refreshes it. |
+| `POST` | `/api/codes` | `{ code, usesLeft }` — add a code (8–12 alphanumeric chars, uses default 30, max 30; a full pickle.com/i/ link is also accepted). Existing entries keep their history. Only open entries can update remaining uses. |
 | `POST` | `/api/draw` | `{ excludeId? }` — one random open code, or `{ code: null }` when the pool is empty. |
-| `POST` | `/api/report-exhausted` | `{ id }` — 1st report deprioritises, 2nd removes. |
+| `POST` | `/api/report-exhausted` | `{ id }` — 1st–2nd reports deprioritise, 3rd removes. |
 | `GET` | `/api/codes/:code` | Check whether a code is still open. |
 | `GET` | `/api/health` | `{ ok: true }` |
 

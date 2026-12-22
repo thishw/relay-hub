@@ -107,8 +107,8 @@ per tap, with search and sort (random / most uses left / newest).
 The pagination seed is per-session so Load more never repeats or skips.
 
 ### 2.3 Exhausted-report flow (anti-abuse)
-- 1st report: entry is deprioritised (drawn last) + warning badge.
-- 2nd report: entry is removed from the pool.
+- 1st–2nd reports: entry is deprioritised (drawn last) + warning badge.
+- 3rd report: entry is removed from the pool.
 - One person can never delete someone else's code with a single report.
 
 ## 3. Features (all four, unless noted)
@@ -120,7 +120,7 @@ The pagination seed is per-session so Load more never repeats or skips.
 | F3 | Confirm used/joined | Decrements uses by 1; 0 = removed; increments confirmed-joins |
 | F4 | Exhausted report (cumulative 1→2) | §2.3 |
 | F5 | Get a new code/link right after exhaustion | Same card, no dead end |
-| F6 | Add my code/link | Validated server-side; re-adding refreshes uses and clears reports |
+| F6 | Add my code/link | Validated server-side; open entries retain history and update remaining uses, removed entries stay removed on resubmission. Bird rejects duplicates |
 | F7 | My-code status lookup | By code (Instinct: by link token) |
 | F8 | Pool list, 10 + Load more +10 | Seed-stable random order; search; sort |
 | F9 | Live stats | Open, remaining uses, shared, confirmed joins |
@@ -153,12 +153,12 @@ The pagination seed is per-session so Load more never repeats or skips.
   env var, e.g. `GTM-XXXXXXX`. Only when set does the page load GTM
   (head snippet + `noscript` iframe); unset means no tracking scripts
   at all. The client pushes UI events to `window.dataLayer`:
-  `code_draw` (`result`: `ok`/`empty`), `code_copy`,
-  `join_click` (`location`: `drawn_box`/`carousel`),
+  `code_draw` (`result`: `ok`/`empty`), `code_copy` (`location`: `drawn_box`/`pool`),
+  `join_click` (`location`: `drawn_box`/`pool`/`carousel`),
   `code_confirm` / `code_report` (`exhausted`), `code_add`
-  (`restored`), `language_change` (`language`). Instinct uses the
+  (new entries only, `result:ok`, `restored:false`), `code_submit` (`result`: `duplicate` or `excluded`), `language_change` (`language`). Instinct uses the
   `link_*` equivalents (`link_draw`, `link_copy`, `link_confirm`,
-  `link_report`, `link_add`). Invite codes and links are never
+  `link_report`, `link_add`, `link_submit`). Invite codes and links are never
   included in event params. `app.js`/`style.css` are served with
   `?v=<hash>` asset versioning so deploys are picked up immediately.
 - **Reliability:** pool is one JSON file in `DATA_DIR`, written
@@ -250,3 +250,5 @@ The pagination seed is per-session so Load more never repeats or skips.
   (https://code-relay.thishw.com) in its header tabs.
 - Search-console verification via env: NAVER_SITE_VERIFICATION,
   GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION (like GTM_ID).
+
+2026-12-22 — Preserve entry history on repeat submissions and count only newly saved entries to keep registration metrics accurate.

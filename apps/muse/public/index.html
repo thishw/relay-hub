@@ -256,7 +256,7 @@
   <section class="card" id="addCard">
     <h2 data-i18n="addTitle">Share your code</h2>
     <p data-i18n="addSub">A new code has 30 uses left. If some are already used, enter what Muse still shows.</p>
-    <form id="addForm">
+    <form id="addForm" method="post">
       <div class="field-row">
         <div class="field"><label for="newCode" data-i18n="codeLabel">Invite code (6 characters)</label><input id="newCode" maxlength="6" placeholder="ABC123" autocomplete="off" required></div>
         <div class="field"><label for="newUses" data-i18n="usesLabel">Uses left</label><input id="newUses" type="number" min="1" max="30" value="30"></div>

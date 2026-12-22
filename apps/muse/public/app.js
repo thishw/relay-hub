@@ -146,6 +146,7 @@ async function api(path, opts, _retried) {
   if (!res.ok) {
     const err = new Error(
       data.error === 'rate_limited' ? t.rateLimited
+      : data.error === 'excluded_code' ? t.excluded
       : (data.error || t.serverError));
     err.code = data.error;
     throw err;
@@ -286,6 +287,18 @@ async function loadPool(page) {
     list.removeAttribute('aria-busy');
   }
 }
+function showPoolJoin(button, url) {
+  const row = button.closest('.pool-item');
+  if (row.querySelector('.pool-join')) return;
+  const join = document.createElement('a');
+  join.className = 'btn secondary pool-join';
+  join.href = url;
+  join.target = '_blank';
+  join.rel = 'noopener';
+  join.textContent = t.joinBtn;
+  join.addEventListener('click', () => track('join_click', { location: 'pool' }));
+  row.append(join);
+}
 function bindPoolButtons() {
   document.querySelectorAll('[data-report]').forEach((b) => b.addEventListener('click', async () => {
     if (!confirm(t.confirmReport)) return;
@@ -303,6 +316,7 @@ function bindPoolButtons() {
       const codeEl = document.querySelector(`[data-code-for="${b.dataset.copyId}"]`);
       if (codeEl) codeEl.textContent = d.code.code;
       await copyText(d.code.code);
+      showPoolJoin(b, 'https://muse.ai/join');
       toast(t.copied);
     } catch (e) { toast(e.message); }
   }));
@@ -352,7 +366,7 @@ $('drawBtn').addEventListener('click', () => empty ? showForm() : drawCode());
 $('newCodeBtn').addEventListener('click', () => drawCode(current && current.id));
 $('copyBtn').addEventListener('click', async () => {
   if (!current) return;
-  track('code_copy');
+  track('code_copy', { location: 'drawn_box' });
   await copyText(current.code);
   toast(t.copied);
 });
@@ -373,10 +387,20 @@ $('addForm').addEventListener('submit', async (e) => {
   if (!/^[A-Z0-9]{6}$/.test(code)) { toast(t.invalidCode); return; }
   try {
     const d = await api('/api/codes', { method: 'POST', body: JSON.stringify({ code, usesLeft: +$('newUses').value || 30, ...botFields() }) });
-    track('code_add', { restored: !!d.restored });
+    if (d.duplicate) {
+      track('code_submit', { result: 'duplicate' });
+      toast(t.alreadyShared);
+      refreshStatsAndPool();
+      return;
+    }
+    if (!d.code) return;
+    track('code_add', { result: 'ok', restored: false });
     toast(t.added); $('newCode').value = '';
     refreshStatsAndPool();
-  } catch (err) { toast(err.message); }
+  } catch (err) {
+    if (err.code === 'excluded_code') track('code_submit', { result: 'excluded' });
+    toast(err.message);
+  }
 });
 document.querySelectorAll('.sort-btn').forEach((b) => b.addEventListener('click', () => { poolSort = b.dataset.sort; document.querySelectorAll('.sort-btn').forEach((x) => x.classList.toggle('active', x === b)); loadPool(1); }));
 reducedMotion.addEventListener('change', () => goSlide(slideIdx));

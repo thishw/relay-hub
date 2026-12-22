@@ -513,8 +513,7 @@ app.get('/llms.txt', (req, res) => {
 - Share your link: add your own Instinct invite link with its remaining
   uses (default 1). Only links on Instinct hosts
   (app.instinct.com/invite?t=...) are accepted; anything else is rejected.
-  Links in the pool are public (shown masked in the list). Re-adding an
-  existing link refreshes it.
+  Links in the pool are public (shown masked in the list). Existing entries keep their history. Only open entries can update remaining uses.
 - Pool list: seed-stable random order, 10 per page with numbered
   pagination, sort (random / most uses left / newest). Listed links are
   masked (app.instinct.com/invite?t=ab••••); the full link is revealed
@@ -963,14 +962,10 @@ function addLink(req, res) {
   const db = getDb();
   const existing = db.codes.find((c) => c.code === parsed.token);
   if (existing) {
-    // Re-adding a link refreshes it: restores uses, clears exhaustion/reports.
-    existing.link = parsed.link;
+    if (existing.exhausted) return res.status(409).json({ error: 'excluded_link' });
     existing.usesLeft = usesLeft;
-    existing.exhausted = false;
-    existing.reports = 0;
-    existing.drawnCount = 0;
     saveDb(db);
-    return res.json({ link: publicCode(existing), code: publicCode(existing), restored: true });
+    return res.json({ link: publicCode(existing), code: publicCode(existing), duplicate: true, restored: false });
   }
   const entry = {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),

@@ -241,3 +241,4 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 }
 .slide picture { display: block; }
 @media (min-width: 561px) { .slide picture { flex: 0 0 44%; max-width: 44%; } .slide picture .hero-img { max-width: 100%; } }
+.pool-join { margin-top: 10px; text-align: center; }

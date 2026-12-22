@@ -503,7 +503,7 @@ app.get('/llms.txt', (req, res) => {
 - Redeem it: go to https://vooy.com and enter the code during onboarding / sign-up, to bypass the waitlist. Entering it later does not work.
 - No sign-up confirmation: showing a code never consumes it. A code leaves the pool only after 3 exhausted reports. The uses shown next to a code are a reference value stated by the sharer, not a guarantee.
 - Report exhausted codes: the 1st-2nd reports deprioritise the code (warning badge, drawn last); the 3rd report removes it from the pool. Then draw a new code immediately.
-- Share your code: add your own code with its remaining uses (default 30). Code format: 8-12 alphanumeric characters, hyphenated, e.g. VY-XXXX-XXXX. You can also paste a whole invite link (link.vooy.com/invite?...). Re-adding an existing code refreshes it.
+- Share your code: add your own code with its remaining uses (default 30). Code format: 8-12 alphanumeric characters, hyphenated, e.g. VY-XXXX-XXXX. You can also paste a whole invite link (link.vooy.com/invite?...). Existing entries keep their history. Only open entries can update remaining uses.
 - Pool list: seed-stable random order, 10 per page with numbered pagination, sort (random / most uses left / newest). Listed codes are masked (VY-••••); the full code is revealed one at a time when copied.
 - Stats: open codes and codes shared - all live.
 
@@ -926,13 +926,10 @@ app.post('/api/codes', rateLimit('add'), (req, res) => {
   const db = getDb();
   const existing = db.codes.find((c) => bareCode(c.code) === bare);
   if (existing) {
-    existing.code = code;
+    if (existing.exhausted) return res.status(409).json({ error: 'excluded_code' });
     existing.usesLeft = usesLeft;
-    existing.exhausted = false;
-    existing.reports = 0;
-    existing.drawnCount = 0;
     saveDb(db);
-    return res.json({ code: publicCode(existing), restored: true });
+    return res.json({ code: publicCode(existing), duplicate: true, restored: false });
   }
   const entry = {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
