@@ -109,6 +109,16 @@ jobs:
         if: always()
         run: cat "$RUNNER_TEMP/server.log" || true
 
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python3 -m unittest discover -s tests -v
+
   hub-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 5

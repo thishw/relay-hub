@@ -80,13 +80,18 @@ const HUB_URL = 'https://code-relay.thishw.com';
 
 // Search-console verification meta tags, from env like GTM_ID.
 // Only values that look like a real verification token are emitted.
+// The defaults are public values (they appear in the page), used when env is empty.
+const VERIFICATION_DEFAULTS = {
+  NAVER_SITE_VERIFICATION: '0ee56bca07977c4a3e65f9c7961e31295df94f68',
+  BING_SITE_VERIFICATION: '3DA35B08A63743D706FA9A69D73DD737',
+};
 const VERIFICATION = {};
 for (const [env, name] of [
   ['NAVER_SITE_VERIFICATION', 'naver-site-verification'],
   ['GOOGLE_SITE_VERIFICATION', 'google-site-verification'],
   ['BING_SITE_VERIFICATION', 'msvalidate.01'],
 ]) {
-  const v = (process.env[env] || '').trim();
+  const v = (process.env[env] || '').trim() || VERIFICATION_DEFAULTS[env] || '';
   if (/^[A-Za-z0-9._-]{8,128}$/.test(v)) VERIFICATION[name] = v;
 }
 

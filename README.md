@@ -47,6 +47,8 @@ npm install
 npm start           # http://localhost:3000 (pickle 3001, vooy 3002, instinct 3003, hub 3004, bird 3005)
 ```
 
+After CI passes on `main`, `scripts/indexnow.py` tells IndexNow about the changed apps' sitemap URLs, once each live sitemap `lastmod` has reached that commit.
+
 `PORT` changes the port; `DATA_DIR` sets where `db.json` (the pool) lives
 (default `./data`); `BASE_URL` sets the public URL used for canonical /
 hreflang / sitemap (e.g. `BASE_URL=https://muse-code-relay.example.com`).

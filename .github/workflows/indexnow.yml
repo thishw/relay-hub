@@ -1,0 +1,32 @@
+# Tells IndexNow about changed apps after CI passed for a push to main.
+# Separate from CI: it never changes the CI result. See scripts/indexnow.py.
+name: IndexNow
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    # Pull request runs (including a fork's branch named main) are excluded.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Submit changed apps to IndexNow
+        # A failure is shown as a warning and in the job summary, not as a red run.
+        continue-on-error: true
+        run: python3 scripts/indexnow.py
