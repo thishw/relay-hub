@@ -227,9 +227,11 @@ function renderHtml(req, html, lang) {
   // open-code count; an empty/broken pool uses the static variant.
   // Falls back to the hero copy if the seo keys are ever missing.
   const title = t.seoTitle || `${SITE_NAME} — ${t.heroTitle}`;
+  let empty = false;
   let seoDesc = t.heroSub;
   try {
     const openCount = DB_BROKEN ? 0 : openCodes(DB).length;
+    empty = !DB_BROKEN && openCount === 0;
     if (openCount > 0 && t.seoDesc) seoDesc = t.seoDesc.replace('{count}', String(openCount));
     else if (t.seoDescEmpty) seoDesc = t.seoDescEmpty;
   } catch (e) { /* keep heroSub */ }
@@ -256,6 +258,8 @@ function renderHtml(req, html, lang) {
     html = html.replace(/(<section class="carousel" id="carousel"[^>]*aria-label=")[^"]*(")/,
       `$1${escAttr(t.carouselLabel)}$2`);
   }
+  if (empty) html = html.replace(/id="drawBtn" data-i18n="drawBtn">[^<]*/,
+    'id="drawBtn" data-empty data-i18n="drawBtn">' + escHtml(t.emptyTitle + ' · ' + t.shareMine));
   if (Array.isArray(t.slides)) {
     const HERO_IMGS = ['hero-draw.png', 'hero-redeem.png', 'hero-relay.png'];
     const heroPic = (i) => {
@@ -265,7 +269,7 @@ function renderHtml(req, html, lang) {
       return `<picture><source type="image/webp" srcset="/${base}-360.webp?v=${HERO_VERSION} 360w, /${base}-720.webp?v=${HERO_VERSION} 720w" sizes="${sizes}"><img class="hero-img" src="/${HERO_IMGS[i]}?v=${HERO_VERSION}" srcset="/${HERO_IMGS[i]}?v=${HERO_VERSION} 720w" sizes="${sizes}" alt="" width="720" height="450" decoding="async" ${prio}></picture>`;
     };
     html = html.replace('<div class="slides" id="slides"></div>',
-      `<div class="slides" id="slides" data-hero-v="${HERO_VERSION}">${t.slides.map((s, i) => `<div class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${t.slides.length}">${heroPic(i)}<div class="slide-text"><p class="slide-title">${escHtml(s.title)}</p><p>${escHtml(s.body)}</p><button class="btn car-cta" data-cta="${i}">${escHtml(s.cta)}</button></div></div>`).join('')}</div>`);
+      `<div class="slides" id="slides" data-hero-v="${HERO_VERSION}">${t.slides.map((s, i) => `<div class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${t.slides.length}">${heroPic(i)}<div class="slide-text"><p class="slide-title">${escHtml(empty && i === 0 ? t.emptyTitle : s.title)}</p><p>${escHtml(empty && i === 0 ? t.emptyShare : s.body)}</p><button class="btn car-cta" data-cta="${i}">${escHtml(empty && i === 0 ? t.shareMine : s.cta)}</button></div></div>`).join('')}</div>`);
   }
 
   html = ssrStatsPool(html, t, lang);
@@ -418,11 +422,12 @@ function footerLinksHtml(active, lang) {
 // the app default. / never switches by Accept-Language, so the rendered
 // page always matches the hreflang declaration for that URL; the client
 // only offers a banner link to the visitor's preferred language.
+const INDEX_HTML = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
 app.get('/', (req, res) => {
   const qlang = req.query.lang;
   const lang = SEO_LANGS.includes(qlang) ? qlang : DEFAULT_LANG;
   if (qlang === DEFAULT_LANG) return res.redirect(301, '/');
-  let html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+  let html = INDEX_HTML;
   if (GTM_ID) html = html.replace('<head>', `<head>\n${GTM_HEAD}`).replace('<body>', `<body>\n${GTM_BODY}`);
 
   html = renderHtml(req, html, lang);
@@ -608,12 +613,36 @@ function getDb() {
   return DB;
 }
 
+// Draw weights change immediately. Any successful full save covers pending draws.
+let drawSaveTimer = null;
+function scheduleDrawSave() {
+  if (!drawSaveTimer) drawSaveTimer = setTimeout(flushDraws, 10000);
+}
+function flushDraws() {
+  if (!drawSaveTimer) return;
+  try {
+    saveDb(DB);
+  } catch (e) {
+    console.error('Draw save failed:', e.message);
+    drawSaveTimer = null;
+    scheduleDrawSave();
+  }
+}
+for (const signal of ['SIGTERM', 'SIGINT']) {
+  process.once(signal, () => {
+    flushDraws();
+    process.exit(drawSaveTimer ? 1 : 0);
+  });
+}
+
 function saveDb(db) {
   if (DB_BROKEN) return; // never overwrite a corrupt DB file
   fs.mkdirSync(DATA_DIR, { recursive: true });
   const tmp = DATA_FILE + '.tmp-' + process.pid;
   fs.writeFileSync(tmp, JSON.stringify(db, null, 2), 'utf8');
   fs.renameSync(tmp, DATA_FILE); // atomic on POSIX
+  clearTimeout(drawSaveTimer);
+  drawSaveTimer = null;
 }
 
 function openCodes(db) {
@@ -625,9 +654,9 @@ function openCodes(db) {
 // pool only after 3 exhausted reports). Draws are weighted toward
 // entries shown less often, so the pool rotates instead of hammering
 // the same few entries. drawnCount is internal only (not in publicCode).
-function recordDrawn(db, entry) {
+function recordDrawn(entry) {
   entry.drawnCount = (entry.drawnCount || 0) + 1;
-  saveDb(db);
+  scheduleDrawSave();
 }
 function weightedPick(list) {
   let total = 0;
@@ -875,7 +904,7 @@ app.post('/api/codes/:id/copy', rateLimit('copy'), (req, res) => {
   const db = getDb();
   const entry = db.codes.find((c) => c.id === req.params.id);
   if (!entry || entry.exhausted || entry.usesLeft <= 0) return res.status(404).json({ error: 'Code not found.' });
-  recordDrawn(db, entry); // reveal rotates internally; usesLeft unchanged
+  recordDrawn(entry); // reveal rotates internally; usesLeft unchanged
   res.json({ code: fullCode(entry) });
 });
 
@@ -925,13 +954,14 @@ app.post('/api/codes', rateLimit('add'), (req, res) => {
 app.post('/api/draw', rateLimit('draw'), (req, res) => {
   const db = getDb();
   let pool = openCodes(db);
+  const hasOpen = pool.length > 0;
   const excludeId = req.body && req.body.excludeId;
   if (excludeId) pool = pool.filter((c) => c.id !== excludeId);
   const clean = pool.filter((c) => (c.reports || 0) === 0);
   const pickFrom = clean.length ? clean : pool;
-  if (!pickFrom.length) return res.json({ code: null });
+  if (!pickFrom.length) return res.json({ code: null, hasOpen });
   const picked = weightedPick(pickFrom);
-  recordDrawn(db, picked); // rotation only; usesLeft unchanged
+  recordDrawn(picked); // rotation only; usesLeft unchanged
   res.json({ code: fullCode(picked) });
 });
 

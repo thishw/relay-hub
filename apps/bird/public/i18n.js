@@ -5,6 +5,7 @@
   ko: {
     privacy: '개인정보 안내',
 
+    shareMine: '내 링크 공유하기', shareAfter: '가입 후 내 링크 공유하기', noOther: '지금은 다른 링크가 없습니다.',
     tagline: '네이버 버드 초대 링크를 공유합니다',
     heroTitle: '네이버 버드 초대 링크를 랜덤으로 받으세요',
     seoTitle: '네이버 버드 초대 링크 공유 — 대기 없이 바로 시작 | Bird Code Relay',
@@ -95,6 +96,7 @@
   en: {
     privacy: 'Privacy notice',
 
+    shareMine: 'Share my link', shareAfter: 'Share my link after joining', noOther: 'There’s no other link right now.',
     tagline: 'Sharing invite links you can use in Naver Bird',
     heroTitle: 'Naver Bird invite links, drawn at random',
     seoTitle: 'Naver Bird Invite Link Sharing — Start Without Waiting | Bird Code Relay',
@@ -185,6 +187,7 @@
   es: {
     privacy: 'Aviso de privacidad',
 
+    shareMine: 'Compartir mi enlace', shareAfter: 'Compartir mi enlace después de registrarme', noOther: 'Ahora mismo no hay otro enlace.',
     tagline: 'Compartimos enlaces de invitación para Naver Bird',
     heroTitle: 'Enlaces de invitación de Naver Bird al azar',
     seoTitle: 'Enlaces de invitación de Naver Bird — entra sin esperar | Bird Code Relay',
@@ -275,6 +278,7 @@
   zh: {
     privacy: '隐私说明',
 
+    shareMine: '分享我的链接', shareAfter: '注册后分享我的链接', noOther: '目前没有其他链接。',
     tagline: '分享可在 Naver Bird 使用的邀请链接',
     heroTitle: '随机领取 Naver Bird 邀请链接',
     seoTitle: 'Naver Bird 邀请链接分享 — 无需等待直接开始 | Bird Code Relay',
@@ -365,6 +369,7 @@
   ja: {
     privacy: 'プライバシーについて',
 
+    shareMine: '自分のリンクを共有する', shareAfter: '登録後に自分のリンクを共有する', noOther: '現在、ほかのリンクはありません。',
     tagline: 'Naver Birdで使える招待リンクを共有します',
     heroTitle: 'Naver Birdの招待リンクをランダムで受け取る',
     seoTitle: 'Naver Bird招待リンク共有 — 待たずにすぐ開始 | Bird Code Relay',
