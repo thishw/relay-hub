@@ -187,8 +187,9 @@ function seoTags(req, lang) {
   const tags = [
     `<link rel="canonical" href="${escAttr(canonical)}">`,
     `<meta property="og:url" content="${escAttr(canonical)}">`,
-    `<meta property="og:image" content="${escAttr(base + '/og-image.png?v=' + OG_VERSION)}">`,
-    `<meta name="twitter:image" content="${escAttr(base + '/og-image.png?v=' + OG_VERSION)}">`,
+    `<meta property="og:image" content="${escAttr(base + ogCard(lang).url)}">`,
+    `<meta property="og:image:alt" content="${escAttr(ogCard(lang).alt)}">`,
+    `<meta name="twitter:image" content="${escAttr(base + ogCard(lang).url)}">`,
   ];
   for (const l of SEO_LANGS) {
     tags.push(`<link rel="alternate" hreflang="${l}" href="${escAttr(langHref(l))}">`);
@@ -403,7 +404,7 @@ function renderHtml(req, html, lang) {
         node.name = SITE_NAME;
         node.url = base + '/';
         node.description = seoDesc;
-        node.image = base + '/og-image.png?v=' + OG_VERSION;
+        node.image = base + ogCard(lang).url;
         node.inLanguage = lang;
         node.isPartOf = { '@id': base + '/#website' };
       }
@@ -464,14 +465,8 @@ const ASSET_VERSION = crypto
   .update(fs.readFileSync(path.join(__dirname, 'public', 'style.css')))
   .digest('hex')
   .slice(0, 10);
-// og-image version: a hash of the image file, appended as ?v= to og:image
-// and twitter:image so messengers fetch a fresh preview after the image
-// changes instead of showing a cached old one. Still a single absolute URL.
-const OG_VERSION = (() => {
-  try {
-    return crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname, 'public', 'og-image.png'))).digest('hex').slice(0, 10);
-  } catch (e) { return ASSET_VERSION; }
-})();
+// Share card for the page language (see og-card.js).
+const ogCard = require('./og-card').load(path.join(__dirname, 'public'), ASSET_VERSION);
 
 
 

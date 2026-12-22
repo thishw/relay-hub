@@ -253,7 +253,10 @@ clearing reports. Bird rejects duplicate links.
   FAQPage/HowTo JSON-LD all use that language. Default language per site:
   muse en, pickle ko, vooy ko, instinct ko, hub en. `?lang=<default>`
   301-redirects to `/`. hreflang x-default is `/`.
-- og:image / twitter:image are absolute, emitted once by the server.
+- og:image / twitter:image are absolute, emitted once by the server, with
+  og:image:alt. Each language has its own committed card
+  (public/og-image-<lang>.png, built by scripts/og-cards/build.js); a missing
+  one falls back to og-image.png.
 - sitemap lastmod is the newest mtime of the page files, not the request date.
 - Each page has exactly one `<h1>`. Each relay page links to the hub
   (https://code-relay.thishw.com) in its header tabs.
