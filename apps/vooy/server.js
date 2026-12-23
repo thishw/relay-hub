@@ -6,9 +6,9 @@
 // production (e.g. /var/lib/code_relay/vooy) so redeploys never wipe the
 // pool: DATA_DIR=/var/lib/code_relay/vooy node server.js
 //
-// Vooy is an invite-gated AI assistant at vooy.com (global web & mobile,
-// messenger-based, learns your tastes, search / compare / book). Redeem a
-// code when signing up in the iOS or Android app.
+// Vooy is an AI agent app at vooy.com (learns your tastes, search /
+// compare / book). Redeem a code when signing up in the iOS or Android
+// app.
 // No token reward is confirmed for Vooy — none is claimed anywhere here.
 const express = require('express');
 const crypto = require('crypto');
@@ -284,7 +284,7 @@ function renderHtml(req, html, lang) {
   html = ssrStatsPool(html, t, lang);
   if (Array.isArray(t.faq)) {
     html = html.replace(/<div id="faqList">[\s\S]*?<\/div>/,
-      `<div id="faqList">${t.faq.map(([q, a]) => `<details><summary>${escHtml(q)}</summary><p>${escHtml(a)}</p></details>`).join('')}</div>`);
+      `<div id="faqList">${t.faq.map(([q, a, url]) => `<details><summary>${escHtml(q)}</summary><p>${url ? `<a href="${escAttr(url)}" target="_blank" rel="noopener">${escHtml(a)}</a>` : escHtml(a)}</p></details>`).join('')}</div>`);
   }
   if (t.guide) {
     html = html.replace(/<div id="guideBody">[\s\S]*?<\/div>/,
@@ -299,7 +299,7 @@ function renderHtml(req, html, lang) {
     let p = 0;
     n = n.replace(/<p>[^<]*<\/p>/g, (mm) => { p += 1; if (p === 1) return `<p>${escHtml(t.heroSub)}</p>`; if (p === 2 && t.noscriptJs) return `<p>${escHtml(t.noscriptJs)}</p>`; return mm; });
     if (Array.isArray(t.faq)) {
-      n = n.replace(/<ul>[\s\S]*?<\/ul>/, `<ul>${t.faq.map(([q, a]) => `<li><strong>${escHtml(q)}</strong> ${escHtml(a)}</li>`).join('')}</ul>`);
+      n = n.replace(/<ul>[\s\S]*?<\/ul>/, `<ul>${t.faq.map(([q, a, url]) => `<li><strong>${escHtml(q)}</strong> ${url ? `<a href="${escAttr(url)}">${escHtml(a)}</a>` : escHtml(a)}</li>`).join('')}</ul>`);
     }
     return `<noscript>${n}</noscript>`;
   });

@@ -200,7 +200,7 @@ function renderShortFacts() {
   el.innerHTML = t.shortFacts.map((f) => `<li>${esc(f)}</li>`).join('');
 }
 function renderFaq() {
-  $('faqList').innerHTML = t.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+  $('faqList').innerHTML = t.faq.map(([q, a, url]) => `<details><summary>${esc(q)}</summary><p>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(a)}</a>` : esc(a)}</p></details>`).join('');
 }
 function renderGuide() {
   const el = $('guideBody');
