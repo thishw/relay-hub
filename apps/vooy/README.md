@@ -4,9 +4,11 @@ Community pool for Vooy invite codes. Draw a random code, enter it
 when signing up in the Vooy app for iOS or Android, and
 leave your own code for the next person.
 
-Vooy is an invite-gated AI assistant at vooy.com — global web &
-mobile, messenger-based (KakaoTalk / Telegram style), learns your
-tastes, and helps you search, compare and book.
+Vooy is an AI agent app by Vooy Korea Inc. that uses your tastes,
+schedule and conversations to help you search, compare and book. Sign
+up in the iOS or Android app; the web only logs in with an app
+account. Its KakaoTalk, Telegram and LINE chat channels ended on
+2026-11-06.
 
 This page shares referral codes you can use in Vooy. Codes added
 here are public. No token reward is confirmed for Vooy invite codes —

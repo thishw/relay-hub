@@ -78,6 +78,14 @@ their service.
 - Same relay shape, adapted: codes look like `VY-XXXX-XXXX`, entered
   **during sign-up in the Vooy iOS or Android app**. No token
   reward is confirmed — the page must never claim one.
+- Vooy is an AI agent app run by Vooy Korea Inc. (주식회사 부이코리아).
+  Sign-up is in the app (email, Apple or Google account, among others;
+  14 or older); the web only logs in with an app account. The
+  KakaoTalk, Telegram and LINE chat channels ended on 2026-11-06.
+  Reset tickets (terms art. 9) apply only from the day usage limits
+  start. Invite reward terms are not published: point to the app's
+  invite screen. Queue, code expiry, where codes are issued and phone
+  number limits are unconfirmed and stay off the page.
 
 ### 1.4 Instinct
 - Same relay shape, adapted to **links, not codes**: Instinct has no
@@ -134,7 +142,7 @@ clearing reports. Bird rejects duplicate links.
 | F8 | Pool list, 10 + Load more +10 | Seed-stable random order; search; sort |
 | F9 | Live stats | Open, remaining uses, shared, confirmed joins |
 | F10 | Hero carousel, 3 steps | Auto-advance, swipe, dots, prev/next, per-step CTA |
-| F11 | FAQ | Muse 12, Pickle 9, Vooy 5, Instinct 8; server-rendered + JSON-LD |
+| F11 | FAQ | Muse 12, Pickle 9, Vooy 10, Instinct 8; server-rendered + JSON-LD |
 | F12 | Languages ko/en/zh/ja/es | Browser auto-detect, `?lang=` deep link, persisted choice |
 | F13 | Favicon set + manifest | favicon.ico, 16/32 PNG, apple-touch 180, android 192/512, SVG favicon, site.webmanifest, theme-color |
 | F14 | SEO / GEO | Title, meta description, OG + Twitter large card with og:image, canonical, robots meta, hreflang ×5 + x-default, JSON-LD (WebSite/WebApplication/HowTo/FAQPage), robots.txt, sitemap.xml, llms.txt, noscript static body |
@@ -266,3 +274,5 @@ clearing reports. Bird rejects duplicate links.
 2026-12-22 — Preserve entry history on repeat submissions and count only newly saved entries to keep registration metrics accurate.
 
 2026-12-22 — Keep reported entries eligible for draws and allow recovery after 30 report-free days so a single mistaken report cannot permanently suppress an entry.
+
+2026-12-24 — Add Vooy FAQ entries (sign-up accounts, computer use, ended chat channels, reset tickets, operator) backed by official sources, so visitors’ Vooy-specific questions are answered on the page.
