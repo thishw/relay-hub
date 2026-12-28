@@ -276,3 +276,5 @@ clearing reports. Bird rejects duplicate links.
 2026-12-22 — Keep reported entries eligible for draws and allow recovery after 30 report-free days so a single mistaken report cannot permanently suppress an entry.
 
 2026-12-24 — Add Vooy FAQ entries (sign-up accounts, computer use, ended chat channels, reset tickets, operator) backed by official sources, so visitors’ Vooy-specific questions are answered on the page.
+
+2026-12-29 — Add one footer line to all six sites, in five languages, saying the page is an unofficial community page that the service’s company does not run.
